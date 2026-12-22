@@ -1,0 +1,28 @@
+spring:
+  application.name: bytheway
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 11MB
+server:
+  shutdown: graceful
+  error.include-message: never
+management.endpoint.health.probes.enabled: true
+springdoc:
+  api-docs.enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui.enabled: ${SWAGGER_ENABLED:false}
+app:
+  auth:
+    telegram-client-id: ${TELEGRAM_CLIENT_ID}
+    jwt-secret: ${JWT_SECRET}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    telegram-token-max-age: 5m
+    admin-phones: ${ADMIN_PHONES:}
+  driver.documents-dir: ${DOCUMENTS_DIR}

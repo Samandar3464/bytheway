@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    environment:
+      POSTGRES_DB: bytheway
+      POSTGRES_USER: ${DB_USER:?}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ../backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/bytheway
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      ADMIN_PHONES: ${ADMIN_PHONES:-}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      DOCUMENTS_DIR: /data/documents
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - documents:/data/documents
+
+volumes:
+  db-data:
+  documents:

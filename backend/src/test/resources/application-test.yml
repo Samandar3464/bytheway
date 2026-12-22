@@ -1,0 +1,10 @@
+spring.datasource:
+  url: unused
+  username: unused
+  password: unused
+app:
+  auth:
+    telegram-client-id: "12345"
+    jwt-secret: dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQh
+    admin-phones: "+998900000001"
+  driver.documents-dir: build/test-documents
