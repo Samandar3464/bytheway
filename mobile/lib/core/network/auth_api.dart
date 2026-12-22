@@ -1,0 +1,43 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../session/session.dart';
+import 'api_exception.dart';
+import 'http_client.dart';
+
+/// Token talab qilmaydigan so'rovlar.
+class AuthApi {
+  const AuthApi(this._dio);
+
+  final Dio _dio;
+
+  Future<Session> loginWithTelegram(String idToken) =>
+      _openSession('/api/v1/auth/telegram', {'idToken': idToken});
+
+  Future<Session> refresh(String refreshToken) =>
+      _openSession('/api/v1/auth/refresh', {'refreshToken': refreshToken});
+
+  Future<void> logout(String refreshToken) async {
+    try {
+      await _dio.post<void>(
+        '/api/v1/auth/logout',
+        data: {'refreshToken': refreshToken},
+      );
+    } on DioException catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+
+  Future<Session> _openSession(String path, Map<String, String> body) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(path, data: body);
+      return Session.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+}
+
+final authApiProvider = Provider<AuthApi>(
+  (ref) => AuthApi(ref.watch(publicHttpClientProvider)),
+);
