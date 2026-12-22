@@ -6,3 +6,6 @@
 build/
 .gradle/
 !gradle/wrapper/gradle-wrapper.jar
+
+mobile/config/*.json
+!mobile/config/*.example.json

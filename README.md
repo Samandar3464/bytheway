@@ -3,6 +3,7 @@
 Shahar ichida o'z yo'lida ketayotgan haydovchini yo'nalishi mos yo'lovchi bilan real vaqtda bog'laydigan xizmat.
 
 - `backend/`: Java 25, Spring Boot
+- `mobile/`: Flutter ilovasi, [ishga tushirish](mobile/README.md)
 - `infra/`: mahalliy ishga tushirish uchun Docker Compose
 - `docs/adr/`: arxitektura qarorlari
 - `CLAUDE.md`: kod yozish qoidalari
