@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/share/share_sheet.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
@@ -12,6 +13,7 @@ import '../../feedback/presentation/rate_button.dart';
 import '../domain/booking.dart';
 import 'approach_line.dart';
 import 'bookings_view_model.dart';
+import 'ride_summary.dart';
 
 class BookingList extends ConsumerWidget {
   const BookingList({super.key});
@@ -34,6 +36,10 @@ class _BookingCard extends ConsumerWidget {
   const _BookingCard({required this.booking});
 
   final Booking booking;
+
+  bool get _isAhead =>
+      booking.status == BookingStatus.accepted ||
+      booking.status == BookingStatus.pickedUp;
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
@@ -87,6 +93,14 @@ class _BookingCard extends ConsumerWidget {
           OverflowBar(
             alignment: MainAxisAlignment.end,
             children: [
+              if (_isAhead)
+                TextButton.icon(
+                  icon: const Icon(Icons.share),
+                  label: Text(l10n.shareRide),
+                  onPressed: () => ref
+                      .read(shareSheetProvider)
+                      .shareText(rideSummary(l10n, booking)),
+                ),
               TextButton(
                 onPressed: () => complain(context, ref, bookingId: booking.id),
                 child: Text(l10n.complain),

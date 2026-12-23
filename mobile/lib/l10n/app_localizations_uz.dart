@@ -543,4 +543,35 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get errorAlreadyComplained =>
       'Bu safar bo\'yicha shikoyatingiz qabul qilingan';
+
+  @override
+  String get shareRide => 'Ulashish';
+
+  @override
+  String get shareIntro => 'ByTheWay orqali yo\'ldaman.';
+
+  @override
+  String shareDriver(String name) {
+    return 'Haydovchi: $name';
+  }
+
+  @override
+  String sharePassenger(String name) {
+    return 'Yo\'lovchi: $name';
+  }
+
+  @override
+  String shareVehicle(String vehicle) {
+    return 'Mashina: $vehicle';
+  }
+
+  @override
+  String sharePickupTime(String time) {
+    return 'Chiqish vaqti: $time';
+  }
+
+  @override
+  String shareRoute(String link) {
+    return 'Yo\'nalish: $link';
+  }
 }

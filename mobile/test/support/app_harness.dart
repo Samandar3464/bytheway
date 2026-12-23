@@ -3,6 +3,7 @@ import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/network/http_client.dart';
+import 'package:bytheway/core/share/share_sheet.dart';
 import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
 import 'package:bytheway/features/auth/data/sdk_telegram_sign_in.dart';
@@ -52,6 +53,7 @@ class AppHarness {
   final telegram = FakeTelegramSignIn();
   final map = FakeMapService();
   final live = FakeLiveChannel();
+  final share = FakeShareSheet();
   final push = FakePushChannel();
   final location = FakeLocationSource();
 
@@ -73,6 +75,7 @@ class AppHarness {
           ),
           mapServiceProvider.overrideWithValue(map),
           liveChannelProvider.overrideWithValue(live),
+          shareSheetProvider.overrideWithValue(share),
           pushChannelProvider.overrideWithValue(push),
           locationSourceProvider.overrideWithValue(location),
           publicHttpClientProvider.overrideWithValue(
