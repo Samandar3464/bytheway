@@ -6,14 +6,18 @@ import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.trip.TripCandidate;
 
-/** Yo'lovchiga ko'rinadigan safar. Telefon va davlat raqami kelishuvgacha berilmaydi. */
+/**
+ * Yo'lovchiga ko'rinadigan safar. Telefon va davlat raqami kelishuvgacha berilmaydi.
+ *
+ * @param seats yo'lovchi o'tadigan bo'lakdagi bo'sh o'rinlar
+ */
 public record MatchView(
         UUID tripId,
         String driverName,
         String vehicleModel,
         String vehicleColor,
         long pricePerPerson,
-        int freeSeats,
+        int seats,
         Instant departAt,
         Instant pickupAt,
         int pickupDistanceMeters,

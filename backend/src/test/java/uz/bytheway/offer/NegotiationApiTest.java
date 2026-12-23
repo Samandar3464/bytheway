@@ -179,7 +179,7 @@ class NegotiationApiTest {
                 .andExpect(jsonPath("$.items", empty()));
         api.get(other, "/api/v1/ride-requests/" + free + "/matches")
                 .andExpect(jsonPath("$.items[*].tripId", contains(trip)))
-                .andExpect(jsonPath("$.items[0].freeSeats").value(1));
+                .andExpect(jsonPath("$.items[0].seats").value(1));
         api.get(driver, "/api/v1/trips/" + trip + "/matches")
                 .andExpect(jsonPath("$.items[*].rideRequestId", contains(free)));
         assertCode(tryPropose(driver, trip, busy, 15_000), "NO_FREE_SEATS");
