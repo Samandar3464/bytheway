@@ -2,12 +2,14 @@ package uz.bytheway.booking.application;
 
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.booking.BookingCancelled;
 import uz.bytheway.booking.domain.Booking;
 import uz.bytheway.booking.domain.BookingRepository;
 import uz.bytheway.driver.DriverApi;
@@ -23,11 +25,17 @@ public class BookingService {
     private final BookingRepository bookings;
     private final IdentityApi identity;
     private final DriverApi drivers;
+    private final ApplicationEventPublisher events;
 
-    BookingService(BookingRepository bookings, IdentityApi identity, DriverApi drivers) {
+    BookingService(
+            BookingRepository bookings,
+            IdentityApi identity,
+            DriverApi drivers,
+            ApplicationEventPublisher events) {
         this.bookings = bookings;
         this.identity = identity;
         this.drivers = drivers;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -51,16 +59,23 @@ public class BookingService {
 
     @Transactional
     public void cancel(UUID userId, UUID bookingId) {
-        bookings.lock(bookingId)
-                .filter(booking -> booking.involves(userId))
-                .orElseThrow(BookingErrors::notFound)
-                .cancel();
+        Booking booking =
+                bookings.lock(bookingId)
+                        .filter(found -> found.involves(userId))
+                        .orElseThrow(BookingErrors::notFound);
+        cancel(booking, userId);
     }
 
     /** Safar bilan bir tranzaksiyada: bekor qilingan safarda faol kelishuv qolmasligi kerak. */
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void cancelAll(TripCancelled event) {
-        bookings.lockAccepted(event.tripId()).forEach(Booking::cancel);
+        bookings.lockAccepted(event.tripId())
+                .forEach(booking -> cancel(booking, booking.driverId()));
+    }
+
+    private void cancel(Booking booking, UUID cancelledBy) {
+        booking.cancel();
+        events.publishEvent(new BookingCancelled(booking.id(), booking.counterpartOf(cancelledBy)));
     }
 }

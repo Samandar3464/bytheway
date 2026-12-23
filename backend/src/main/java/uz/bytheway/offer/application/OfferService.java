@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -12,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.booking.BookingApi;
 import uz.bytheway.booking.NewBooking;
 import uz.bytheway.booking.SeatPlan;
+import uz.bytheway.offer.OfferAccepted;
+import uz.bytheway.offer.OfferClosed;
+import uz.bytheway.offer.OfferReceived;
 import uz.bytheway.offer.domain.Offer;
 import uz.bytheway.offer.domain.OfferRepository;
 import uz.bytheway.offer.domain.OfferStatus;
@@ -38,6 +42,7 @@ public class OfferService {
     private final RideRequestApi rideRequests;
     private final BookingApi bookings;
     private final OfferProperties properties;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     OfferService(
@@ -46,12 +51,14 @@ public class OfferService {
             RideRequestApi rideRequests,
             BookingApi bookings,
             OfferProperties properties,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.offers = offers;
         this.trips = trips;
         this.rideRequests = rideRequests;
         this.bookings = bookings;
         this.properties = properties;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -67,7 +74,7 @@ public class OfferService {
         requireFreeSeats(trip, subject);
         closeOverdueOrFail(subject, now);
         Offer offer = Offer.propose(subject, userId, price, expiryOf(trip, request, now), now);
-        return offers.save(offer).id();
+        return send(offer, userId);
     }
 
     @Transactional
@@ -79,7 +86,7 @@ public class OfferService {
         Offer next = find(offerId).counter(userId, price, expiryOf(trip, request, now), now);
         // Bir juftlikda bitta ochiq taklif bo'ladi, avvalgisi bazada oldin yopilishi kerak
         offers.flush();
-        return offers.save(next).id();
+        return send(next, userId);
     }
 
     /**
@@ -103,18 +110,24 @@ public class OfferService {
         requireFreeSeats(trip, subject);
         UUID bookingId = bookings.book(agreementOf(offer, request));
         rideRequests.markMatched(request.id());
+        pending.remove(offer);
         closeImpossible(pending, trip, request.id());
+        events.publishEvent(new OfferAccepted(offerId, bookingId, offer.counterpartOf(userId)));
         return bookingId;
     }
 
     @Transactional
     public void reject(UUID userId, UUID offerId) {
-        find(offerId).reject(userId, clock.instant());
+        Offer offer = find(offerId);
+        offer.reject(userId, clock.instant());
+        announceClosed(offer);
     }
 
     @Transactional
     public void withdraw(UUID userId, UUID offerId) {
-        find(offerId).withdraw(userId, clock.instant());
+        Offer offer = find(offerId);
+        offer.withdraw(userId, clock.instant());
+        announceClosed(offer);
     }
 
     /** Safar bilan bir tranzaksiyada: yopilgan safarga taklif qolmasligi kerak. */
@@ -122,14 +135,14 @@ public class OfferService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void closeAll(TripCancelled event) {
         offers.findByTripIdAndStatusOrderById(event.tripId(), OfferStatus.PENDING)
-                .forEach(Offer::close);
+                .forEach(this::close);
     }
 
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void closeAll(RideRequestCancelled event) {
         offers.findByRideRequestIdAndStatusOrderById(event.requestId(), OfferStatus.PENDING)
-                .forEach(Offer::close);
+                .forEach(this::close);
     }
 
     /** Yo'lovchi band bo'ldi, haydovchining esa qolgan o'rniga sig'maydigan takliflari yopiladi. */
@@ -140,9 +153,25 @@ public class OfferService {
             boolean sameTrip = subject.tripId().equals(trip.id());
             if (subject.rideRequestId().equals(matchedRequestId)
                     || (sameTrip && !fits(plan, trip, subject))) {
-                offer.close();
+                close(offer);
             }
         }
+    }
+
+    private UUID send(Offer offer, UUID proposerId) {
+        offers.save(offer);
+        events.publishEvent(new OfferReceived(offer.id(), offer.counterpartOf(proposerId)));
+        return offer.id();
+    }
+
+    private void close(Offer offer) {
+        offer.close();
+        announceClosed(offer);
+    }
+
+    private void announceClosed(Offer offer) {
+        OfferSubject subject = offer.subject();
+        events.publishEvent(new OfferClosed(offer.id(), subject.driverId(), subject.passengerId()));
     }
 
     private OfferSubject subjectOf(LockedTrip trip, OpenRideRequest request, Instant now) {
