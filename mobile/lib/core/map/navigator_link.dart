@@ -1,6 +1,4 @@
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
-
+import '../link/external_link.dart';
 import 'geo_point.dart';
 
 /// Hozirgi joydan [target] gacha mashinada yo'l.
@@ -28,14 +26,6 @@ Uri yandexMapsRouteLink(GeoPoint from, GeoPoint to) => Uri.https(
 
 /// Yandex Maps ilovasida, u o'rnatilmagan bo'lsa brauzerda ochadi.
 Future<void> openNavigator(GeoPoint target) async {
-  if (await _launch(yandexMapsAppLink(target))) return;
-  await _launch(yandexMapsWebLink(target));
-}
-
-Future<bool> _launch(Uri link) async {
-  try {
-    return await launchUrl(link, mode: LaunchMode.externalApplication);
-  } on PlatformException {
-    return false; // Android ilova topilmaganda xato qaytaradi
-  }
+  if (await openExternalLink(yandexMapsAppLink(target))) return;
+  await openExternalLink(yandexMapsWebLink(target));
 }

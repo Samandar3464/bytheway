@@ -5,11 +5,11 @@ String errorText(AppLocalizations l10n, Object error) {
   final code = error is ApiException ? error.code : ApiException.unknown;
   return switch (code) {
     ApiException.network => l10n.errorNetwork,
-    'PHONE_REQUIRED' => l10n.errorPhoneRequired,
     'USER_BLOCKED' => l10n.errorBlocked,
-    'TELEGRAM_FAILED' ||
-    'TELEGRAM_TOKEN_INVALID' ||
-    'TELEGRAM_TOKEN_USED' => l10n.errorTelegram,
+    'LOGIN_CODE_INVALID' => l10n.errorLoginCode,
+    'LOGIN_REQUEST_EXPIRED' => l10n.errorLoginExpired,
+    'TELEGRAM_BOT_UNAVAILABLE' => l10n.errorBotUnavailable,
+    'TELEGRAM_NOT_OPENED' => l10n.errorTelegramNotOpened,
     'DOCUMENT_FORMAT_UNSUPPORTED' => l10n.errorDocumentFormat,
     'VERIFICATION_ALREADY_SUBMITTED' => l10n.errorAlreadySubmitted,
     'DEPARTURE_IN_PAST' => l10n.errorDepartureInPast,

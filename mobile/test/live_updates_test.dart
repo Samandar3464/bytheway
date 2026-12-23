@@ -63,7 +63,7 @@ void main() {
     app.live.expiredTokens.add('access-1');
     app.store.token = null;
     await app.open(tester);
-    await tapText(tester, 'Telegram orqali kirish');
+    await signIn(tester);
 
     expect(app.live.tokens, ['access-1', 'access-2']);
     expect(app.live.isConnected, isTrue);

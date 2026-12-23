@@ -16,9 +16,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginHint => 'Номер телефона подтверждается через Telegram';
 
   @override
-  String get loginButton => 'Войти через Telegram';
-
-  @override
   String get logout => 'Выйти';
 
   @override
@@ -105,14 +102,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorUnknown => 'Произошла ошибка, попробуйте ещё раз';
 
   @override
-  String get errorPhoneRequired => 'Разрешите Telegram передать номер телефона';
-
-  @override
   String get errorBlocked => 'Ваш аккаунт заблокирован';
-
-  @override
-  String get errorTelegram =>
-      'Не удалось войти через Telegram, попробуйте ещё раз';
 
   @override
   String get errorDocumentFormat => 'Отправьте фото в формате JPEG или PNG';
@@ -585,4 +575,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String shareRoute(String link) {
     return 'Маршрут: $link';
   }
+
+  @override
+  String get loginPhone => 'Ваш номер телефона';
+
+  @override
+  String get loginPhoneInvalid => 'Введите номер полностью';
+
+  @override
+  String get loginGetCode => 'Получить код';
+
+  @override
+  String get loginBotSteps =>
+      'Откройте нашего Telegram-бота, нажмите «Старт» и «Отправить номер». Введите здесь код из 6 цифр, который пришлёт бот.';
+
+  @override
+  String get loginCodeSent => 'Наш Telegram-бот отправил вам код из 6 цифр.';
+
+  @override
+  String get loginOpenBot => 'Открыть Telegram-бота';
+
+  @override
+  String get loginNoCode => 'Код не пришёл, открыть бота';
+
+  @override
+  String get loginCode => 'Код';
+
+  @override
+  String get loginCodeLength => 'Введите 6 цифр';
+
+  @override
+  String get loginEnter => 'Войти';
+
+  @override
+  String get loginChangePhone => 'Изменить номер';
+
+  @override
+  String get errorLoginCode => 'Неверный код';
+
+  @override
+  String get errorLoginExpired => 'Код устарел, получите новый';
+
+  @override
+  String get errorBotUnavailable =>
+      'Telegram-бот сейчас не работает, попробуйте позже';
+
+  @override
+  String get errorTelegramNotOpened => 'Не удалось открыть Telegram';
 }
