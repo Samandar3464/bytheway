@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../core/live/live_signal.dart';
+import '../features/offer/presentation/negotiations_tab.dart';
 import 'router.dart';
 
 /// Xabar bosilganda ochiladigan bo'lim. `null` bo'lsa, xabar ko'rsatilmaydi.
@@ -11,3 +14,19 @@ String? routeOf(LiveSignal signal) => switch (signal) {
   LiveSignal.passengerFound => Routes.trips,
   LiveSignal.offerClosed || LiveSignal.bookingUpdated => null,
 };
+
+/// Xabar haqidagi bo'limni ochadi, Kelishuv ekranida kerakli varaqni ham.
+void openSignal(WidgetRef ref, LiveSignal signal) {
+  final route = routeOf(signal);
+  if (route == null) return;
+  if (route == Routes.negotiations) {
+    ref
+        .read(negotiationsTabProvider.notifier)
+        .show(
+          signal == LiveSignal.offerReceived
+              ? NegotiationsTab.offers
+              : NegotiationsTab.bookings,
+        );
+  }
+  ref.read(routerProvider).go(route);
+}
