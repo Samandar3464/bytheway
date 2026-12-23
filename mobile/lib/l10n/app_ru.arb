@@ -111,5 +111,10 @@
   "errorOfferAlreadyPending": "Уже есть предложение без ответа, оно в разделе «Сделки»",
   "errorRouteMismatch": "Маршрут или время больше не совпадают",
   "errorNoFreeSeats": "Свободных мест не осталось",
-  "errorBookingClosed": "Эту договорённость уже нельзя отменить"
+  "errorBookingClosed": "Эту договорённость уже нельзя отменить",
+  "view": "Открыть",
+  "liveOfferReceived": "Новое предложение цены",
+  "liveOfferAccepted": "Ваше предложение приняли",
+  "liveBookingCancelled": "Договорённость отменена",
+  "liveMatchFound": "Появился водитель по пути"
 }

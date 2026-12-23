@@ -13,6 +13,7 @@ import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.DepartureTime;
 import uz.bytheway.trip.TripCancelled;
+import uz.bytheway.trip.TripPublished;
 import uz.bytheway.trip.domain.PlannedRoute;
 import uz.bytheway.trip.domain.Trip;
 import uz.bytheway.trip.domain.TripRepository;
@@ -66,7 +67,9 @@ public class TripService {
         Trip trip =
                 Trip.publish(
                         driverId, vehicle.id(), command.start(), command.end(), route, terms, now);
-        return TripView.from(trips.save(trip));
+        Trip published = trips.save(trip);
+        events.publishEvent(new TripPublished(published.id(), driverId));
+        return TripView.from(published);
     }
 
     @Transactional(readOnly = true)

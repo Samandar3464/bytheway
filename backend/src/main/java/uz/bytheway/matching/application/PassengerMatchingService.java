@@ -49,16 +49,23 @@ public class PassengerMatchingService {
     /** Tranzaksiya ochilmaydi: qo'shimcha yo'l tashqi servisda hisoblanadi. */
     public Page<PassengerMatchView> findPassengers(UUID driverId, UUID tripId, Pageable pageable) {
         TripRoute trip = trips.requireOpenRoute(tripId, driverId);
-        SeatPlan plan = bookings.seatPlans(List.of(tripId)).get(tripId);
-        List<PassengerCandidate> fitting =
-                rideRequests.findAlong(routeOf(trip), candidateLimit).stream()
-                        .filter(candidate ->
-                                plan.occupiedWithin(candidate.segment()) + candidate.partySize()
-                                        <= trip.seats())
-                        .toList();
+        List<PassengerCandidate> fitting = findFitting(trip);
         List<PassengerCandidate> shown =
                 fitting.stream().skip(pageable.getOffset()).limit(pageable.getPageSize()).toList();
         return new PageImpl<>(describe(trip, shown), pageable, fitting.size());
+    }
+
+    List<PassengerCandidate> findFitting(UUID driverId, UUID tripId) {
+        return findFitting(trips.requireOpenRoute(tripId, driverId));
+    }
+
+    private List<PassengerCandidate> findFitting(TripRoute trip) {
+        SeatPlan plan = bookings.seatPlans(List.of(trip.tripId())).get(trip.tripId());
+        return rideRequests.findAlong(routeOf(trip), candidateLimit).stream()
+                .filter(candidate ->
+                        plan.occupiedWithin(candidate.segment()) + candidate.partySize()
+                                <= trip.seats())
+                .toList();
     }
 
     private DriverRoute routeOf(TripRoute trip) {

@@ -766,6 +766,36 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Bu kelishuvni endi bekor qilib bo\'lmaydi'**
   String get errorBookingClosed;
+
+  /// No description provided for @view.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ko\'rish'**
+  String get view;
+
+  /// No description provided for @liveOfferReceived.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yangi narx taklifi keldi'**
+  String get liveOfferReceived;
+
+  /// No description provided for @liveOfferAccepted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taklifingiz qabul qilindi'**
+  String get liveOfferAccepted;
+
+  /// No description provided for @liveBookingCancelled.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan safar bekor qilindi'**
+  String get liveBookingCancelled;
+
+  /// No description provided for @liveMatchFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lingizga mos haydovchi chiqdi'**
+  String get liveMatchFound;
 }
 
 class _AppLocalizationsDelegate

@@ -21,8 +21,12 @@ class SessionController extends AsyncNotifier<Session?> {
         : Session(accessToken: '', refreshToken: refreshToken);
   }
 
-  /// Saqlangan sessiya o'qilishini kutadi.
-  Future<Session?> current() => future;
+  /// Saqlangan sessiya o'qilishini kutadi. Qiymat [state] dan olinadi: kirish
+  /// xabari kelgan paytda [future] hali eski qiymatni beradi.
+  Future<Session?> current() async {
+    await future;
+    return state.value;
+  }
 
   Future<void> start(Session session) => _save(session);
 

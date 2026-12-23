@@ -402,4 +402,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorBookingClosed => 'Эту договорённость уже нельзя отменить';
+
+  @override
+  String get view => 'Открыть';
+
+  @override
+  String get liveOfferReceived => 'Новое предложение цены';
+
+  @override
+  String get liveOfferAccepted => 'Ваше предложение приняли';
+
+  @override
+  String get liveBookingCancelled => 'Договорённость отменена';
+
+  @override
+  String get liveMatchFound => 'Появился водитель по пути';
 }
