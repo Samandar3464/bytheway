@@ -8,3 +8,6 @@ app:
     jwt-secret: dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQh
     admin-phones: "+998900000001"
   driver.documents-dir: build/test-documents
+  # Tig'iz soat yetib borish vaqtini o'zgartiradi, testlar esa istalgan soatda ishga tushadi.
+  # Tig'iz soat hisobining o'zini TrafficTest tekshiradi.
+  trip.traffic.peaks: []
