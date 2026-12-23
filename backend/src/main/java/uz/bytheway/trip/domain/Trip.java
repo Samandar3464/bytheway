@@ -22,6 +22,8 @@ import uz.bytheway.shared.GeoPoint;
 @Table(name = "trips")
 public class Trip {
 
+    private static final String CLOSED = "Safar allaqachon yakunlangan";
+
     @Id private UUID id;
 
     @Column(name = "driver_id")
@@ -100,16 +102,29 @@ public class Trip {
         }
     }
 
+    public void depart() {
+        requireOpen();
+        change(TripStatus.ACTIVE, "TRIP_ALREADY_STARTED", "Safar allaqachon boshlangan");
+    }
+
+    public void complete() {
+        requireOpen();
+        change(TripStatus.COMPLETED, "TRIP_NOT_STARTED", "Safar hali boshlanmagan");
+    }
+
     public void cancel() {
-        if (!status.canBecome(TripStatus.CANCELLED)) {
-            throw closed();
+        change(TripStatus.CANCELLED, "TRIP_CLOSED", CLOSED);
+    }
+
+    private void change(TripStatus next, String code, String message) {
+        if (!status.canBecome(next)) {
+            throw new BusinessException(BusinessException.Kind.CONFLICT, code, message);
         }
-        status = TripStatus.CANCELLED;
+        status = next;
     }
 
     private static BusinessException closed() {
-        return new BusinessException(
-                BusinessException.Kind.CONFLICT, "TRIP_CLOSED", "Safar allaqachon yakunlangan");
+        return new BusinessException(BusinessException.Kind.CONFLICT, "TRIP_CLOSED", CLOSED);
     }
 
     public UUID id() {

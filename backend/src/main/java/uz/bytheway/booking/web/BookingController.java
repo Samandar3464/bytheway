@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.booking.application.BookingService;
 import uz.bytheway.booking.application.BookingView;
+import uz.bytheway.booking.application.RideService;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
 
@@ -22,9 +23,11 @@ import uz.bytheway.shared.web.PageResponse;
 class BookingController {
 
     private final BookingService service;
+    private final RideService rides;
 
-    BookingController(BookingService service) {
+    BookingController(BookingService service, RideService rides) {
         this.service = service;
+        this.rides = rides;
     }
 
     @GetMapping
@@ -33,6 +36,24 @@ class BookingController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(service.list(userId, PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/{id}/pickup")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void pickUp(@CurrentUserId UUID driverId, @PathVariable UUID id) {
+        rides.pickUp(driverId, id);
+    }
+
+    @PostMapping("/{id}/dropoff")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void dropOff(@CurrentUserId UUID driverId, @PathVariable UUID id) {
+        rides.dropOff(driverId, id);
+    }
+
+    @PostMapping("/{id}/no-show")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void noShow(@CurrentUserId UUID driverId, @PathVariable UUID id) {
+        rides.markNoShow(driverId, id);
     }
 
     @PostMapping("/{id}/cancel")

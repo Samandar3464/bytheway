@@ -76,7 +76,8 @@ public class PassengerMatchingService {
                 trip.departAt(),
                 trip.duration(),
                 trip.seats(),
-                clock.instant());
+                clock.instant(),
+                trip.passedPosition());
     }
 
     private List<PassengerMatchView> describe(TripRoute trip, List<PassengerCandidate> shown) {

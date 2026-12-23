@@ -56,6 +56,16 @@ class TripController {
         return PageResponse.from(service.list(driverId, PageRequest.of(page, size)));
     }
 
+    @PostMapping("/{id}/start")
+    TripView start(@CurrentUserId UUID driverId, @PathVariable UUID id) {
+        return service.start(driverId, id);
+    }
+
+    @PostMapping("/{id}/complete")
+    TripView complete(@CurrentUserId UUID driverId, @PathVariable UUID id) {
+        return service.complete(driverId, id);
+    }
+
     @PostMapping("/{id}/cancel")
     TripView cancel(@CurrentUserId UUID driverId, @PathVariable UUID id) {
         return service.cancel(driverId, id);

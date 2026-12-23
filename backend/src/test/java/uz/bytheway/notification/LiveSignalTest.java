@@ -88,6 +88,29 @@ class LiveSignalTest {
         assertThat(toDriver).isEmpty();
     }
 
+    @Test
+    void tellsPassengerThatDriverDepartedAndDriverAboutNewPassenger() throws Exception {
+        BlockingQueue<String> toDriver = connect(driver.authorization());
+        String trip = publish();
+        String request = request();
+        assertThat(next(toDriver)).isEqualTo("{\"type\":\"PASSENGER_FOUND\"}");
+
+        String offer =
+                ApiClient.idOf(
+                        api.post(
+                                driver,
+                                "/api/v1/offers",
+                                """
+                                {"tripId":"%s","rideRequestId":"%s","pricePerPerson":15000}
+                                """
+                                        .formatted(trip, request)));
+        api.post(passenger, "/api/v1/offers/" + offer + "/accept", "").andExpect(status().isOk());
+        BlockingQueue<String> toPassenger = connect(passenger.authorization());
+        api.post(driver, "/api/v1/trips/" + trip + "/start", "").andExpect(status().isOk());
+
+        assertThat(next(toPassenger)).isEqualTo("{\"type\":\"DRIVER_DEPARTED\"}");
+    }
+
     private BlockingQueue<String> connect(String authorization) {
         BlockingQueue<String> received = new LinkedBlockingQueue<>();
         http.newWebSocketBuilder()

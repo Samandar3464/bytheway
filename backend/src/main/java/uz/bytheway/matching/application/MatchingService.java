@@ -59,10 +59,8 @@ public class MatchingService {
 
     public Page<MatchView> findTrips(UUID passengerId, UUID requestId, Pageable pageable) {
         OpenRideRequest request = rideRequests.requireOpen(requestId, passengerId);
-        List<TripCandidate> candidates =
-                trips.findPassingBy(routeOf(passengerId, request), candidateLimit);
         List<AvailableTrip> ranked =
-                withFreeSeats(candidates, request.partySize()).stream()
+                findAvailable(passengerId, request).stream()
                         .sorted(
                                 Comparator.comparingDouble(
                                         available -> ranking.penalty(available.trip(), request)))
@@ -70,6 +68,17 @@ public class MatchingService {
         List<AvailableTrip> shown =
                 ranked.stream().skip(pageable.getOffset()).limit(pageable.getPageSize()).toList();
         return new PageImpl<>(describe(shown), pageable, ranked.size());
+    }
+
+    List<TripCandidate> findFitting(UUID passengerId, UUID requestId) {
+        OpenRideRequest request = rideRequests.requireOpen(requestId, passengerId);
+        return findAvailable(passengerId, request).stream().map(AvailableTrip::trip).toList();
+    }
+
+    private List<AvailableTrip> findAvailable(UUID passengerId, OpenRideRequest request) {
+        return withFreeSeats(
+                trips.findPassingBy(routeOf(passengerId, request), candidateLimit),
+                request.partySize());
     }
 
     private List<AvailableTrip> withFreeSeats(List<TripCandidate> candidates, int partySize) {

@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.locationtech.jts.geom.LineString;
 
 /**
+ * @param passedPosition marshrutning shu ulushigacha bo'lgan yo'lovchilar ortda qolgan
  * @param earliestPickup bundan oldin yo'lovchi olib bo'lmaydi, odatda hozirgi vaqt
  */
 public record DriverRoute(
@@ -15,4 +16,5 @@ public record DriverRoute(
         Instant departAt,
         Duration duration,
         int seats,
-        Instant earliestPickup) {}
+        Instant earliestPickup,
+        double passedPosition) {}

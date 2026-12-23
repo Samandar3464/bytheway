@@ -35,6 +35,25 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     @Query(
             """
+            select booking.tripId from Booking booking
+            where booking.id = :id and booking.driverId = :driverId
+            """)
+    Optional<UUID> findTripId(UUID id, UUID driverId);
+
+    boolean existsByTripIdAndStatus(UUID tripId, BookingStatus status);
+
+    @Query(
+            """
+            select count(booking) from Booking booking
+            where booking.tripId = :tripId
+              and booking.status in (
+                  uz.bytheway.booking.domain.BookingStatus.ACCEPTED,
+                  uz.bytheway.booking.domain.BookingStatus.PICKED_UP)
+            """)
+    long countUnfinished(UUID tripId);
+
+    @Query(
+            """
             select booking from Booking booking
             where booking.driverId = :userId or booking.passengerId = :userId
             order by booking.createdAt desc, booking.id

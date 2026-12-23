@@ -1,5 +1,8 @@
 package uz.bytheway.trip.application;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -7,12 +10,15 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.shared.GeoPoint;
 import uz.bytheway.trip.Leg;
 import uz.bytheway.trip.LockedTrip;
 import uz.bytheway.trip.PassengerRoute;
 import uz.bytheway.trip.TripApi;
 import uz.bytheway.trip.TripCandidate;
+import uz.bytheway.trip.TripProgress;
 import uz.bytheway.trip.TripRoute;
+import uz.bytheway.trip.application.TripPositions.Position;
 import uz.bytheway.trip.domain.Trip;
 import uz.bytheway.trip.domain.TripRepository;
 import uz.bytheway.trip.domain.TripStatus;
@@ -24,11 +30,20 @@ class TripGateway implements TripApi {
     private final TripRepository trips;
     private final TripSearch search;
     private final RoutePlanner routePlanner;
+    private final TripPositions positions;
+    private final Clock clock;
 
-    TripGateway(TripRepository trips, TripSearch search, RoutePlanner routePlanner) {
+    TripGateway(
+            TripRepository trips,
+            TripSearch search,
+            RoutePlanner routePlanner,
+            TripPositions positions,
+            Clock clock) {
         this.trips = trips;
         this.search = search;
         this.routePlanner = routePlanner;
+        this.positions = positions;
+        this.clock = clock;
     }
 
     @Override
@@ -49,6 +64,7 @@ class TripGateway implements TripApi {
         Trip trip = trips.findByIdAndDriverId(tripId, driverId).orElseThrow(TripErrors::notFound);
         trip.requireOpen();
         TripTerms terms = trip.terms();
+        Optional<Position> position = positions.find(tripId);
         return new TripRoute(
                 trip.id(),
                 trip.driverId(),
@@ -57,9 +73,11 @@ class TripGateway implements TripApi {
                 trip.end(),
                 trip.distanceMeters(),
                 terms.radiusMeters(),
-                terms.departAt(),
+                position.map(found -> departureFrom(found, trip.duration()))
+                        .orElse(terms.departAt()),
                 trip.duration(),
-                terms.seats());
+                terms.seats(),
+                position.map(Position::routePosition).orElse(0.0));
     }
 
     /** Tranzaksiya ochilmagan: masofa tashqi servisda hisoblanadi. */
@@ -86,7 +104,38 @@ class TripGateway implements TripApi {
                 trip.id(),
                 trip.driverId(),
                 trip.terms().seats(),
-                trip.status() == TripStatus.ACTIVE);
+                trip.status() == TripStatus.ACTIVE,
+                positions.find(tripId).map(Position::routePosition).orElse(0.0));
+    }
+
+    @Override
+    @Transactional
+    public void reportLocation(UUID tripId, UUID driverId, GeoPoint location) {
+        if (!positions.advance(tripId, driverId, location, clock.instant())) {
+            trips.findByIdAndDriverId(tripId, driverId).orElseThrow(TripErrors::notFound);
+            throw TripErrors.notStarted();
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<TripProgress> findProgress(UUID tripId) {
+        return positions
+                .find(tripId)
+                .flatMap(position ->
+                        trips.findById(tripId)
+                                .map(trip ->
+                                        new TripProgress(
+                                                position.routePosition(),
+                                                position.updatedAt(),
+                                                trip.distanceMeters(),
+                                                trip.duration())));
+    }
+
+    /** Haydovchi erta yoki kech yursa ham vaqt hozirgi o'rnidan hisoblanadi. */
+    private static Instant departureFrom(Position position, Duration duration) {
+        return position.updatedAt()
+                .minusMillis(Math.round(position.routePosition() * duration.toMillis()));
     }
 
     private static Integer extra(int total, int direct) {

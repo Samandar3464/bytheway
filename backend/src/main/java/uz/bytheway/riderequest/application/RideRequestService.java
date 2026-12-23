@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.riderequest.RideRequestCancelled;
+import uz.bytheway.riderequest.RideRequestOpened;
 import uz.bytheway.riderequest.domain.RideRequest;
 import uz.bytheway.riderequest.domain.RideRequestRepository;
 import uz.bytheway.shared.DepartureTime;
@@ -54,7 +55,9 @@ public class RideRequestService {
                         partySize,
                         pricePerPerson,
                         now);
-        return RideRequestView.from(requests.save(request), now);
+        requests.save(request);
+        events.publishEvent(new RideRequestOpened(request.id(), passengerId));
+        return RideRequestView.from(request, now);
     }
 
     @Transactional(readOnly = true)

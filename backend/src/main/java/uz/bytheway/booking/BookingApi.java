@@ -12,6 +12,9 @@ public interface BookingApi {
 
     UUID requireByOffer(UUID offerId);
 
+    /** Faqat haydovchini kutayotgan yo'lovchining o'ziga beradi. */
+    AwaitedPickup requireAwaited(UUID bookingId, UUID passengerId);
+
     /** Har so'ralgan safar uchun reja qaytadi, kelishuvi yo'q safarda u bo'sh. */
     Map<UUID, SeatPlan> seatPlans(Collection<UUID> tripIds);
 }

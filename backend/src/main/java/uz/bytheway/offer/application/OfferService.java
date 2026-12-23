@@ -29,6 +29,7 @@ import uz.bytheway.trip.PassengerRoute;
 import uz.bytheway.trip.TripApi;
 import uz.bytheway.trip.TripCancelled;
 import uz.bytheway.trip.TripCandidate;
+import uz.bytheway.trip.TripCompleted;
 
 /**
  * Narx kelishuvi. Qulflash tartibi hamma amalda bir xil: safar, yo'lovchi e'loni, keyin takliflar
@@ -107,6 +108,9 @@ public class OfferService {
         Offer offer = find(offerId);
         offer.accept(userId, clock.instant());
         OfferSubject subject = offer.subject();
+        if (trip.hasPassed(subject.segment().start())) {
+            throw OfferErrors.routeMismatch();
+        }
         requireFreeSeats(trip, subject);
         UUID bookingId = bookings.book(agreementOf(offer, request));
         rideRequests.markMatched(request.id());
@@ -134,8 +138,13 @@ public class OfferService {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void closeAll(TripCancelled event) {
-        offers.findByTripIdAndStatusOrderById(event.tripId(), OfferStatus.PENDING)
-                .forEach(this::close);
+        closeOffersOf(event.tripId());
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeAll(TripCompleted event) {
+        closeOffersOf(event.tripId());
     }
 
     @EventListener
@@ -156,6 +165,10 @@ public class OfferService {
                 close(offer);
             }
         }
+    }
+
+    private void closeOffersOf(UUID tripId) {
+        offers.findByTripIdAndStatusOrderById(tripId, OfferStatus.PENDING).forEach(this::close);
     }
 
     private UUID send(Offer offer, UUID proposerId) {
