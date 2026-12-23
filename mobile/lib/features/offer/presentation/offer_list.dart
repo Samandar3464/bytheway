@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/button_row.dart';
@@ -50,6 +51,10 @@ class _OfferCard extends StatelessWidget {
       faded: !pending && offer.status != OfferStatus.accepted,
       children: [
         CardHeader(
+          leading: UserAvatar(
+            name: offer.counterpartName,
+            photoId: offer.counterpartPhotoId,
+          ),
           title: offer.counterpartName,
           price: PriceTag(offer.pricePerPerson, active: pending),
           details: [

@@ -16,6 +16,7 @@ public @interface RequestLimit {
     enum Action {
         LOGIN,
         LISTING,
-        OFFER
+        OFFER,
+        PHOTO
     }
 }

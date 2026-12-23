@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Booking {
 
- String get id; BookingStatus get status; String get tripId; bool get iAmDriver; String get counterpartName;/// Bekor qilingan kelishuvda berilmaydi.
+ String get id; BookingStatus get status; String get tripId; bool get iAmDriver; String get counterpartName; String? get counterpartPhotoId;/// Bekor qilingan kelishuvda berilmaydi.
  String? get counterpartPhone; BookedVehicle get vehicle; int get pricePerPerson; int get partySize; GeoPoint get pickup; GeoPoint get dropoff; DateTime get pickupAt;
 /// Create a copy of Booking
 /// with the given fields replaced by the non-null parameter values.
@@ -31,20 +31,20 @@ $BookingCopyWith<Booking> get copyWith => _$BookingCopyWithImpl<Booking>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Booking;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Booking&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.tripId, _this.tripId) || other.tripId == _this.tripId)&&(identical(other.iAmDriver, _this.iAmDriver) || other.iAmDriver == _this.iAmDriver)&&(identical(other.counterpartName, _this.counterpartName) || other.counterpartName == _this.counterpartName)&&(identical(other.counterpartPhone, _this.counterpartPhone) || other.counterpartPhone == _this.counterpartPhone)&&(identical(other.vehicle, _this.vehicle) || other.vehicle == _this.vehicle)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson)&&(identical(other.partySize, _this.partySize) || other.partySize == _this.partySize)&&(identical(other.pickup, _this.pickup) || other.pickup == _this.pickup)&&(identical(other.dropoff, _this.dropoff) || other.dropoff == _this.dropoff)&&(identical(other.pickupAt, _this.pickupAt) || other.pickupAt == _this.pickupAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Booking&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.tripId, _this.tripId) || other.tripId == _this.tripId)&&(identical(other.iAmDriver, _this.iAmDriver) || other.iAmDriver == _this.iAmDriver)&&(identical(other.counterpartName, _this.counterpartName) || other.counterpartName == _this.counterpartName)&&(identical(other.counterpartPhotoId, _this.counterpartPhotoId) || other.counterpartPhotoId == _this.counterpartPhotoId)&&(identical(other.counterpartPhone, _this.counterpartPhone) || other.counterpartPhone == _this.counterpartPhone)&&(identical(other.vehicle, _this.vehicle) || other.vehicle == _this.vehicle)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson)&&(identical(other.partySize, _this.partySize) || other.partySize == _this.partySize)&&(identical(other.pickup, _this.pickup) || other.pickup == _this.pickup)&&(identical(other.dropoff, _this.dropoff) || other.dropoff == _this.dropoff)&&(identical(other.pickupAt, _this.pickupAt) || other.pickupAt == _this.pickupAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Booking;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.tripId,_this.iAmDriver,_this.counterpartName,_this.counterpartPhone,_this.vehicle,_this.pricePerPerson,_this.partySize,_this.pickup,_this.dropoff,_this.pickupAt);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.tripId,_this.iAmDriver,_this.counterpartName,_this.counterpartPhotoId,_this.counterpartPhone,_this.vehicle,_this.pricePerPerson,_this.partySize,_this.pickup,_this.dropoff,_this.pickupAt);
 }
 
 @override
 String toString() {
   final _this = this as Booking;
-  return 'Booking(id: ${_this.id}, status: ${_this.status}, tripId: ${_this.tripId}, iAmDriver: ${_this.iAmDriver}, counterpartName: ${_this.counterpartName}, counterpartPhone: ${_this.counterpartPhone}, vehicle: ${_this.vehicle}, pricePerPerson: ${_this.pricePerPerson}, partySize: ${_this.partySize}, pickup: ${_this.pickup}, dropoff: ${_this.dropoff}, pickupAt: ${_this.pickupAt})';
+  return 'Booking(id: ${_this.id}, status: ${_this.status}, tripId: ${_this.tripId}, iAmDriver: ${_this.iAmDriver}, counterpartName: ${_this.counterpartName}, counterpartPhotoId: ${_this.counterpartPhotoId}, counterpartPhone: ${_this.counterpartPhone}, vehicle: ${_this.vehicle}, pricePerPerson: ${_this.pricePerPerson}, partySize: ${_this.partySize}, pickup: ${_this.pickup}, dropoff: ${_this.dropoff}, pickupAt: ${_this.pickupAt})';
 }
 
 
@@ -55,7 +55,7 @@ abstract mixin class $BookingCopyWith<$Res>  {
   factory $BookingCopyWith(Booking value, $Res Function(Booking) _then) = _$BookingCopyWithImpl;
 @useResult
 $Res call({
- String id, BookingStatus status, String tripId, bool iAmDriver, String counterpartName, String? counterpartPhone, BookedVehicle vehicle, int pricePerPerson, int partySize, GeoPoint pickup, GeoPoint dropoff, DateTime pickupAt
+ String id, BookingStatus status, String tripId, bool iAmDriver, String counterpartName, String? counterpartPhotoId, String? counterpartPhone, BookedVehicle vehicle, int pricePerPerson, int partySize, GeoPoint pickup, GeoPoint dropoff, DateTime pickupAt
 });
 
 
@@ -72,14 +72,15 @@ class _$BookingCopyWithImpl<$Res>
 
 /// Create a copy of Booking
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? tripId = null,Object? iAmDriver = null,Object? counterpartName = null,Object? counterpartPhone = freezed,Object? vehicle = null,Object? pricePerPerson = null,Object? partySize = null,Object? pickup = null,Object? dropoff = null,Object? pickupAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? tripId = null,Object? iAmDriver = null,Object? counterpartName = null,Object? counterpartPhotoId = freezed,Object? counterpartPhone = freezed,Object? vehicle = null,Object? pricePerPerson = null,Object? partySize = null,Object? pickup = null,Object? dropoff = null,Object? pickupAt = null,}) {
   return _then(Booking(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as BookingStatus,tripId: null == tripId ? _self.tripId : tripId // ignore: cast_nullable_to_non_nullable
 as String,iAmDriver: null == iAmDriver ? _self.iAmDriver : iAmDriver // ignore: cast_nullable_to_non_nullable
 as bool,counterpartName: null == counterpartName ? _self.counterpartName : counterpartName // ignore: cast_nullable_to_non_nullable
-as String,counterpartPhone: freezed == counterpartPhone ? _self.counterpartPhone : counterpartPhone // ignore: cast_nullable_to_non_nullable
+as String,counterpartPhotoId: freezed == counterpartPhotoId ? _self.counterpartPhotoId : counterpartPhotoId // ignore: cast_nullable_to_non_nullable
+as String?,counterpartPhone: freezed == counterpartPhone ? _self.counterpartPhone : counterpartPhone // ignore: cast_nullable_to_non_nullable
 as String?,vehicle: null == vehicle ? _self.vehicle : vehicle // ignore: cast_nullable_to_non_nullable
 as BookedVehicle,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
 as int,partySize: null == partySize ? _self.partySize : partySize // ignore: cast_nullable_to_non_nullable
@@ -198,10 +199,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  BookingStatus status,  String tripId,  bool iAmDriver,  String counterpartName,  String? counterpartPhone,  BookedVehicle vehicle,  int pricePerPerson,  int partySize,  GeoPoint pickup,  GeoPoint dropoff,  DateTime pickupAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  BookingStatus status,  String tripId,  bool iAmDriver,  String counterpartName,  String? counterpartPhotoId,  String? counterpartPhone,  BookedVehicle vehicle,  int pricePerPerson,  int partySize,  GeoPoint pickup,  GeoPoint dropoff,  DateTime pickupAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Booking() when $default != null:
-return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counterpartName,_that.counterpartPhone,_that.vehicle,_that.pricePerPerson,_that.partySize,_that.pickup,_that.dropoff,_that.pickupAt);case _:
+return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counterpartName,_that.counterpartPhotoId,_that.counterpartPhone,_that.vehicle,_that.pricePerPerson,_that.partySize,_that.pickup,_that.dropoff,_that.pickupAt);case _:
   return orElse();
 
 }
@@ -219,10 +220,10 @@ return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counter
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  BookingStatus status,  String tripId,  bool iAmDriver,  String counterpartName,  String? counterpartPhone,  BookedVehicle vehicle,  int pricePerPerson,  int partySize,  GeoPoint pickup,  GeoPoint dropoff,  DateTime pickupAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  BookingStatus status,  String tripId,  bool iAmDriver,  String counterpartName,  String? counterpartPhotoId,  String? counterpartPhone,  BookedVehicle vehicle,  int pricePerPerson,  int partySize,  GeoPoint pickup,  GeoPoint dropoff,  DateTime pickupAt)  $default,) {final _that = this;
 switch (_that) {
 case _Booking():
-return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counterpartName,_that.counterpartPhone,_that.vehicle,_that.pricePerPerson,_that.partySize,_that.pickup,_that.dropoff,_that.pickupAt);case _:
+return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counterpartName,_that.counterpartPhotoId,_that.counterpartPhone,_that.vehicle,_that.pricePerPerson,_that.partySize,_that.pickup,_that.dropoff,_that.pickupAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -239,10 +240,10 @@ return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counter
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  BookingStatus status,  String tripId,  bool iAmDriver,  String counterpartName,  String? counterpartPhone,  BookedVehicle vehicle,  int pricePerPerson,  int partySize,  GeoPoint pickup,  GeoPoint dropoff,  DateTime pickupAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  BookingStatus status,  String tripId,  bool iAmDriver,  String counterpartName,  String? counterpartPhotoId,  String? counterpartPhone,  BookedVehicle vehicle,  int pricePerPerson,  int partySize,  GeoPoint pickup,  GeoPoint dropoff,  DateTime pickupAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Booking() when $default != null:
-return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counterpartName,_that.counterpartPhone,_that.vehicle,_that.pricePerPerson,_that.partySize,_that.pickup,_that.dropoff,_that.pickupAt);case _:
+return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counterpartName,_that.counterpartPhotoId,_that.counterpartPhone,_that.vehicle,_that.pricePerPerson,_that.partySize,_that.pickup,_that.dropoff,_that.pickupAt);case _:
   return null;
 
 }
@@ -254,7 +255,7 @@ return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counter
 @JsonSerializable()
 
 class _Booking implements Booking {
-  const _Booking({required this.id, required this.status, required this.tripId, required this.iAmDriver, required this.counterpartName, required this.counterpartPhone, required this.vehicle, required this.pricePerPerson, required this.partySize, required this.pickup, required this.dropoff, required this.pickupAt});
+  const _Booking({required this.id, required this.status, required this.tripId, required this.iAmDriver, required this.counterpartName, required this.counterpartPhotoId, required this.counterpartPhone, required this.vehicle, required this.pricePerPerson, required this.partySize, required this.pickup, required this.dropoff, required this.pickupAt});
   factory _Booking.fromJson(Map<String, dynamic> json) => _$BookingFromJson(json);
 
 @override final  String id;
@@ -262,6 +263,7 @@ class _Booking implements Booking {
 @override final  String tripId;
 @override final  bool iAmDriver;
 @override final  String counterpartName;
+@override final  String? counterpartPhotoId;
 /// Bekor qilingan kelishuvda berilmaydi.
 @override final  String? counterpartPhone;
 @override final  BookedVehicle vehicle;
@@ -284,18 +286,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Booking&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.tripId, tripId) || other.tripId == tripId)&&(identical(other.iAmDriver, iAmDriver) || other.iAmDriver == iAmDriver)&&(identical(other.counterpartName, counterpartName) || other.counterpartName == counterpartName)&&(identical(other.counterpartPhone, counterpartPhone) || other.counterpartPhone == counterpartPhone)&&(identical(other.vehicle, vehicle) || other.vehicle == vehicle)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson)&&(identical(other.partySize, partySize) || other.partySize == partySize)&&(identical(other.pickup, pickup) || other.pickup == pickup)&&(identical(other.dropoff, dropoff) || other.dropoff == dropoff)&&(identical(other.pickupAt, pickupAt) || other.pickupAt == pickupAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Booking&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.tripId, tripId) || other.tripId == tripId)&&(identical(other.iAmDriver, iAmDriver) || other.iAmDriver == iAmDriver)&&(identical(other.counterpartName, counterpartName) || other.counterpartName == counterpartName)&&(identical(other.counterpartPhotoId, counterpartPhotoId) || other.counterpartPhotoId == counterpartPhotoId)&&(identical(other.counterpartPhone, counterpartPhone) || other.counterpartPhone == counterpartPhone)&&(identical(other.vehicle, vehicle) || other.vehicle == vehicle)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson)&&(identical(other.partySize, partySize) || other.partySize == partySize)&&(identical(other.pickup, pickup) || other.pickup == pickup)&&(identical(other.dropoff, dropoff) || other.dropoff == dropoff)&&(identical(other.pickupAt, pickupAt) || other.pickupAt == pickupAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,tripId,iAmDriver,counterpartName,counterpartPhone,vehicle,pricePerPerson,partySize,pickup,dropoff,pickupAt);
+    return Object.hash(runtimeType,id,status,tripId,iAmDriver,counterpartName,counterpartPhotoId,counterpartPhone,vehicle,pricePerPerson,partySize,pickup,dropoff,pickupAt);
 }
 
 @override
 String toString() {
-    return 'Booking(id: $id, status: $status, tripId: $tripId, iAmDriver: $iAmDriver, counterpartName: $counterpartName, counterpartPhone: $counterpartPhone, vehicle: $vehicle, pricePerPerson: $pricePerPerson, partySize: $partySize, pickup: $pickup, dropoff: $dropoff, pickupAt: $pickupAt)';
+    return 'Booking(id: $id, status: $status, tripId: $tripId, iAmDriver: $iAmDriver, counterpartName: $counterpartName, counterpartPhotoId: $counterpartPhotoId, counterpartPhone: $counterpartPhone, vehicle: $vehicle, pricePerPerson: $pricePerPerson, partySize: $partySize, pickup: $pickup, dropoff: $dropoff, pickupAt: $pickupAt)';
 }
 
 
@@ -306,7 +308,7 @@ abstract mixin class _$BookingCopyWith<$Res> implements $BookingCopyWith<$Res> {
   factory _$BookingCopyWith(_Booking value, $Res Function(_Booking) _then) = __$BookingCopyWithImpl;
 @override @useResult
 $Res call({
- String id, BookingStatus status, String tripId, bool iAmDriver, String counterpartName, String? counterpartPhone, BookedVehicle vehicle, int pricePerPerson, int partySize, GeoPoint pickup, GeoPoint dropoff, DateTime pickupAt
+ String id, BookingStatus status, String tripId, bool iAmDriver, String counterpartName, String? counterpartPhotoId, String? counterpartPhone, BookedVehicle vehicle, int pricePerPerson, int partySize, GeoPoint pickup, GeoPoint dropoff, DateTime pickupAt
 });
 
 
@@ -323,14 +325,15 @@ class __$BookingCopyWithImpl<$Res>
 
 /// Create a copy of Booking
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? tripId = null,Object? iAmDriver = null,Object? counterpartName = null,Object? counterpartPhone = freezed,Object? vehicle = null,Object? pricePerPerson = null,Object? partySize = null,Object? pickup = null,Object? dropoff = null,Object? pickupAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? tripId = null,Object? iAmDriver = null,Object? counterpartName = null,Object? counterpartPhotoId = freezed,Object? counterpartPhone = freezed,Object? vehicle = null,Object? pricePerPerson = null,Object? partySize = null,Object? pickup = null,Object? dropoff = null,Object? pickupAt = null,}) {
   return _then(_Booking(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as BookingStatus,tripId: null == tripId ? _self.tripId : tripId // ignore: cast_nullable_to_non_nullable
 as String,iAmDriver: null == iAmDriver ? _self.iAmDriver : iAmDriver // ignore: cast_nullable_to_non_nullable
 as bool,counterpartName: null == counterpartName ? _self.counterpartName : counterpartName // ignore: cast_nullable_to_non_nullable
-as String,counterpartPhone: freezed == counterpartPhone ? _self.counterpartPhone : counterpartPhone // ignore: cast_nullable_to_non_nullable
+as String,counterpartPhotoId: freezed == counterpartPhotoId ? _self.counterpartPhotoId : counterpartPhotoId // ignore: cast_nullable_to_non_nullable
+as String?,counterpartPhone: freezed == counterpartPhone ? _self.counterpartPhone : counterpartPhone // ignore: cast_nullable_to_non_nullable
 as String?,vehicle: null == vehicle ? _self.vehicle : vehicle // ignore: cast_nullable_to_non_nullable
 as BookedVehicle,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
 as int,partySize: null == partySize ? _self.partySize : partySize // ignore: cast_nullable_to_non_nullable

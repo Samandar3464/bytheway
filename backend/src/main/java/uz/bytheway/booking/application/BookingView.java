@@ -10,6 +10,7 @@ import uz.bytheway.shared.GeoPoint;
 
 /**
  * @param counterpartPhone kelishuv bekor qilingan bo'lsa berilmaydi
+ * @param counterpartPhotoId rasm qo'yilmagan bo'lsa, {@code null}
  */
 public record BookingView(
         UUID id,
@@ -17,6 +18,7 @@ public record BookingView(
         UUID tripId,
         boolean iAmDriver,
         String counterpartName,
+        UUID counterpartPhotoId,
         String counterpartPhone,
         VehicleView vehicle,
         long pricePerPerson,
@@ -33,6 +35,7 @@ public record BookingView(
                 booking.tripId(),
                 booking.driverId().equals(viewerId),
                 counterpart.name(),
+                counterpart.photoId(),
                 booking.status() == BookingStatus.CANCELLED ? null : counterpart.phone(),
                 new VehicleView(vehicle.model(), vehicle.color(), vehicle.plate()),
                 booking.pricePerPerson(),

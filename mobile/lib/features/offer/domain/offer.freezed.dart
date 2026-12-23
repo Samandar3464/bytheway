@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Offer {
 
- String get id; OfferStatus get status; bool get iAmDriver; bool get proposedByMe; String get counterpartName; int get pricePerPerson; int get partySize; DateTime get pickupAt; DateTime get expiresAt;
+ String get id; OfferStatus get status; bool get iAmDriver; bool get proposedByMe; String get counterpartName; String? get counterpartPhotoId; int get pricePerPerson; int get partySize; DateTime get pickupAt; DateTime get expiresAt;
 /// Create a copy of Offer
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $OfferCopyWith<Offer> get copyWith => _$OfferCopyWithImpl<Offer>(this as Offer, 
 @override
 bool operator ==(Object other) {
   final _this = this as Offer;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Offer&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.iAmDriver, _this.iAmDriver) || other.iAmDriver == _this.iAmDriver)&&(identical(other.proposedByMe, _this.proposedByMe) || other.proposedByMe == _this.proposedByMe)&&(identical(other.counterpartName, _this.counterpartName) || other.counterpartName == _this.counterpartName)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson)&&(identical(other.partySize, _this.partySize) || other.partySize == _this.partySize)&&(identical(other.pickupAt, _this.pickupAt) || other.pickupAt == _this.pickupAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Offer&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.iAmDriver, _this.iAmDriver) || other.iAmDriver == _this.iAmDriver)&&(identical(other.proposedByMe, _this.proposedByMe) || other.proposedByMe == _this.proposedByMe)&&(identical(other.counterpartName, _this.counterpartName) || other.counterpartName == _this.counterpartName)&&(identical(other.counterpartPhotoId, _this.counterpartPhotoId) || other.counterpartPhotoId == _this.counterpartPhotoId)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson)&&(identical(other.partySize, _this.partySize) || other.partySize == _this.partySize)&&(identical(other.pickupAt, _this.pickupAt) || other.pickupAt == _this.pickupAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Offer;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.iAmDriver,_this.proposedByMe,_this.counterpartName,_this.pricePerPerson,_this.partySize,_this.pickupAt,_this.expiresAt);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.iAmDriver,_this.proposedByMe,_this.counterpartName,_this.counterpartPhotoId,_this.pricePerPerson,_this.partySize,_this.pickupAt,_this.expiresAt);
 }
 
 @override
 String toString() {
   final _this = this as Offer;
-  return 'Offer(id: ${_this.id}, status: ${_this.status}, iAmDriver: ${_this.iAmDriver}, proposedByMe: ${_this.proposedByMe}, counterpartName: ${_this.counterpartName}, pricePerPerson: ${_this.pricePerPerson}, partySize: ${_this.partySize}, pickupAt: ${_this.pickupAt}, expiresAt: ${_this.expiresAt})';
+  return 'Offer(id: ${_this.id}, status: ${_this.status}, iAmDriver: ${_this.iAmDriver}, proposedByMe: ${_this.proposedByMe}, counterpartName: ${_this.counterpartName}, counterpartPhotoId: ${_this.counterpartPhotoId}, pricePerPerson: ${_this.pricePerPerson}, partySize: ${_this.partySize}, pickupAt: ${_this.pickupAt}, expiresAt: ${_this.expiresAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $OfferCopyWith<$Res>  {
   factory $OfferCopyWith(Offer value, $Res Function(Offer) _then) = _$OfferCopyWithImpl;
 @useResult
 $Res call({
- String id, OfferStatus status, bool iAmDriver, bool proposedByMe, String counterpartName, int pricePerPerson, int partySize, DateTime pickupAt, DateTime expiresAt
+ String id, OfferStatus status, bool iAmDriver, bool proposedByMe, String counterpartName, String? counterpartPhotoId, int pricePerPerson, int partySize, DateTime pickupAt, DateTime expiresAt
 });
 
 
@@ -71,14 +71,15 @@ class _$OfferCopyWithImpl<$Res>
 
 /// Create a copy of Offer
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? iAmDriver = null,Object? proposedByMe = null,Object? counterpartName = null,Object? pricePerPerson = null,Object? partySize = null,Object? pickupAt = null,Object? expiresAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? iAmDriver = null,Object? proposedByMe = null,Object? counterpartName = null,Object? counterpartPhotoId = freezed,Object? pricePerPerson = null,Object? partySize = null,Object? pickupAt = null,Object? expiresAt = null,}) {
   return _then(Offer(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as OfferStatus,iAmDriver: null == iAmDriver ? _self.iAmDriver : iAmDriver // ignore: cast_nullable_to_non_nullable
 as bool,proposedByMe: null == proposedByMe ? _self.proposedByMe : proposedByMe // ignore: cast_nullable_to_non_nullable
 as bool,counterpartName: null == counterpartName ? _self.counterpartName : counterpartName // ignore: cast_nullable_to_non_nullable
-as String,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
+as String,counterpartPhotoId: freezed == counterpartPhotoId ? _self.counterpartPhotoId : counterpartPhotoId // ignore: cast_nullable_to_non_nullable
+as String?,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
 as int,partySize: null == partySize ? _self.partySize : partySize // ignore: cast_nullable_to_non_nullable
 as int,pickupAt: null == pickupAt ? _self.pickupAt : pickupAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
@@ -167,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  OfferStatus status,  bool iAmDriver,  bool proposedByMe,  String counterpartName,  int pricePerPerson,  int partySize,  DateTime pickupAt,  DateTime expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  OfferStatus status,  bool iAmDriver,  bool proposedByMe,  String counterpartName,  String? counterpartPhotoId,  int pricePerPerson,  int partySize,  DateTime pickupAt,  DateTime expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Offer() when $default != null:
-return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.counterpartName,_that.pricePerPerson,_that.partySize,_that.pickupAt,_that.expiresAt);case _:
+return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.counterpartName,_that.counterpartPhotoId,_that.pricePerPerson,_that.partySize,_that.pickupAt,_that.expiresAt);case _:
   return orElse();
 
 }
@@ -188,10 +189,10 @@ return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  OfferStatus status,  bool iAmDriver,  bool proposedByMe,  String counterpartName,  int pricePerPerson,  int partySize,  DateTime pickupAt,  DateTime expiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  OfferStatus status,  bool iAmDriver,  bool proposedByMe,  String counterpartName,  String? counterpartPhotoId,  int pricePerPerson,  int partySize,  DateTime pickupAt,  DateTime expiresAt)  $default,) {final _that = this;
 switch (_that) {
 case _Offer():
-return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.counterpartName,_that.pricePerPerson,_that.partySize,_that.pickupAt,_that.expiresAt);case _:
+return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.counterpartName,_that.counterpartPhotoId,_that.pricePerPerson,_that.partySize,_that.pickupAt,_that.expiresAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +209,10 @@ return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  OfferStatus status,  bool iAmDriver,  bool proposedByMe,  String counterpartName,  int pricePerPerson,  int partySize,  DateTime pickupAt,  DateTime expiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  OfferStatus status,  bool iAmDriver,  bool proposedByMe,  String counterpartName,  String? counterpartPhotoId,  int pricePerPerson,  int partySize,  DateTime pickupAt,  DateTime expiresAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Offer() when $default != null:
-return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.counterpartName,_that.pricePerPerson,_that.partySize,_that.pickupAt,_that.expiresAt);case _:
+return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.counterpartName,_that.counterpartPhotoId,_that.pricePerPerson,_that.partySize,_that.pickupAt,_that.expiresAt);case _:
   return null;
 
 }
@@ -223,7 +224,7 @@ return $default(_that.id,_that.status,_that.iAmDriver,_that.proposedByMe,_that.c
 @JsonSerializable()
 
 class _Offer implements Offer {
-  const _Offer({required this.id, required this.status, required this.iAmDriver, required this.proposedByMe, required this.counterpartName, required this.pricePerPerson, required this.partySize, required this.pickupAt, required this.expiresAt});
+  const _Offer({required this.id, required this.status, required this.iAmDriver, required this.proposedByMe, required this.counterpartName, required this.counterpartPhotoId, required this.pricePerPerson, required this.partySize, required this.pickupAt, required this.expiresAt});
   factory _Offer.fromJson(Map<String, dynamic> json) => _$OfferFromJson(json);
 
 @override final  String id;
@@ -231,6 +232,7 @@ class _Offer implements Offer {
 @override final  bool iAmDriver;
 @override final  bool proposedByMe;
 @override final  String counterpartName;
+@override final  String? counterpartPhotoId;
 @override final  int pricePerPerson;
 @override final  int partySize;
 @override final  DateTime pickupAt;
@@ -249,18 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Offer&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.iAmDriver, iAmDriver) || other.iAmDriver == iAmDriver)&&(identical(other.proposedByMe, proposedByMe) || other.proposedByMe == proposedByMe)&&(identical(other.counterpartName, counterpartName) || other.counterpartName == counterpartName)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson)&&(identical(other.partySize, partySize) || other.partySize == partySize)&&(identical(other.pickupAt, pickupAt) || other.pickupAt == pickupAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Offer&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.iAmDriver, iAmDriver) || other.iAmDriver == iAmDriver)&&(identical(other.proposedByMe, proposedByMe) || other.proposedByMe == proposedByMe)&&(identical(other.counterpartName, counterpartName) || other.counterpartName == counterpartName)&&(identical(other.counterpartPhotoId, counterpartPhotoId) || other.counterpartPhotoId == counterpartPhotoId)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson)&&(identical(other.partySize, partySize) || other.partySize == partySize)&&(identical(other.pickupAt, pickupAt) || other.pickupAt == pickupAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,iAmDriver,proposedByMe,counterpartName,pricePerPerson,partySize,pickupAt,expiresAt);
+    return Object.hash(runtimeType,id,status,iAmDriver,proposedByMe,counterpartName,counterpartPhotoId,pricePerPerson,partySize,pickupAt,expiresAt);
 }
 
 @override
 String toString() {
-    return 'Offer(id: $id, status: $status, iAmDriver: $iAmDriver, proposedByMe: $proposedByMe, counterpartName: $counterpartName, pricePerPerson: $pricePerPerson, partySize: $partySize, pickupAt: $pickupAt, expiresAt: $expiresAt)';
+    return 'Offer(id: $id, status: $status, iAmDriver: $iAmDriver, proposedByMe: $proposedByMe, counterpartName: $counterpartName, counterpartPhotoId: $counterpartPhotoId, pricePerPerson: $pricePerPerson, partySize: $partySize, pickupAt: $pickupAt, expiresAt: $expiresAt)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$OfferCopyWith<$Res> implements $OfferCopyWith<$Res> {
   factory _$OfferCopyWith(_Offer value, $Res Function(_Offer) _then) = __$OfferCopyWithImpl;
 @override @useResult
 $Res call({
- String id, OfferStatus status, bool iAmDriver, bool proposedByMe, String counterpartName, int pricePerPerson, int partySize, DateTime pickupAt, DateTime expiresAt
+ String id, OfferStatus status, bool iAmDriver, bool proposedByMe, String counterpartName, String? counterpartPhotoId, int pricePerPerson, int partySize, DateTime pickupAt, DateTime expiresAt
 });
 
 
@@ -288,14 +290,15 @@ class __$OfferCopyWithImpl<$Res>
 
 /// Create a copy of Offer
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? iAmDriver = null,Object? proposedByMe = null,Object? counterpartName = null,Object? pricePerPerson = null,Object? partySize = null,Object? pickupAt = null,Object? expiresAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? iAmDriver = null,Object? proposedByMe = null,Object? counterpartName = null,Object? counterpartPhotoId = freezed,Object? pricePerPerson = null,Object? partySize = null,Object? pickupAt = null,Object? expiresAt = null,}) {
   return _then(_Offer(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as OfferStatus,iAmDriver: null == iAmDriver ? _self.iAmDriver : iAmDriver // ignore: cast_nullable_to_non_nullable
 as bool,proposedByMe: null == proposedByMe ? _self.proposedByMe : proposedByMe // ignore: cast_nullable_to_non_nullable
 as bool,counterpartName: null == counterpartName ? _self.counterpartName : counterpartName // ignore: cast_nullable_to_non_nullable
-as String,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
+as String,counterpartPhotoId: freezed == counterpartPhotoId ? _self.counterpartPhotoId : counterpartPhotoId // ignore: cast_nullable_to_non_nullable
+as String?,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
 as int,partySize: null == partySize ? _self.partySize : partySize // ignore: cast_nullable_to_non_nullable
 as int,pickupAt: null == pickupAt ? _self.pickupAt : pickupAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable

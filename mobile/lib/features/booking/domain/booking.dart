@@ -38,6 +38,7 @@ abstract class Booking with _$Booking {
     required String tripId,
     required bool iAmDriver,
     required String counterpartName,
+    required String? counterpartPhotoId,
 
     /// Bekor qilingan kelishuvda berilmaydi.
     required String? counterpartPhone,

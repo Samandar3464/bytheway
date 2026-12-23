@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/map/navigator_link.dart';
+import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/button_row.dart';
 import '../../../core/widgets/button_styles.dart';
@@ -65,6 +66,10 @@ class _RideCardState extends ConsumerState<RideCard> {
       highlighted: widget.isNext,
       children: [
         CardHeader(
+          leading: UserAvatar(
+            name: booking.counterpartName,
+            photoId: booking.counterpartPhotoId,
+          ),
           title: booking.counterpartName,
           badge: widget.isNext
               ? StatusBadge(l10n.nextPassenger, tone: StatusTone.waiting)

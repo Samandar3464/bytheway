@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/photo/photo_source_sheet.dart';
 import '../../../core/widgets/dashed_border.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
-import 'photo_picker.dart';
 
 class PhotoField extends ConsumerWidget {
   const PhotoField({required this.label, required this.onSaved, super.key});
+
+  /// Hujjat matni o'qilsin, lekin fayl server chegarasi 5 MB dan oshmasin.
+  static const _maxSide = 2000.0;
 
   final String label;
   final FormFieldSetter<String> onSaved;
@@ -45,15 +48,8 @@ class PhotoField extends ConsumerWidget {
     WidgetRef ref,
     FormFieldState<String> field,
   ) async {
-    final fromCamera = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (_) => const _SourceSheet(),
-    );
-    if (fromCamera == null) return;
     try {
-      final path = await ref
-          .read(photoPickerProvider)
-          .pick(fromCamera: fromCamera);
+      final path = await choosePhoto(context, ref, maxSide: _maxSide);
       if (path != null && field.mounted) field.didChange(path);
     } on Exception catch (error) {
       if (context.mounted) showError(context, error);
@@ -109,32 +105,6 @@ class _PhotoTile extends StatelessWidget {
               : null,
           onTap: onTap,
         ),
-      ),
-    );
-  }
-}
-
-class _SourceSheet extends StatelessWidget {
-  const _SourceSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera),
-            title: Text(l10n.takePhoto),
-            onTap: () => Navigator.pop(context, true),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: Text(l10n.chooseFromGallery),
-            onTap: () => Navigator.pop(context, false),
-          ),
-        ],
       ),
     );
   }

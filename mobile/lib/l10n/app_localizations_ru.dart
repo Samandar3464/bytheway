@@ -692,4 +692,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get passengerDropoff => 'Здесь пассажир выходит';
+
+  @override
+  String get addPhoto => 'Добавить фото';
+
+  @override
+  String get changePhoto => 'Заменить';
+
+  @override
+  String get removePhoto => 'Удалить';
+
+  @override
+  String get errorPhotoTooLarge => 'Фото слишком большое, выберите другое';
 }

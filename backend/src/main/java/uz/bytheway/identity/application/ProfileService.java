@@ -40,7 +40,7 @@ public class ProfileService implements IdentityApi {
     @Transactional(readOnly = true)
     public Map<UUID, UserSummary> findUsers(Collection<UUID> ids) {
         return users.findAllById(ids).stream()
-                .map(user -> new UserSummary(user.id(), user.name(), user.phone()))
+                .map(user -> new UserSummary(user.id(), user.name(), user.phone(), user.photoId()))
                 .collect(Collectors.toMap(UserSummary::id, Function.identity()));
     }
 

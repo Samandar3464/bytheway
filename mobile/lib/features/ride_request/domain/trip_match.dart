@@ -11,6 +11,7 @@ abstract class TripMatch with _$TripMatch {
   const factory TripMatch({
     required String tripId,
     required String driverName,
+    required String? driverPhotoId,
 
     /// Hali baholanmagan bo'lsa, kelmaydi.
     required RatingSummary? driverRating,

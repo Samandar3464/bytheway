@@ -23,8 +23,8 @@ public class User {
     private String phone;
     private String name;
 
-    @Column(name = "photo_url")
-    private String photoUrl;
+    @Column(name = "photo_id")
+    private UUID photoId;
 
     @Enumerated(EnumType.STRING)
     private Language language;
@@ -72,6 +72,14 @@ public class User {
     public void updateProfile(String newName, Language newLanguage) {
         name = newName.strip();
         language = newLanguage;
+    }
+
+    public void changePhoto(Photo photo) {
+        photoId = photo.id();
+    }
+
+    public void removePhoto() {
+        photoId = null;
     }
 
     public void grantAdmin() {
@@ -125,8 +133,9 @@ public class User {
         return name;
     }
 
-    public String photoUrl() {
-        return photoUrl;
+    /** Rasm qo'yilmagan bo'lsa, {@code null}. */
+    public UUID photoId() {
+        return photoId;
     }
 
     public Language language() {

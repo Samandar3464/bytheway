@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/share/share_sheet.dart';
+import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/button_styles.dart';
@@ -75,6 +76,10 @@ class _BookingCard extends ConsumerWidget {
       faded: booking.status == BookingStatus.cancelled,
       children: [
         CardHeader(
+          leading: UserAvatar(
+            name: booking.counterpartName,
+            photoId: booking.counterpartPhotoId,
+          ),
           title: booking.counterpartName,
           badge: bookingStatusBadge(l10n, booking.status),
           price: PriceTag(booking.pricePerPerson, active: _isAhead),

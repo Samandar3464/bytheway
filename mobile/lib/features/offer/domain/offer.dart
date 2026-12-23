@@ -27,6 +27,7 @@ abstract class Offer with _$Offer {
     required bool iAmDriver,
     required bool proposedByMe,
     required String counterpartName,
+    required String? counterpartPhotoId,
     required int pricePerPerson,
     required int partySize,
     required DateTime pickupAt,

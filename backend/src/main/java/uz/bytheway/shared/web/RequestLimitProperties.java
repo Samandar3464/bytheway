@@ -10,13 +10,17 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("app.request-limits")
 record RequestLimitProperties(
-        @NotNull @Valid Limit login, @NotNull @Valid Limit listing, @NotNull @Valid Limit offer) {
+        @NotNull @Valid Limit login,
+        @NotNull @Valid Limit listing,
+        @NotNull @Valid Limit offer,
+        @NotNull @Valid Limit photo) {
 
     Limit of(RequestLimit.Action action) {
         return switch (action) {
             case LOGIN -> login;
             case LISTING -> listing;
             case OFFER -> offer;
+            case PHOTO -> photo;
         };
     }
 

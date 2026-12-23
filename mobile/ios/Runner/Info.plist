@@ -75,8 +75,8 @@
 		<string>location</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Haydovchi hujjatlarini suratga olish uchun kerak</string>
+	<string>Profil rasmi va haydovchi hujjatlarini suratga olish uchun kerak</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Haydovchi hujjatlari rasmini tanlash uchun kerak</string>
+	<string>Profil va haydovchi hujjatlari rasmini tanlash uchun kerak</string>
 </dict>
 </plist>

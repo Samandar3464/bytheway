@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Profile {
 
- String get id; String get name; String get phone; ProfileLanguage get language; String? get photoUrl;
+ String get id; String get name; String get phone; ProfileLanguage get language; String? get photoId;
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $ProfileCopyWith<Profile> get copyWith => _$ProfileCopyWithImpl<Profile>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Profile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.photoUrl, _this.photoUrl) || other.photoUrl == _this.photoUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.photoId, _this.photoId) || other.photoId == _this.photoId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Profile;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.phone,_this.language,_this.photoUrl);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.phone,_this.language,_this.photoId);
 }
 
 @override
 String toString() {
   final _this = this as Profile;
-  return 'Profile(id: ${_this.id}, name: ${_this.name}, phone: ${_this.phone}, language: ${_this.language}, photoUrl: ${_this.photoUrl})';
+  return 'Profile(id: ${_this.id}, name: ${_this.name}, phone: ${_this.phone}, language: ${_this.language}, photoId: ${_this.photoId})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $ProfileCopyWith<$Res>  {
   factory $ProfileCopyWith(Profile value, $Res Function(Profile) _then) = _$ProfileCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String phone, ProfileLanguage language, String? photoUrl
+ String id, String name, String phone, ProfileLanguage language, String? photoId
 });
 
 
@@ -71,13 +71,13 @@ class _$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? language = null,Object? photoUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? language = null,Object? photoId = freezed,}) {
   return _then(Profile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as ProfileLanguage,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
+as ProfileLanguage,photoId: freezed == photoId ? _self.photoId : photoId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -163,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  ProfileLanguage language,  String? photoUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  ProfileLanguage language,  String? photoId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
-return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoUrl);case _:
+return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoId);case _:
   return orElse();
 
 }
@@ -184,10 +184,10 @@ return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoUrl);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  ProfileLanguage language,  String? photoUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  ProfileLanguage language,  String? photoId)  $default,) {final _that = this;
 switch (_that) {
 case _Profile():
-return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoUrl);case _:
+return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +204,10 @@ return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoUrl);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String phone,  ProfileLanguage language,  String? photoUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String phone,  ProfileLanguage language,  String? photoId)?  $default,) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
-return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoUrl);case _:
+return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoId);case _:
   return null;
 
 }
@@ -219,14 +219,14 @@ return $default(_that.id,_that.name,_that.phone,_that.language,_that.photoUrl);c
 @JsonSerializable()
 
 class _Profile implements Profile {
-  const _Profile({required this.id, required this.name, required this.phone, required this.language, this.photoUrl});
+  const _Profile({required this.id, required this.name, required this.phone, required this.language, required this.photoId});
   factory _Profile.fromJson(Map<String, dynamic> json) => _$ProfileFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override final  String phone;
 @override final  ProfileLanguage language;
-@override final  String? photoUrl;
+@override final  String? photoId;
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.language, language) || other.language == language)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Profile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.language, language) || other.language == language)&&(identical(other.photoId, photoId) || other.photoId == photoId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,phone,language,photoUrl);
+    return Object.hash(runtimeType,id,name,phone,language,photoId);
 }
 
 @override
 String toString() {
-    return 'Profile(id: $id, name: $name, phone: $phone, language: $language, photoUrl: $photoUrl)';
+    return 'Profile(id: $id, name: $name, phone: $phone, language: $language, photoId: $photoId)';
 }
 
 
@@ -263,7 +263,7 @@ abstract mixin class _$ProfileCopyWith<$Res> implements $ProfileCopyWith<$Res> {
   factory _$ProfileCopyWith(_Profile value, $Res Function(_Profile) _then) = __$ProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String phone, ProfileLanguage language, String? photoUrl
+ String id, String name, String phone, ProfileLanguage language, String? photoId
 });
 
 
@@ -280,13 +280,13 @@ class __$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? language = null,Object? photoUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? language = null,Object? photoId = freezed,}) {
   return _then(_Profile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as ProfileLanguage,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
+as ProfileLanguage,photoId: freezed == photoId ? _self.photoId : photoId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

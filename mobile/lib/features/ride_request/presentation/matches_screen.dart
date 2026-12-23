@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
@@ -67,6 +68,10 @@ class _MatchCard extends ConsumerWidget {
       ),
       children: [
         CardHeader(
+          leading: UserAvatar(
+            name: match.driverName,
+            photoId: match.driverPhotoId,
+          ),
           title: match.driverName,
           price: PriceTag(match.pricePerPerson),
           details: [

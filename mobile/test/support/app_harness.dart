@@ -7,7 +7,7 @@ import 'package:bytheway/core/network/http_client.dart';
 import 'package:bytheway/core/share/share_sheet.dart';
 import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
-import 'package:bytheway/features/driver/presentation/photo_picker.dart';
+import 'package:bytheway/core/photo/photo_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

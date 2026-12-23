@@ -215,5 +215,9 @@
   "commentHint": "Fikringizni yozing",
   "showOnMap": "Xaritada ko'rish",
   "passengerPickup": "Yo'lovchi shu yerdan chiqadi",
-  "passengerDropoff": "Yo'lovchi shu yerda tushadi"
+  "passengerDropoff": "Yo'lovchi shu yerda tushadi",
+  "addPhoto": "Rasm qo'shish",
+  "changePhoto": "Almashtirish",
+  "removePhoto": "O'chirish",
+  "errorPhotoTooLarge": "Rasm o'lchami juda katta, boshqasini tanlang"
 }

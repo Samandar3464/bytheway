@@ -11,7 +11,7 @@ _Profile _$ProfileFromJson(Map<String, dynamic> json) => _Profile(
   name: json['name'] as String,
   phone: json['phone'] as String,
   language: $enumDecode(_$ProfileLanguageEnumMap, json['language']),
-  photoUrl: json['photoUrl'] as String?,
+  photoId: json['photoId'] as String?,
 );
 
 Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
@@ -19,7 +19,7 @@ Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
   'name': instance.name,
   'phone': instance.phone,
   'language': _$ProfileLanguageEnumMap[instance.language]!,
-  'photoUrl': instance.photoUrl,
+  'photoId': instance.photoId,
 };
 
 const _$ProfileLanguageEnumMap = {

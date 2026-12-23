@@ -13,6 +13,7 @@ import uz.bytheway.shared.GeoPoint;
  * Telefon raqami bu yerda yo'q, u faqat kelishuvda ko'rinadi.
  *
  * @param proposedByMe {@code false} bo'lsa, javob berish navbati so'ragan foydalanuvchida
+ * @param counterpartPhotoId rasm qo'yilmagan bo'lsa, {@code null}
  */
 public record OfferView(
         UUID id,
@@ -22,6 +23,7 @@ public record OfferView(
         boolean iAmDriver,
         boolean proposedByMe,
         String counterpartName,
+        UUID counterpartPhotoId,
         long pricePerPerson,
         int partySize,
         GeoPoint pickup,
@@ -40,6 +42,7 @@ public record OfferView(
                 subject.driverId().equals(viewerId),
                 offer.isProposedBy(viewerId),
                 counterpart.name(),
+                counterpart.photoId(),
                 offer.pricePerPerson(),
                 subject.partySize(),
                 journey.pickup(),

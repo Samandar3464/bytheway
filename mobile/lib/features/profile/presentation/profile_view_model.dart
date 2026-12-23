@@ -21,6 +21,14 @@ class ProfileViewModel extends AsyncNotifier<Profile> {
         .update(name: name, language: language);
     state = AsyncData(updated);
   }
+
+  Future<void> changePhoto(String path) async => state = AsyncData(
+    await ref.read(profileRepositoryProvider).changePhoto(path),
+  );
+
+  Future<void> removePhoto() async => state = AsyncData(
+    await ref.read(profileRepositoryProvider).removePhoto(),
+  );
 }
 
 final profileProvider = AsyncNotifierProvider<ProfileViewModel, Profile>(
