@@ -22,6 +22,7 @@ import '../domain/booking.dart';
 import 'approach_line.dart';
 import 'booking_status_badge.dart';
 import 'bookings_view_model.dart';
+import 'driver_map_screen.dart';
 import 'ride_summary.dart';
 
 class BookingList extends ConsumerWidget {
@@ -162,8 +163,10 @@ class _BookingCard extends ConsumerWidget {
               ),
           ],
         ),
-        if (!booking.iAmDriver && booking.status == BookingStatus.accepted)
+        if (!booking.iAmDriver && booking.status == BookingStatus.accepted) ...[
           ApproachLine(bookingId: booking.id),
+          DriverMapButton(booking: booking),
+        ],
         if (phone != null && booking.isAhead)
           FilledButton.icon(
             icon: const Icon(Icons.phone_outlined),

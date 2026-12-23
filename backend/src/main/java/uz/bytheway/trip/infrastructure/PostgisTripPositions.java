@@ -33,6 +33,17 @@ class PostgisTripPositions implements TripPositions {
               and t.status = 'ACTIVE'
             """;
 
+    private static final String FIND =
+            """
+            select p.route_position, p.updated_at, ST_Y(p.point) as lat, ST_X(p.point) as lon
+            from (
+                select tp.route_position, tp.updated_at,
+                       ST_LineInterpolatePoint(t.route, tp.route_position)::geometry as point
+                from trip_positions tp
+                join trips t on t.id = tp.trip_id
+                where tp.trip_id = :tripId) p
+            """;
+
     private static final double MAX_SPEED_METERS_PER_SECOND = 40;
     private static final double GPS_SLACK_METERS = 300;
 
@@ -66,13 +77,12 @@ class PostgisTripPositions implements TripPositions {
 
     @Override
     public Optional<Position> find(UUID tripId) {
-        return jdbc.sql(
-                        "select route_position, updated_at from trip_positions"
-                                + " where trip_id = :tripId")
+        return jdbc.sql(FIND)
                 .param("tripId", tripId)
                 .query((row, number) ->
                         new Position(
                                 row.getDouble("route_position"),
+                                new GeoPoint(row.getDouble("lat"), row.getDouble("lon")),
                                 row.getObject("updated_at", OffsetDateTime.class).toInstant()))
                 .optional();
     }

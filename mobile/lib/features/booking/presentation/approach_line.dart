@@ -13,7 +13,7 @@ import '../domain/approach.dart';
 const _refreshEvery = Duration(seconds: 10);
 
 /// Haydovchi har necha soniyada yangi joyini yuboradi, matn ham shunga mos.
-final _approachProvider = FutureProvider.autoDispose.family<Approach, String>((
+final approachProvider = FutureProvider.autoDispose.family<Approach, String>((
   ref,
   bookingId,
 ) {
@@ -33,7 +33,7 @@ class ApproachLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final approach = ref.watch(_approachProvider(bookingId)).value;
+    final approach = ref.watch(approachProvider(bookingId)).value;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.medium,

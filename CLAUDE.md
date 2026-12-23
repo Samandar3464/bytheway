@@ -14,7 +14,7 @@ Bularni hech qachon buzma:
 - Telefon raqami faqat Telegram botimiz orqali tasdiqlanadi: odam raqamini botda ulashadi, bot kod yuboradi. SMS yo'q.
 - Telefon raqami qarshi tomonga faqat kelishuvdan keyin ko'rinadi.
 - Yandex'ning faqat bepul imkoniyatlari ishlatiladi:
-  - harakatdagi mashina xaritada chizilmaydi, masofa va vaqt matn bilan beriladi;
+  - harakatdagi mashina Yandex xaritasida chizilmaydi. Uni kutayotgan yo'lovchiga alohida sahifada OpenStreetMap ustida ko'rsatamiz (ADR 0012);
   - Yandex bergan manzil nomi va marshrut bazaga yozilmaydi;
   - yo'l ko'rsatish Yandex Navigator yoki Yandex Maps ilovasida ochiladi;
   - Yandex logotipi yopilmaydi.
@@ -148,7 +148,7 @@ Eng xavfli joy taklifni qabul qilish:
 
 ## 6. Mobil ilova
 
-**Stek:** Flutter, go_router, freezed, `yandex_maps_mapkit`. Holat boshqaruvi: Riverpod.
+**Stek:** Flutter, go_router, freezed, `yandex_maps_mapkit`, `flutter_map` (faqat yo'ldagi haydovchi sahifasi). Holat boshqaruvi: Riverpod.
 
 ```
 mobile/lib/
@@ -167,7 +167,7 @@ mobile/lib/
 - Har ekranda to'rt holat bor: yuklanmoqda, bo'sh, xato, ma'lumot.
 - Matnlar kodga yozilmaydi, o'zbek va rus tarjima fayllarida turadi.
 - Rang, o'lcham va shrift faqat temadan olinadi.
-- Xarita `MapService` interfeysi ortida turadi, Yandex turlari `features/` ga chiqmaydi.
+- Xarita `MapService` interfeysi ortida turadi, Yandex va `flutter_map` turlari `features/` ga chiqmaydi.
 - Fon joylashuvi faqat faol safarda yoqiladi va safar tugashi bilan o'chadi.
 - Internet uzilishi oddiy holat: qayta ulan, holatni serverdan qayta ol.
 - Token `flutter_secure_storage` da saqlanadi.

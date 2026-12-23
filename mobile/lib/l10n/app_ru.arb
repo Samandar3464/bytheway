@@ -212,5 +212,7 @@
   "personalDetails": "Личные данные",
   "roleQuestion": "Кто вы в приложении сейчас?",
   "myRequest": "Моя заявка",
-  "openBooking": "Открыть поездку"
+  "openBooking": "Открыть поездку",
+  "showDriverOnMap": "Водитель на карте",
+  "yourPickup": "Место вашей посадки"
 }

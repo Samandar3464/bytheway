@@ -2,14 +2,20 @@ package uz.bytheway.trip;
 
 import java.time.Duration;
 import java.time.Instant;
+import uz.bytheway.shared.GeoPoint;
 
 /**
  * Yo'ldagi safar holati.
  *
  * @param routePosition marshrutning o'tilgan ulushi, 0 dan 1 gacha
+ * @param location mashinaning marshrutdagi nuqtasi
  */
 public record TripProgress(
-        double routePosition, Instant updatedAt, int distanceMeters, Duration duration) {
+        double routePosition,
+        GeoPoint location,
+        Instant updatedAt,
+        int distanceMeters,
+        Duration duration) {
 
     public boolean hasPassed(double position) {
         return routePosition > position;

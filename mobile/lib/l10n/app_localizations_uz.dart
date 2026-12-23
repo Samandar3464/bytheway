@@ -733,4 +733,10 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get openBooking => 'Kelishilgan safarni ochish';
+
+  @override
+  String get showDriverOnMap => 'Haydovchini xaritada ko\'rish';
+
+  @override
+  String get yourPickup => 'Siz chiqadigan joy';
 }

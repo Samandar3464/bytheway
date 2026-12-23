@@ -1372,6 +1372,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Kelishilgan safarni ochish'**
   String get openBooking;
+
+  /// No description provided for @showDriverOnMap.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchini xaritada ko\'rish'**
+  String get showDriverOnMap;
+
+  /// No description provided for @yourPickup.
+  ///
+  /// In uz, this message translates to:
+  /// **'Siz chiqadigan joy'**
+  String get yourPickup;
 }
 
 class _AppLocalizationsDelegate

@@ -366,11 +366,13 @@ Map<String, Object?> bookingJson({
 
 Map<String, Object?> approachJson({
   String state = 'ON_THE_WAY',
+  double carLon = 69.20,
   DateTime? updatedAt,
 }) => {
   'state': state,
   'distanceMeters': state == 'NOT_STARTED' ? null : 2210,
   'minutes': state == 'NOT_STARTED' ? null : 5,
+  'location': state == 'NOT_STARTED' ? null : {'lat': 41.30, 'lon': carLon},
   'updatedAt': state == 'NOT_STARTED'
       ? null
       : (updatedAt ?? DateTime.now()).toUtc().toIso8601String(),

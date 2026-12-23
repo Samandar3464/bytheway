@@ -1,6 +1,8 @@
 import 'dart:ui';
 
+import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/map/geo_point.dart';
+import 'package:bytheway/core/map/live_car_map.dart';
 import 'package:bytheway/core/map/navigator_link.dart';
 import 'package:bytheway/features/trip/presentation/ride_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -182,6 +184,38 @@ void main() {
         find.text('Haydovchi 2,2 km uzoqda, taxminan 5 daqiqa'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('follows the driver on the map until getting in', (
+      tester,
+    ) async {
+      void driverAt(double lon) => app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (200, approachJson(carLon: lon)),
+      );
+      GeoPoint car() => tester.widget<LiveCarMap>(find.byType(LiveCarMap)).car;
+
+      await openBooking(tester);
+      expect(find.text("Haydovchini xaritada ko'rish"), findsNothing);
+
+      driverAt(69.20);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      await tapText(tester, "Haydovchini xaritada ko'rish");
+      expect(car(), const GeoPoint(lat: 41.30, lon: 69.20));
+      expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+
+      driverAt(69.21);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(car(), const GeoPoint(lat: 41.30, lon: 69.21));
+
+      app.backend.onPage(bookingsPath, [bookingJson(status: 'PICKED_UP')]);
+      app.live.send(LiveSignal.bookingUpdated);
+      await tester.pumpAndSettle();
+      expect(find.byType(LiveCarMap), findsNothing);
+      expect(find.text('Kelishuv'), findsWidgets);
     });
 
     testWidgets('is told when the driver is silent', (tester) async {
