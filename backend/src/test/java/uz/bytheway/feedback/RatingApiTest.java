@@ -5,9 +5,6 @@ import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -20,20 +17,21 @@ import org.springframework.test.web.servlet.ResultActions;
 import uz.bytheway.ApiClient;
 import uz.bytheway.ApiClient.Session;
 import uz.bytheway.IntegrationTest;
+import uz.bytheway.RideScenario;
 
 @IntegrationTest
 class RatingApiTest {
 
     @Autowired ApiClient api;
     @Autowired JdbcClient jdbc;
+    @Autowired RideScenario rides;
 
     private Session driver;
     private Session passenger;
 
     @BeforeEach
     void prepare() throws Exception {
-        jdbc.sql("update trips set status = 'CANCELLED'").update();
-        jdbc.sql("update ride_requests set status = 'CANCELLED' where status = 'OPEN'").update();
+        rides.closeEverything();
         driver = api.loginApprovedDriver();
         passenger = api.loginNewUser();
     }
@@ -57,7 +55,7 @@ class RatingApiTest {
 
     @Test
     void onlyParticipantsRateAndOnlyAfterTheRide() throws Exception {
-        String booking = agree(driver, publish(driver));
+        String booking = rides.agree(driver, rides.publish(driver), passenger);
 
         rate(passenger, booking, 5)
                 .andExpect(status().isConflict())
@@ -108,10 +106,10 @@ class RatingApiTest {
         Session praised = api.loginApprovedDriver();
         rate(passenger, completedRide(driver), 1);
         rate(passenger, completedRide(praised), 5);
-        String low = publish(driver);
-        String high = publish(praised);
+        String low = rides.publish(driver);
+        String high = rides.publish(praised);
 
-        api.get(passenger, "/api/v1/ride-requests/" + request() + "/matches")
+        api.get(passenger, "/api/v1/ride-requests/" + rides.request(passenger) + "/matches")
                 .andExpect(jsonPath("$.items[*].tripId", contains(high, low)))
                 .andExpect(jsonPath("$.items[0].driverRating.average").value(5.0))
                 .andExpect(jsonPath("$.items[1].driverRating.average").value(1.0));
@@ -120,8 +118,8 @@ class RatingApiTest {
     @Test
     void driverSeesPassengerRating() throws Exception {
         rate(driver, completedRide(driver), 4);
-        String trip = publish(driver);
-        request();
+        String trip = rides.publish(driver);
+        rides.request(passenger);
 
         api.get(driver, "/api/v1/trips/" + trip + "/matches")
                 .andExpect(jsonPath("$.items[0].passengerRating.average").value(4.0))
@@ -137,8 +135,8 @@ class RatingApiTest {
     }
 
     private String completedRide(Session rideDriver) throws Exception {
-        String trip = publish(rideDriver);
-        String booking = agree(rideDriver, trip);
+        String trip = rides.publish(rideDriver);
+        String booking = rides.agree(rideDriver, trip, passenger);
         complete(booking);
         api.post(rideDriver, "/api/v1/trips/" + trip + "/cancel", "");
         return booking;
@@ -149,41 +147,5 @@ class RatingApiTest {
         jdbc.sql("update bookings set status = 'COMPLETED' where id = :id")
                 .param("id", UUID.fromString(booking))
                 .update();
-    }
-
-    private String agree(Session rideDriver, String trip) throws Exception {
-        String body =
-                "{\"tripId\":\"%s\",\"rideRequestId\":\"%s\",\"pricePerPerson\":15000}"
-                        .formatted(trip, request());
-        String offer = ApiClient.idOf(api.post(passenger, "/api/v1/offers", body));
-        String accepted =
-                api.post(rideDriver, "/api/v1/offers/" + offer + "/accept", "")
-                        .andExpect(status().isOk())
-                        .andReturn()
-                        .getResponse()
-                        .getContentAsString();
-        return JsonPath.read(accepted, "$.bookingId");
-    }
-
-    private String publish(Session owner) throws Exception {
-        String body =
-                """
-                {"start":{"lat":41.30,"lon":69.20},"end":{"lat":41.30,"lon":69.30},
-                 "departAt":"%s","seats":3,"radiusKm":1,"pricePerPerson":15000}
-                """
-                        .formatted(Instant.now().plus(Duration.ofMinutes(5)));
-        return ApiClient.idOf(
-                api.post(owner, "/api/v1/trips", body).andExpect(status().isCreated()));
-    }
-
-    private String request() throws Exception {
-        String body =
-                """
-                {"pickup":{"lat":41.30,"lon":69.25},"dropoff":{"lat":41.30,"lon":69.28},
-                 "departAt":"%s","partySize":1,"pricePerPerson":15000}
-                """
-                        .formatted(Instant.now().plus(Duration.ofMinutes(12)));
-        return ApiClient.idOf(
-                api.post(passenger, "/api/v1/ride-requests", body).andExpect(status().isCreated()));
     }
 }

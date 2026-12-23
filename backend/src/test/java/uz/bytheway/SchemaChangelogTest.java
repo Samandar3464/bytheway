@@ -22,9 +22,14 @@ class SchemaChangelogTest {
                 .update();
         // Liquibase'dan oldingi bazada faqat dastlabki uch fayl jadvallari bor edi
         jdbc.sql(
-                        "drop table push_devices, ratings, trip_positions, bookings, offers, databasechangelog")
+                        "drop table push_devices, complaints, ratings, trip_positions, bookings,"
+                                + " offers, databasechangelog")
                 .update();
         jdbc.sql("drop index trips_one_active_idx").update();
+        jdbc.sql(
+                        "alter table users drop column block_reason, drop column blocked_by,"
+                                + " drop column blocked_at")
+                .update();
 
         liquibase.afterPropertiesSet();
 
@@ -36,6 +41,8 @@ class SchemaChangelogTest {
                         "MARK_RAN",
                         "MARK_RAN",
                         "MARK_RAN",
+                        "EXECUTED",
+                        "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",

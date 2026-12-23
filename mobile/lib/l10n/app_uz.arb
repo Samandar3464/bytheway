@@ -159,5 +159,15 @@
   "commentOptional": "Izoh (ixtiyoriy)",
   "yourRating": "Siz qo'ygan baho: {score}",
   "@yourRating": {"placeholders": {"score": {"type": "int"}}},
-  "errorAlreadyRated": "Bu safarni allaqachon baholagansiz"
+  "errorAlreadyRated": "Bu safarni allaqachon baholagansiz",
+  "complain": "Shikoyat qilish",
+  "complaintReason": "Sababi",
+  "whatHappened": "Nima bo'ldi?",
+  "complaintSent": "Shikoyatingiz yuborildi, administrator ko'rib chiqadi",
+  "reasonNoShow": "Kelmadi",
+  "reasonUnsafeDriving": "Xavfli haydadi",
+  "reasonRudeBehavior": "Qo'pol muomala qildi",
+  "reasonPriceChanged": "Kelishilgan narxni o'zgartirdi",
+  "reasonOther": "Boshqa sabab",
+  "errorAlreadyComplained": "Bu safar bo'yicha shikoyatingiz qabul qilingan"
 }

@@ -2,6 +2,7 @@ package uz.bytheway.riderequest.domain;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,17 @@ public interface RideRequestRepository extends JpaRepository<RideRequest, UUID> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select request from RideRequest request where request.id = :id")
     Optional<RideRequest> lock(UUID id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            """
+            select request from RideRequest request
+            where request.passengerId = :passengerId
+              and request.status = uz.bytheway.riderequest.domain.RideRequestStatus.OPEN
+              and request.windowEnd > :now
+            order by request.id
+            """)
+    List<RideRequest> lockOpen(UUID passengerId, Instant now);
 
     @Modifying
     @Query(

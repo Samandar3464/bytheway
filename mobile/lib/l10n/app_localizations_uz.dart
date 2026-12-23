@@ -511,4 +511,36 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get errorAlreadyRated => 'Bu safarni allaqachon baholagansiz';
+
+  @override
+  String get complain => 'Shikoyat qilish';
+
+  @override
+  String get complaintReason => 'Sababi';
+
+  @override
+  String get whatHappened => 'Nima bo\'ldi?';
+
+  @override
+  String get complaintSent =>
+      'Shikoyatingiz yuborildi, administrator ko\'rib chiqadi';
+
+  @override
+  String get reasonNoShow => 'Kelmadi';
+
+  @override
+  String get reasonUnsafeDriving => 'Xavfli haydadi';
+
+  @override
+  String get reasonRudeBehavior => 'Qo\'pol muomala qildi';
+
+  @override
+  String get reasonPriceChanged => 'Kelishilgan narxni o\'zgartirdi';
+
+  @override
+  String get reasonOther => 'Boshqa sabab';
+
+  @override
+  String get errorAlreadyComplained =>
+      'Bu safar bo\'yicha shikoyatingiz qabul qilingan';
 }

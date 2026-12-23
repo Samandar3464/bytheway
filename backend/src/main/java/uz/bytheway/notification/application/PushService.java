@@ -4,8 +4,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.context.MessageSource;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.identity.IdentityApi;
+import uz.bytheway.identity.UserBlocked;
 
 @Service
 public class PushService {
@@ -29,6 +33,13 @@ public class PushService {
     /** Telefonga boshqa odam kirsa, u endi faqat yangi foydalanuvchining xabarlarini oladi. */
     public void register(UUID userId, String installationId) {
         devices.assign(installationId, userId);
+    }
+
+    /** Bloklash bilan bir tranzaksiyada: bloklangan telefonga xabar bormaydi. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void forget(UserBlocked event) {
+        devices.removeAll(event.userId());
     }
 
     void send(UUID userId, Signal signal) {

@@ -38,6 +38,15 @@ public class User {
     @Column(name = "created_at")
     private Instant createdAt;
 
+    @Column(name = "block_reason")
+    private String blockReason;
+
+    @Column(name = "blocked_by")
+    private UUID blockedBy;
+
+    @Column(name = "blocked_at")
+    private Instant blockedAt;
+
     @Version private Long version;
 
     protected User() {}
@@ -71,6 +80,30 @@ public class User {
         role = Role.ADMIN;
     }
 
+    public void block(UUID adminId, String reason, Instant now) {
+        if (role == Role.ADMIN) {
+            throw conflict("ADMIN_CANNOT_BE_BLOCKED", "Administratorni bloklab bo'lmaydi");
+        }
+        if (status == UserStatus.BLOCKED) {
+            throw conflict("USER_ALREADY_BLOCKED", "Foydalanuvchi allaqachon bloklangan");
+        }
+        status = UserStatus.BLOCKED;
+        blockReason = reason.strip();
+        blockedBy = adminId;
+        blockedAt = now;
+    }
+
+    public void unblock() {
+        status = UserStatus.ACTIVE;
+        blockReason = null;
+        blockedBy = null;
+        blockedAt = null;
+    }
+
+    private static BusinessException conflict(String code, String message) {
+        return new BusinessException(BusinessException.Kind.CONFLICT, code, message);
+    }
+
     public void requireActive() {
         if (status == UserStatus.BLOCKED) {
             throw new BusinessException(
@@ -100,5 +133,21 @@ public class User {
 
     public Role role() {
         return role;
+    }
+
+    public UserStatus status() {
+        return status;
+    }
+
+    public String blockReason() {
+        return blockReason;
+    }
+
+    public Instant blockedAt() {
+        return blockedAt;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
     }
 }

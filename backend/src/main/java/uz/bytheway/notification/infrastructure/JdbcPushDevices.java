@@ -39,4 +39,9 @@ class JdbcPushDevices implements PushDevices {
                 .param(installationId)
                 .update();
     }
+
+    @Override
+    public void removeAll(UUID userId) {
+        jdbc.sql("delete from push_devices where user_id = ?").param(userId).update();
+    }
 }

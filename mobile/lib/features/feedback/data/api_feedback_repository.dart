@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../domain/complaint_reason.dart';
 import '../domain/feedback_repository.dart';
 import '../domain/rating_summary.dart';
 
@@ -16,6 +17,16 @@ class ApiFeedbackRepository implements FeedbackRepository {
     required String comment,
   }) => _api.post('/api/v1/bookings/$bookingId/rating', {
     'score': score,
+    'comment': comment,
+  });
+
+  @override
+  Future<void> complain(
+    String bookingId, {
+    required ComplaintReason reason,
+    required String comment,
+  }) => _api.post('/api/v1/bookings/$bookingId/complaint', {
+    'reason': reason.code,
     'comment': comment,
   });
 

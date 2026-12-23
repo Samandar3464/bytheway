@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -31,7 +32,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({
         DataIntegrityViolationException.class,
-        OptimisticLockingFailureException.class
+        OptimisticLockingFailureException.class,
+        PessimisticLockingFailureException.class
     })
     ProblemDetail handleConcurrentChange(Exception exception) {
         log.warn("Bir vaqtdagi o'zgarish rad etildi", exception);

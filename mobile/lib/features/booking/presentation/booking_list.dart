@@ -7,6 +7,7 @@ import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feedback/presentation/complain.dart';
 import '../../feedback/presentation/rate_button.dart';
 import '../domain/booking.dart';
 import 'approach_line.dart';
@@ -83,6 +84,15 @@ class _BookingCard extends ConsumerWidget {
               title: Text(phone),
               onTap: () => launchUrl(Uri(scheme: 'tel', path: phone)),
             ),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => complain(context, ref, bookingId: booking.id),
+                child: Text(l10n.complain),
+              ),
+            ],
+          ),
         ],
       ),
     );

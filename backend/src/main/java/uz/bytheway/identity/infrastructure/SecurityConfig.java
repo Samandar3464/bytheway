@@ -1,20 +1,27 @@
 package uz.bytheway.identity.infrastructure;
 
+import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import uz.bytheway.identity.domain.UserRepository;
+import uz.bytheway.identity.domain.UserStatus;
 
 @Configuration
 class SecurityConfig {
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, UserRepository users) throws Exception {
         return http.csrf(csrf -> csrf.disable()) // token sarlavhada keladi, cookie ishlatilmaydi
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -32,7 +39,8 @@ class SecurityConfig {
                                 .anyRequest()
                                 .authenticated())
                 .oauth2ResourceServer(server ->
-                        server.jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter()))
+                        server.jwt(jwt ->
+                                        jwt.jwtAuthenticationConverter(activeUserConverter(users)))
                                 .authenticationEntryPoint((request, response, exception) ->
                                         writeProblem(
                                                 response,
@@ -42,6 +50,19 @@ class SecurityConfig {
                                         writeProblem(
                                                 response, HttpStatus.FORBIDDEN, "ACCESS_DENIED")))
                 .build();
+    }
+
+    /** Access token muddati tugashini kutmaydi: bloklangan foydalanuvchi darrov to'xtaydi. */
+    private static Converter<Jwt, AbstractAuthenticationToken> activeUserConverter(
+            UserRepository users) {
+        JwtAuthenticationConverter roles = roleConverter();
+        return jwt -> {
+            UUID userId = UUID.fromString(jwt.getSubject());
+            if (!users.existsByIdAndStatus(userId, UserStatus.ACTIVE)) {
+                throw new InvalidBearerTokenException("User is not active");
+            }
+            return roles.convert(jwt);
+        };
     }
 
     private static JwtAuthenticationConverter roleConverter() {

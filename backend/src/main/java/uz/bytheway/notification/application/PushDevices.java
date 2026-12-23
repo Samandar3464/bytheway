@@ -11,4 +11,6 @@ public interface PushDevices {
     List<String> findByUser(UUID userId);
 
     void remove(String installationId);
+
+    void removeAll(UUID userId);
 }

@@ -59,11 +59,14 @@ class BookingGateway implements BookingApi {
 
     @Override
     @Transactional(readOnly = true)
+    public UUID requireCounterpart(UUID bookingId, UUID userId) {
+        return findOwn(bookingId, userId).counterpartOf(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public UUID requireCompanion(UUID bookingId, UUID userId) {
-        Booking booking =
-                bookings.findById(bookingId)
-                        .filter(found -> found.involves(userId))
-                        .orElseThrow(BookingErrors::notFound);
+        Booking booking = findOwn(bookingId, userId);
         if (booking.status() != BookingStatus.COMPLETED) {
             throw BookingErrors.notCompleted();
         }
@@ -86,6 +89,12 @@ class BookingGateway implements BookingApi {
                         Collectors.toMap(
                                 Function.identity(),
                                 id -> new SeatPlan(seatings.getOrDefault(id, List.of()))));
+    }
+
+    private Booking findOwn(UUID bookingId, UUID userId) {
+        return bookings.findById(bookingId)
+                .filter(found -> found.involves(userId))
+                .orElseThrow(BookingErrors::notFound);
     }
 
     private static Seating seatingOf(Booking booking) {
