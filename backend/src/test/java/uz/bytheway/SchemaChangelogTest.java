@@ -20,15 +20,16 @@ class SchemaChangelogTest {
         jdbc.sql("insert into vehicles values (?, 'Cobalt', '01A123BC', 'oq', 4, 0)")
                 .param(vehicleId)
                 .update();
-        jdbc.sql("drop table databasechangelog").update();
+        // Liquibase'dan oldingi bazada faqat dastlabki uch fayl jadvallari bor edi
+        jdbc.sql("drop table bookings, offers, databasechangelog").update();
 
         liquibase.afterPropertiesSet();
 
         assertThat(
-                        jdbc.sql("select distinct exectype from databasechangelog")
+                        jdbc.sql("select exectype from databasechangelog order by orderexecuted")
                                 .query(String.class)
                                 .list())
-                .containsExactly("MARK_RAN");
+                .containsExactly("MARK_RAN", "MARK_RAN", "MARK_RAN", "EXECUTED");
         assertThat(
                         jdbc.sql("select count(*) from vehicles where id = ?")
                                 .param(vehicleId)

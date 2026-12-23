@@ -1,11 +1,13 @@
 package uz.bytheway.riderequest.domain;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -15,6 +17,11 @@ public interface RideRequestRepository extends JpaRepository<RideRequest, UUID> 
             UUID passengerId, Pageable pageable);
 
     Optional<RideRequest> findByIdAndPassengerId(UUID id, UUID passengerId);
+
+    /** Safar qulflangandan keyin qulflanadi, tartib hamma joyda bir xil. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select request from RideRequest request where request.id = :id")
+    Optional<RideRequest> lock(UUID id);
 
     @Modifying
     @Query(

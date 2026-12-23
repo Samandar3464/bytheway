@@ -1,9 +1,11 @@
 package uz.bytheway;
 
 import java.time.Duration;
+import java.util.List;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.LineString;
 import uz.bytheway.shared.GeoPoint;
+import uz.bytheway.trip.Leg;
 import uz.bytheway.trip.application.RoutePlanner;
 import uz.bytheway.trip.domain.PlannedRoute;
 
@@ -21,5 +23,15 @@ public class StraightRoads implements RoutePlanner {
                             start.toPoint().getCoordinate(), end.toPoint().getCoordinate()
                         });
         return new PlannedRoute(path, (int) (path.getLength() * METERS_IN_DEGREE), DURATION);
+    }
+
+    @Override
+    public List<Integer> distancesThrough(GeoPoint start, GeoPoint end, List<Leg> legs) {
+        return legs.stream()
+                .map(leg ->
+                        plan(start, leg.pickup()).distanceMeters()
+                                + plan(leg.pickup(), leg.dropoff()).distanceMeters()
+                                + plan(leg.dropoff(), end).distanceMeters())
+                .toList();
     }
 }

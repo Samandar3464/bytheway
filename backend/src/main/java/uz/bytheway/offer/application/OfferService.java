@@ -1,0 +1,227 @@
+package uz.bytheway.offer.application;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.booking.BookingApi;
+import uz.bytheway.booking.NewBooking;
+import uz.bytheway.booking.SeatPlan;
+import uz.bytheway.offer.domain.Offer;
+import uz.bytheway.offer.domain.OfferRepository;
+import uz.bytheway.offer.domain.OfferStatus;
+import uz.bytheway.offer.domain.OfferSubject;
+import uz.bytheway.offer.domain.OfferTarget;
+import uz.bytheway.riderequest.OpenRideRequest;
+import uz.bytheway.riderequest.RideRequestApi;
+import uz.bytheway.riderequest.RideRequestCancelled;
+import uz.bytheway.trip.LockedTrip;
+import uz.bytheway.trip.PassengerRoute;
+import uz.bytheway.trip.TripApi;
+import uz.bytheway.trip.TripCancelled;
+import uz.bytheway.trip.TripCandidate;
+
+/**
+ * Narx kelishuvi. Qulflash tartibi hamma amalda bir xil: safar, yo'lovchi e'loni, keyin takliflar
+ * ID bo'yicha.
+ */
+@Service
+public class OfferService {
+
+    private final OfferRepository offers;
+    private final TripApi trips;
+    private final RideRequestApi rideRequests;
+    private final BookingApi bookings;
+    private final OfferProperties properties;
+    private final Clock clock;
+
+    OfferService(
+            OfferRepository offers,
+            TripApi trips,
+            RideRequestApi rideRequests,
+            BookingApi bookings,
+            OfferProperties properties,
+            Clock clock) {
+        this.offers = offers;
+        this.trips = trips;
+        this.rideRequests = rideRequests;
+        this.bookings = bookings;
+        this.properties = properties;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public UUID propose(UUID userId, UUID tripId, UUID requestId, long price) {
+        LockedTrip trip = trips.lockOpen(tripId);
+        OpenRideRequest request = rideRequests.lockOpen(requestId);
+        if (!userId.equals(trip.driverId()) && !userId.equals(request.passengerId())) {
+            throw OfferErrors.notParticipant();
+        }
+        Instant now = clock.instant();
+        OfferSubject subject = subjectOf(trip, request, now);
+        requireFreeSeats(trip, subject);
+        closeOverdueOrFail(subject, now);
+        Offer offer = Offer.propose(subject, userId, price, expiryOf(trip, request, now), now);
+        return offers.save(offer).id();
+    }
+
+    @Transactional
+    public UUID counter(UUID userId, UUID offerId, long price) {
+        OfferTarget target = findTarget(offerId);
+        LockedTrip trip = trips.lockOpen(target.tripId());
+        OpenRideRequest request = rideRequests.lockOpen(target.rideRequestId());
+        Instant now = clock.instant();
+        Offer next = find(offerId).counter(userId, price, expiryOf(trip, request, now), now);
+        // Bir juftlikda bitta ochiq taklif bo'ladi, avvalgisi bazada oldin yopilishi kerak
+        offers.flush();
+        return offers.save(next).id();
+    }
+
+    /**
+     * Takroriy so'rov yangi kelishuv yaratmaydi, avvalgisini qaytaradi.
+     *
+     * @return kelishuv ID'si
+     */
+    @Transactional
+    public UUID accept(UUID userId, UUID offerId) {
+        OfferTarget target = findTarget(offerId);
+        LockedTrip trip = trips.lockOpen(target.tripId());
+        if (offers.isAccepted(offerId)) {
+            find(offerId).requireRecipient(userId);
+            return bookings.requireByOffer(offerId);
+        }
+        OpenRideRequest request = rideRequests.lockOpen(target.rideRequestId());
+        List<Offer> pending = offers.lockPending(target.tripId(), target.rideRequestId());
+        Offer offer = find(offerId);
+        offer.accept(userId, clock.instant());
+        OfferSubject subject = offer.subject();
+        requireFreeSeats(trip, subject);
+        UUID bookingId = bookings.book(agreementOf(offer, request));
+        rideRequests.markMatched(request.id());
+        closeImpossible(pending, trip, request.id());
+        return bookingId;
+    }
+
+    @Transactional
+    public void reject(UUID userId, UUID offerId) {
+        find(offerId).reject(userId, clock.instant());
+    }
+
+    @Transactional
+    public void withdraw(UUID userId, UUID offerId) {
+        find(offerId).withdraw(userId, clock.instant());
+    }
+
+    /** Safar bilan bir tranzaksiyada: yopilgan safarga taklif qolmasligi kerak. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeAll(TripCancelled event) {
+        offers.findByTripIdAndStatusOrderById(event.tripId(), OfferStatus.PENDING)
+                .forEach(Offer::close);
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeAll(RideRequestCancelled event) {
+        offers.findByRideRequestIdAndStatusOrderById(event.requestId(), OfferStatus.PENDING)
+                .forEach(Offer::close);
+    }
+
+    /** Yo'lovchi band bo'ldi, haydovchining esa qolgan o'rniga sig'maydigan takliflari yopiladi. */
+    private void closeImpossible(List<Offer> pending, LockedTrip trip, UUID matchedRequestId) {
+        SeatPlan plan = seatPlanOf(trip);
+        for (Offer offer : pending) {
+            OfferSubject subject = offer.subject();
+            boolean sameTrip = subject.tripId().equals(trip.id());
+            if (subject.rideRequestId().equals(matchedRequestId)
+                    || (sameTrip && !fits(plan, trip, subject))) {
+                offer.close();
+            }
+        }
+    }
+
+    private OfferSubject subjectOf(LockedTrip trip, OpenRideRequest request, Instant now) {
+        PassengerRoute route =
+                new PassengerRoute(
+                        request.passengerId(),
+                        request.pickup(),
+                        request.dropoff(),
+                        now.isAfter(request.windowStart()) ? now : request.windowStart(),
+                        request.windowEnd(),
+                        request.partySize());
+        TripCandidate match =
+                trips.findPassingBy(trip.id(), route).orElseThrow(OfferErrors::routeMismatch);
+        return new OfferSubject(
+                trip.id(),
+                request.id(),
+                trip.driverId(),
+                request.passengerId(),
+                request.partySize(),
+                match.segment(),
+                match.pickupAt());
+    }
+
+    /**
+     * Muddati o'tgan taklif hali bazada ochiq turgan bo'lishi mumkin, u yangisiga xalaqit bermaydi.
+     */
+    private void closeOverdueOrFail(OfferSubject subject, Instant now) {
+        offers.findByTripIdAndRideRequestIdAndStatus(
+                        subject.tripId(), subject.rideRequestId(), OfferStatus.PENDING)
+                .ifPresent(existing -> {
+                    if (existing.statusAt(now) == OfferStatus.PENDING) {
+                        throw OfferErrors.alreadyPending();
+                    }
+                    existing.expire();
+                    offers.flush();
+                });
+    }
+
+    private void requireFreeSeats(LockedTrip trip, OfferSubject subject) {
+        if (!fits(seatPlanOf(trip), trip, subject)) {
+            throw OfferErrors.noFreeSeats();
+        }
+    }
+
+    private SeatPlan seatPlanOf(LockedTrip trip) {
+        return bookings.seatPlans(List.of(trip.id())).get(trip.id());
+    }
+
+    private static boolean fits(SeatPlan plan, LockedTrip trip, OfferSubject subject) {
+        return plan.occupiedWithin(subject.segment()) + subject.partySize() <= trip.seats();
+    }
+
+    private Instant expiryOf(LockedTrip trip, OpenRideRequest request, Instant now) {
+        Duration ttl = trip.onTheWay() ? properties.activeTripTtl() : properties.plannedTripTtl();
+        Instant expiry = now.plus(ttl);
+        return expiry.isBefore(request.windowEnd()) ? expiry : request.windowEnd();
+    }
+
+    private static NewBooking agreementOf(Offer offer, OpenRideRequest request) {
+        OfferSubject subject = offer.subject();
+        return new NewBooking(
+                offer.id(),
+                subject.tripId(),
+                subject.rideRequestId(),
+                subject.driverId(),
+                subject.passengerId(),
+                offer.pricePerPerson(),
+                subject.partySize(),
+                subject.segment(),
+                request.pickup(),
+                request.dropoff(),
+                subject.pickupAt());
+    }
+
+    private OfferTarget findTarget(UUID offerId) {
+        return offers.findTarget(offerId).orElseThrow(OfferErrors::notFound);
+    }
+
+    private Offer find(UUID offerId) {
+        return offers.lock(offerId).orElseThrow(OfferErrors::notFound);
+    }
+}

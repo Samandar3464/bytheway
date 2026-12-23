@@ -2,3 +2,4 @@ databaseChangeLog:
   - include: { file: 001-identity.sql, relativeToChangelogFile: true }
   - include: { file: 002-driver.sql, relativeToChangelogFile: true }
   - include: { file: 003-trip-and-ride-request.sql, relativeToChangelogFile: true }
+  - include: { file: 004-offer-and-booking.sql, relativeToChangelogFile: true }

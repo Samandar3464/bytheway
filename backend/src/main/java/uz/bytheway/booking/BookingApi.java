@@ -1,0 +1,17 @@
+package uz.bytheway.booking;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+
+/** Boshqa modullar kelishuvlarga faqat shu interfeys orqali murojaat qiladi. */
+public interface BookingApi {
+
+    /** Chaqiruvchi safarni qulflab, bo'sh o'rinni tekshirgan bo'lishi shart. */
+    UUID book(NewBooking booking);
+
+    UUID requireByOffer(UUID offerId);
+
+    /** Har so'ralgan safar uchun reja qaytadi, kelishuvi yo'q safarda u bo'sh. */
+    Map<UUID, SeatPlan> seatPlans(Collection<UUID> tripIds);
+}

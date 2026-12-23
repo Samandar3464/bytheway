@@ -52,3 +52,6 @@ app:
     closeness-weight: 0.5
     time-weight: 0.3
     price-weight: 0.2
+  offer:
+    planned-trip-ttl: 5m
+    active-trip-ttl: 1m

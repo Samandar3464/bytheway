@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import uz.bytheway.booking.BookingApi;
+import uz.bytheway.booking.SeatPlan;
 import uz.bytheway.driver.DriverApi;
 import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.IdentityApi;
@@ -28,6 +30,7 @@ public class MatchingService {
     private final TripApi trips;
     private final IdentityApi identity;
     private final DriverApi drivers;
+    private final BookingApi bookings;
     private final Clock clock;
     private final int candidateLimit;
     private final RankingRule ranking;
@@ -37,12 +40,14 @@ public class MatchingService {
             TripApi trips,
             IdentityApi identity,
             DriverApi drivers,
+            BookingApi bookings,
             MatchingProperties properties,
             Clock clock) {
         this.rideRequests = rideRequests;
         this.trips = trips;
         this.identity = identity;
         this.drivers = drivers;
+        this.bookings = bookings;
         this.clock = clock;
         candidateLimit = properties.candidateLimit();
         ranking =
@@ -54,13 +59,30 @@ public class MatchingService {
 
     public Page<MatchView> findTrips(UUID passengerId, UUID requestId, Pageable pageable) {
         OpenRideRequest request = rideRequests.requireOpen(requestId, passengerId);
-        List<TripCandidate> ranked =
-                trips.findPassingBy(routeOf(passengerId, request), candidateLimit).stream()
-                        .sorted(Comparator.comparingDouble(trip -> ranking.penalty(trip, request)))
+        List<TripCandidate> candidates =
+                trips.findPassingBy(routeOf(passengerId, request), candidateLimit);
+        List<AvailableTrip> ranked =
+                withFreeSeats(candidates, request.partySize()).stream()
+                        .sorted(
+                                Comparator.comparingDouble(
+                                        available -> ranking.penalty(available.trip(), request)))
                         .toList();
-        List<TripCandidate> shown =
+        List<AvailableTrip> shown =
                 ranked.stream().skip(pageable.getOffset()).limit(pageable.getPageSize()).toList();
         return new PageImpl<>(describe(shown), pageable, ranked.size());
+    }
+
+    private List<AvailableTrip> withFreeSeats(List<TripCandidate> candidates, int partySize) {
+        Map<UUID, SeatPlan> plans =
+                bookings.seatPlans(candidates.stream().map(TripCandidate::tripId).toList());
+        return candidates.stream()
+                .map(trip ->
+                        new AvailableTrip(
+                                trip,
+                                trip.seats()
+                                        - plans.get(trip.tripId()).occupiedWithin(trip.segment())))
+                .filter(available -> available.freeSeats() >= partySize)
+                .toList();
     }
 
     private PassengerRoute routeOf(UUID passengerId, OpenRideRequest request) {
@@ -73,18 +95,26 @@ public class MatchingService {
                 request.partySize());
     }
 
-    private List<MatchView> describe(List<TripCandidate> candidates) {
-        List<UUID> driverIds = candidates.stream().map(TripCandidate::driverId).distinct().toList();
+    private List<MatchView> describe(List<AvailableTrip> shown) {
+        List<UUID> driverIds =
+                shown.stream().map(available -> available.trip().driverId()).distinct().toList();
         Map<UUID, UserSummary> names = identity.findUsers(driverIds);
         Map<UUID, VehicleSummary> vehicles = drivers.findVehicles(driverIds);
-        return candidates.stream()
-                .map(trip ->
-                        MatchView.of(
-                                trip, names.get(trip.driverId()), vehicles.get(trip.driverId())))
+        return shown.stream()
+                .map(available -> {
+                    UUID driverId = available.trip().driverId();
+                    return MatchView.of(
+                            available.trip(),
+                            available.freeSeats(),
+                            names.get(driverId),
+                            vehicles.get(driverId));
+                })
                 .toList();
     }
 
     private static Instant laterOf(Instant first, Instant second) {
         return first.isAfter(second) ? first : second;
     }
+
+    private record AvailableTrip(TripCandidate trip, int freeSeats) {}
 }
