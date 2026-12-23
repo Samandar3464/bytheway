@@ -9,6 +9,7 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.GeoPoint;
+import uz.bytheway.trip.Leg;
 import uz.bytheway.trip.domain.PlannedRoute;
 
 @ExtendWith(OutputCaptureExtension.class)
@@ -93,6 +95,43 @@ class OsrmRoutePlannerTest {
         delay = Duration.ofSeconds(2);
 
         assertFailsWith("ROUTING_UNAVAILABLE");
+    }
+
+    @Test
+    void sumsDistanceThroughEachPassenger() {
+        body =
+                """
+                {"code":"Ok","distances":[
+                 [0,9000,1000,8000,500,null],[9000,0,1,1,1,1],
+                 [1,1,0,7000,1,1],[1,1500,1,0,1,1],
+                 [1,1,1,1,0,1],[1,1,1,1,1,0]]}
+                """;
+        Leg leg = new Leg(START, END);
+
+        assertThat(planner().distancesThrough(START, END, List.of(leg, leg)))
+                .containsExactly(9_500, 502);
+        assertThat(requested.get())
+                .startsWith("/table/v1/driving/69.240562,41.311081;69.228333,41.326142;")
+                .endsWith("?annotations=distance");
+    }
+
+    @Test
+    void reportsUnreachablePassengerAsUnknownDistance() {
+        body =
+                """
+                {"code":"Ok","distances":[[0,9000,null,1],[1,0,1,1],[1,1,0,1],[1,1,1,0]]}
+                """;
+
+        assertThat(planner().distancesThrough(START, END, List.of(new Leg(START, END))))
+                .containsOnlyNulls();
+    }
+
+    @Test
+    void outageLeavesDistancesEmptyWithoutLoggingCoordinates(CapturedOutput output) {
+        osrm.stop(0);
+
+        assertThat(planner().distancesThrough(START, END, List.of(new Leg(START, END)))).isEmpty();
+        assertThat(output).contains("OSRM masofalarni bermadi").doesNotContain("69.24");
     }
 
     private void assertFailsWith(String code) {

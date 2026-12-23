@@ -94,16 +94,34 @@ public class Trip {
         return trip;
     }
 
+    public void requireOpen() {
+        if (status != TripStatus.PLANNED && status != TripStatus.ACTIVE) {
+            throw closed();
+        }
+    }
+
     public void cancel() {
         if (!status.canBecome(TripStatus.CANCELLED)) {
-            throw new BusinessException(
-                    BusinessException.Kind.CONFLICT, "TRIP_CLOSED", "Safar allaqachon yakunlangan");
+            throw closed();
         }
         status = TripStatus.CANCELLED;
     }
 
+    private static BusinessException closed() {
+        return new BusinessException(
+                BusinessException.Kind.CONFLICT, "TRIP_CLOSED", "Safar allaqachon yakunlangan");
+    }
+
     public UUID id() {
         return id;
+    }
+
+    public UUID driverId() {
+        return driverId;
+    }
+
+    public LineString route() {
+        return route;
     }
 
     public GeoPoint start() {

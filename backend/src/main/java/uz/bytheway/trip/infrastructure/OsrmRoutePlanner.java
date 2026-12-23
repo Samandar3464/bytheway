@@ -1,9 +1,12 @@
 package uz.bytheway.trip.infrastructure;
 
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.LineString;
 import org.slf4j.Logger;
@@ -15,6 +18,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.GeoPoint;
+import uz.bytheway.trip.Leg;
 import uz.bytheway.trip.application.RoutePlanner;
 import uz.bytheway.trip.domain.PlannedRoute;
 
@@ -25,7 +29,10 @@ class OsrmRoutePlanner implements RoutePlanner {
     private static final String ROUTE =
             "/route/v1/driving/{startLon},{startLat};{endLon},{endLat}?overview=full&geometries=geojson&radiuses={radius};{radius}";
 
+    private static final String TABLE = "/table/v1/driving/%s?annotations=distance";
+
     private final RestClient client;
+    private final String baseUrl;
     private final int maxRoadDistanceMeters;
 
     OsrmRoutePlanner(OsrmProperties properties) {
@@ -33,11 +40,8 @@ class OsrmRoutePlanner implements RoutePlanner {
                 HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build();
         JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(http);
         requests.setReadTimeout(properties.readTimeout());
-        client =
-                RestClient.builder()
-                        .baseUrl(properties.url().toString())
-                        .requestFactory(requests)
-                        .build();
+        baseUrl = properties.url().toString();
+        client = RestClient.builder().baseUrl(baseUrl).requestFactory(requests).build();
         maxRoadDistanceMeters = properties.maxRoadDistanceMeters();
     }
 
@@ -51,6 +55,58 @@ class OsrmRoutePlanner implements RoutePlanner {
         }
         return new PlannedRoute(
                 toLine(best.geometry().coordinates()), distance, Duration.ofSeconds(seconds));
+    }
+
+    @Override
+    public List<Integer> distancesThrough(GeoPoint start, GeoPoint end, List<Leg> legs) {
+        List<GeoPoint> points = new ArrayList<>(List.of(start, end));
+        legs.forEach(leg -> {
+            points.add(leg.pickup());
+            points.add(leg.dropoff());
+        });
+        List<List<Double>> matrix = distances(points);
+        if (matrix.isEmpty()) {
+            return List.of();
+        }
+        List<Integer> totals = new ArrayList<>();
+        for (int pickup = 2; pickup < points.size(); pickup += 2) {
+            int dropoff = pickup + 1;
+            totals.add(
+                    sum(
+                            matrix.get(0).get(pickup),
+                            matrix.get(pickup).get(dropoff),
+                            matrix.get(dropoff).get(1)));
+        }
+        return totals;
+    }
+
+    private List<List<Double>> distances(List<GeoPoint> points) {
+        String path =
+                points.stream()
+                        .map(point -> degrees(point.lon()) + "," + degrees(point.lat()))
+                        .collect(Collectors.joining(";"));
+        try {
+            OsrmTable table =
+                    client.get()
+                            .uri(URI.create(baseUrl + TABLE.formatted(path)))
+                            .retrieve()
+                            .body(OsrmTable.class);
+            return table == null ? List.of() : table.distances();
+        } catch (RestClientException exception) {
+            log.warn("OSRM masofalarni bermadi: {}", exception.getClass().getSimpleName());
+            return List.of();
+        }
+    }
+
+    private static Integer sum(Double... parts) {
+        double total = 0;
+        for (Double part : parts) {
+            if (part == null) {
+                return null;
+            }
+            total += part;
+        }
+        return Math.toIntExact(Math.round(total));
     }
 
     private OsrmResponse request(GeoPoint start, GeoPoint end) {
@@ -102,6 +158,8 @@ class OsrmRoutePlanner implements RoutePlanner {
                 "ROUTE_NOT_FOUND",
                 "Bu ikki nuqta orasida mashina yo'li topilmadi");
     }
+
+    private record OsrmTable(List<List<Double>> distances) {}
 
     private record OsrmResponse(List<OsrmRoute> routes) {}
 

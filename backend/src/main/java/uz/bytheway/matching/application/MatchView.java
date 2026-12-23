@@ -13,20 +13,21 @@ public record MatchView(
         String vehicleModel,
         String vehicleColor,
         long pricePerPerson,
-        int seats,
+        int freeSeats,
         Instant departAt,
         Instant pickupAt,
         int pickupDistanceMeters,
         int dropoffDistanceMeters) {
 
-    static MatchView of(TripCandidate trip, UserSummary driver, VehicleSummary vehicle) {
+    static MatchView of(
+            TripCandidate trip, int freeSeats, UserSummary driver, VehicleSummary vehicle) {
         return new MatchView(
                 trip.tripId(),
                 driver.name(),
                 vehicle.model(),
                 vehicle.color(),
                 trip.pricePerPerson(),
-                trip.seats(),
+                freeSeats,
                 trip.departAt(),
                 trip.pickupAt(),
                 trip.pickupDistanceMeters(),

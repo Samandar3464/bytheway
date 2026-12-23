@@ -41,6 +41,10 @@ class DriverQueryService implements DriverApi {
     private static VehicleSummary summaryOf(DriverProfile profile) {
         VehicleDetails vehicle = profile.vehicle();
         return new VehicleSummary(
-                profile.vehicleId(), vehicle.model(), vehicle.color(), vehicle.seats());
+                profile.vehicleId(),
+                vehicle.model(),
+                vehicle.color(),
+                vehicle.plate(),
+                vehicle.seats());
     }
 }

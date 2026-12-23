@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.matching.application.MatchView;
 import uz.bytheway.matching.application.MatchingService;
+import uz.bytheway.matching.application.PassengerMatchView;
+import uz.bytheway.matching.application.PassengerMatchingService;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
 
@@ -17,9 +19,11 @@ import uz.bytheway.shared.web.PageResponse;
 class MatchController {
 
     private final MatchingService service;
+    private final PassengerMatchingService passengers;
 
-    MatchController(MatchingService service) {
+    MatchController(MatchingService service, PassengerMatchingService passengers) {
         this.service = service;
+        this.passengers = passengers;
     }
 
     @GetMapping("/api/v1/ride-requests/{id}/matches")
@@ -29,5 +33,16 @@ class MatchController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(service.findTrips(passengerId, id, PageRequest.of(page, size)));
+    }
+
+    /** Sahifa kichikroq: har yo'lovchi uchun qo'shimcha yo'l OSRM'da hisoblanadi. */
+    @GetMapping("/api/v1/trips/{id}/matches")
+    PageResponse<PassengerMatchView> passengersFor(
+            @CurrentUserId UUID driverId,
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(40) int size) {
+        return PageResponse.from(
+                passengers.findPassengers(driverId, id, PageRequest.of(page, size)));
     }
 }

@@ -3,6 +3,7 @@ package uz.bytheway.trip.application;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import uz.bytheway.driver.DriverApi;
 import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.DepartureTime;
+import uz.bytheway.trip.TripCancelled;
 import uz.bytheway.trip.domain.PlannedRoute;
 import uz.bytheway.trip.domain.Trip;
 import uz.bytheway.trip.domain.TripRepository;
@@ -24,6 +26,7 @@ public class TripService {
     private final DriverApi drivers;
     private final RoutePlanner routePlanner;
     private final TripProperties properties;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     TripService(
@@ -31,11 +34,13 @@ public class TripService {
             DriverApi drivers,
             RoutePlanner routePlanner,
             TripProperties properties,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.trips = trips;
         this.drivers = drivers;
         this.routePlanner = routePlanner;
         this.properties = properties;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -72,13 +77,11 @@ public class TripService {
     @Transactional
     public TripView cancel(UUID driverId, UUID tripId) {
         Trip trip =
-                trips.findByIdAndDriverId(tripId, driverId)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        BusinessException.Kind.NOT_FOUND,
-                                        "TRIP_NOT_FOUND",
-                                        "Safar topilmadi"));
+                trips.lock(tripId)
+                        .filter(found -> found.driverId().equals(driverId))
+                        .orElseThrow(TripErrors::notFound);
         trip.cancel();
+        events.publishEvent(new TripCancelled(tripId));
         return TripView.from(trip);
     }
 

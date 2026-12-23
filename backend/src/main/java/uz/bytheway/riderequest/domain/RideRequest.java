@@ -89,6 +89,11 @@ public class RideRequest {
         return request;
     }
 
+    public void match(Instant now) {
+        requireOpen(now);
+        status = RideRequestStatus.MATCHED;
+    }
+
     public void cancel(Instant now) {
         requireOpen(now);
         status = RideRequestStatus.CANCELLED;
@@ -111,6 +116,10 @@ public class RideRequest {
 
     public UUID id() {
         return id;
+    }
+
+    public UUID passengerId() {
+        return passengerId;
     }
 
     public GeoPoint pickup() {

@@ -2,21 +2,23 @@ package uz.bytheway.trip.infrastructure;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.shared.RouteSegment;
 import uz.bytheway.trip.PassengerRoute;
-import uz.bytheway.trip.TripApi;
 import uz.bytheway.trip.TripCandidate;
 import uz.bytheway.trip.application.TripProperties;
+import uz.bytheway.trip.application.TripSearch;
 
 @Component
-class PostgisTripSearch implements TripApi {
+class PostgisTripSearch implements TripSearch {
 
     /**
      * Eng katta radius bo'yicha shart GiST indeksni ishlatish uchun kerak: har safarning o'z
@@ -32,6 +34,7 @@ class PostgisTripSearch implements TripApi {
                 from trips t
                 cross join passenger p
                 where t.status = 'PLANNED'
+                  and (cast(:tripId as uuid) is null or t.id = :tripId)
                   and t.driver_id <> :passengerId
                   and t.seats >= :partySize
                   and t.departs_at <= :latestPickup
@@ -54,7 +57,7 @@ class PostgisTripSearch implements TripApi {
                 where pickup_at_route < dropoff_at_route
             )
             select id, driver_id, price_per_person, seats, radius_m, departs_at, pickup_time,
-                   pickup_distance, dropoff_distance
+                   pickup_distance, dropoff_distance, pickup_at_route, dropoff_at_route
             from timed
             where pickup_time between :earliestPickup and :latestPickup
             order by pickup_distance + dropoff_distance, id
@@ -70,9 +73,18 @@ class PostgisTripSearch implements TripApi {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<TripCandidate> findPassingBy(PassengerRoute passenger, int limit) {
+        return search(null, passenger, limit);
+    }
+
+    @Override
+    public Optional<TripCandidate> findPassingBy(UUID tripId, PassengerRoute passenger) {
+        return search(tripId, passenger, 1).stream().findFirst();
+    }
+
+    private List<TripCandidate> search(UUID tripId, PassengerRoute passenger, int limit) {
         return jdbc.sql(PASSING_BY)
+                .param("tripId", tripId, Types.OTHER)
                 .param("pickupLon", passenger.pickup().lon())
                 .param("pickupLat", passenger.pickup().lat())
                 .param("dropoffLon", passenger.dropoff().lon())
@@ -97,7 +109,9 @@ class PostgisTripSearch implements TripApi {
                 instant(row, "departs_at"),
                 instant(row, "pickup_time"),
                 (int) Math.round(row.getDouble("pickup_distance")),
-                (int) Math.round(row.getDouble("dropoff_distance")));
+                (int) Math.round(row.getDouble("dropoff_distance")),
+                new RouteSegment(
+                        row.getDouble("pickup_at_route"), row.getDouble("dropoff_at_route")));
     }
 
     private static OffsetDateTime utc(Instant instant) {

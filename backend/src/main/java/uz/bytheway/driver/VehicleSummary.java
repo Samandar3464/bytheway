@@ -2,4 +2,5 @@ package uz.bytheway.driver;
 
 import java.util.UUID;
 
-public record VehicleSummary(UUID id, String model, String color, int seats) {}
+/** Davlat raqami yo'lovchiga faqat kelishuvdan keyin ko'rsatiladi. */
+public record VehicleSummary(UUID id, String model, String color, String plate, int seats) {}
