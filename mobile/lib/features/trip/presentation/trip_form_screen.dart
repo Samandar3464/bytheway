@@ -114,6 +114,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                   label: l10n.startPoint,
                   value: _start,
                   mapCenter: _end ?? AppConfig.defaultMapCenter,
+                  startsAtMyLocation: true,
                   onChanged: (point) => setState(() => _start = point),
                 ),
                 PointField(

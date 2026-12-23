@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:geolocator/geolocator.dart';
@@ -11,6 +12,7 @@ class DeviceLocationSource implements LocationSource {
   const DeviceLocationSource();
 
   static const _interval = Duration(seconds: 5);
+  static const _searchLimit = Duration(seconds: 15);
 
   @override
   Future<bool> ensureAllowed() async {
@@ -29,27 +31,42 @@ class DeviceLocationSource implements LocationSource {
   }
 
   @override
+  Future<GeoPoint?> current() async {
+    try {
+      return _pointOf(
+        await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(timeLimit: _searchLimit),
+        ),
+      );
+    } on TimeoutException {
+      return null; // bino ichida GPS signali kelmasligi mumkin
+    } on LocationServiceDisabledException {
+      return null;
+    }
+  }
+
+  @override
   Stream<GeoPoint> watch({
     required String notificationTitle,
     required String notificationText,
-  }) =>
-      Geolocator.getPositionStream(
-        locationSettings: Platform.isIOS
-            ? AppleSettings(
-                activityType: ActivityType.automotiveNavigation,
-                showBackgroundLocationIndicator: true,
-              )
-            : AndroidSettings(
-                intervalDuration: _interval,
-                foregroundNotificationConfig: ForegroundNotificationConfig(
-                  notificationTitle: notificationTitle,
-                  notificationText: notificationText,
-                  notificationChannelName: notificationTitle,
-                  enableWakeLock: true,
-                  setOngoing: true,
-                ),
-              ),
-      ).map(
-        (position) => GeoPoint(lat: position.latitude, lon: position.longitude),
-      );
+  }) => Geolocator.getPositionStream(
+    locationSettings: Platform.isIOS
+        ? AppleSettings(
+            activityType: ActivityType.automotiveNavigation,
+            showBackgroundLocationIndicator: true,
+          )
+        : AndroidSettings(
+            intervalDuration: _interval,
+            foregroundNotificationConfig: ForegroundNotificationConfig(
+              notificationTitle: notificationTitle,
+              notificationText: notificationText,
+              notificationChannelName: notificationTitle,
+              enableWakeLock: true,
+              setOngoing: true,
+            ),
+          ),
+  ).map(_pointOf);
+
+  static GeoPoint _pointOf(Position position) =>
+      GeoPoint(lat: position.latitude, lon: position.longitude);
 }

@@ -610,4 +610,15 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get errorTelegramNotOpened => 'Telegram ochilmadi';
+
+  @override
+  String get myLocation => 'Turgan joyim';
+
+  @override
+  String get myLocationNotAllowed =>
+      'GPS\'ni yoqing va joylashuvga ruxsat bering';
+
+  @override
+  String get myLocationNotFound =>
+      'Turgan joyingiz aniqlanmadi, qayta urinib ko\'ring';
 }
