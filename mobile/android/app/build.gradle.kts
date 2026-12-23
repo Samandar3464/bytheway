@@ -1,5 +1,3 @@
-import java.util.Base64
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -10,14 +8,6 @@ plugins {
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
-
-/** `--dart-define` qiymatini Android manifestiga ham beradi, Client ID ikki joyda yozilmaydi. */
-fun dartDefine(name: String): String? =
-    (project.findProperty("dart-defines") as String?)
-        ?.split(",")
-        ?.map { String(Base64.getDecoder().decode(it)) }
-        ?.firstOrNull { it.startsWith("$name=") }
-        ?.substringAfter("=")
 
 android {
     namespace = "uz.bytheway.app"
@@ -41,7 +31,6 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["telegramClientId"] = dartDefine("TELEGRAM_CLIENT_ID") ?: "0"
     }
 
     buildTypes {

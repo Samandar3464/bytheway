@@ -11,7 +11,6 @@ import 'package:bytheway/core/share/share_sheet.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
-import 'package:bytheway/features/auth/domain/telegram_sign_in.dart';
 import 'package:bytheway/features/driver/presentation/photo_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,13 +28,6 @@ class FakeSessionStore implements SessionStore {
 
   @override
   Future<void> clear() async => token = null;
-}
-
-class FakeTelegramSignIn implements TelegramSignIn {
-  String? idToken = 'telegram-token';
-
-  @override
-  Future<String?> requestIdToken() async => idToken;
 }
 
 class FakePhotoPicker implements PhotoPicker {
@@ -206,6 +198,13 @@ class FakeBackend implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+Map<String, Object?> startedLoginJson({bool codeSent = false}) => {
+  'id': 'l1',
+  'botUrl': 'https://t.me/bytheway_bot?start=l1',
+  'codeSent': codeSent,
+  'expiresAt': '2027-01-10T04:30:00Z',
+};
 
 Map<String, Object?> sessionJson(int number) => {
   'accessToken': 'access-$number',

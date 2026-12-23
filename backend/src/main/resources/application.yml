@@ -25,12 +25,21 @@ springdoc:
   swagger-ui.enabled: ${SWAGGER_ENABLED:false}
 app:
   auth:
-    telegram-client-id: ${TELEGRAM_CLIENT_ID}
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m
     refresh-token-ttl: 30d
-    telegram-token-max-age: 5m
+    login-request-ttl: 10m
+    max-code-attempts: 5
+    direct-codes-per-day: 10
     admin-phones: ${ADMIN_PHONES:}
+  telegram-bot:
+    token: ${TELEGRAM_BOT_TOKEN:}
+    api-url: https://api.telegram.org
+    connect-timeout: 3s
+    read-timeout: 5s
+    # Telegram yangi xabar bo'lmasa, javobni shuncha ushlab turadi
+    poll-timeout: 25s
+    retry-delay: 5s
   driver.documents-dir: ${DOCUMENTS_DIR}
   trip:
     default-radius-km: 1

@@ -57,7 +57,6 @@ public class User {
         user.telegramSubject = account.subject();
         user.phone = account.phone();
         user.name = account.name();
-        user.photoUrl = account.photoUrl();
         user.language = Language.UZ;
         user.role = Role.USER;
         user.status = UserStatus.ACTIVE;
@@ -68,7 +67,6 @@ public class User {
     /** Ism yangilanmaydi, chunki foydalanuvchi uni ilovada o'zgartirgan bo'lishi mumkin. */
     public void refreshFrom(TelegramAccount account) {
         phone = account.phone();
-        photoUrl = account.photoUrl();
     }
 
     public void updateProfile(String newName, Language newLanguage) {
@@ -109,6 +107,10 @@ public class User {
             throw new BusinessException(
                     BusinessException.Kind.FORBIDDEN, "USER_BLOCKED", "Foydalanuvchi bloklangan");
         }
+    }
+
+    public TelegramAccount telegramAccount() {
+        return new TelegramAccount(telegramSubject, phone, name);
     }
 
     public UUID id() {

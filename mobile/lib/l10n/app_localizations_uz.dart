@@ -16,9 +16,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get loginHint => 'Telefon raqamingiz Telegram orqali tasdiqlanadi';
 
   @override
-  String get loginButton => 'Telegram orqali kirish';
-
-  @override
   String get logout => 'Chiqish';
 
   @override
@@ -105,15 +102,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errorUnknown => 'Xatolik yuz berdi, qayta urinib ko\'ring';
 
   @override
-  String get errorPhoneRequired =>
-      'Telegram\'da telefon raqamini ulashishga rozilik bering';
-
-  @override
   String get errorBlocked => 'Hisobingiz bloklangan';
-
-  @override
-  String get errorTelegram =>
-      'Telegram orqali kirib bo\'lmadi, qayta urinib ko\'ring';
 
   @override
   String get errorDocumentFormat => 'Faqat JPEG yoki PNG rasm yuboring';
@@ -574,4 +563,51 @@ class AppLocalizationsUz extends AppLocalizations {
   String shareRoute(String link) {
     return 'Yo\'nalish: $link';
   }
+
+  @override
+  String get loginPhone => 'Telefon raqamingiz';
+
+  @override
+  String get loginPhoneInvalid => 'Raqamni to\'liq yozing';
+
+  @override
+  String get loginGetCode => 'Kod olish';
+
+  @override
+  String get loginBotSteps =>
+      'Telegram botimizni oching, Start va \"Raqamni yuborish\" tugmalarini bosing. Bot yuborgan 6 xonali kodni shu yerga yozing.';
+
+  @override
+  String get loginCodeSent => 'Telegram botimiz sizga 6 xonali kod yubordi.';
+
+  @override
+  String get loginOpenBot => 'Telegram botni ochish';
+
+  @override
+  String get loginNoCode => 'Kod kelmadi, botni ochish';
+
+  @override
+  String get loginCode => 'Kod';
+
+  @override
+  String get loginCodeLength => '6 ta raqam yozing';
+
+  @override
+  String get loginEnter => 'Kirish';
+
+  @override
+  String get loginChangePhone => 'Raqamni o\'zgartirish';
+
+  @override
+  String get errorLoginCode => 'Kod noto\'g\'ri';
+
+  @override
+  String get errorLoginExpired => 'Kod eskirgan, qaytadan kod oling';
+
+  @override
+  String get errorBotUnavailable =>
+      'Telegram bot hozir ishlamayapti, keyinroq urinib ko\'ring';
+
+  @override
+  String get errorTelegramNotOpened => 'Telegram ochilmadi';
 }

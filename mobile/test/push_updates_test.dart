@@ -38,7 +38,7 @@ void main() {
     await app.open(tester);
     expect(app.backend.count(pushDevicesPath), 0);
 
-    await tapText(tester, 'Telegram orqali kirish');
+    await signIn(tester);
 
     expect(app.backend.count(pushDevicesPath), 1);
   });

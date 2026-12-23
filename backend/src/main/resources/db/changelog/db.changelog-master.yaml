@@ -7,3 +7,4 @@ databaseChangeLog:
   - include: { file: 006-push-devices.sql, relativeToChangelogFile: true }
   - include: { file: 007-ratings.sql, relativeToChangelogFile: true }
   - include: { file: 008-complaints-and-blocking.sql, relativeToChangelogFile: true }
+  - include: { file: 009-login-requests.sql, relativeToChangelogFile: true }

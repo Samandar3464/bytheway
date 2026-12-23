@@ -1,6 +1,6 @@
 # 0002. Telegram orqali kirish
 
-**Holat:** qabul qilingan, 2026-12-22
+**Holat:** Telegram Login qismi [0009](0009-bot-kodi-bilan-kirish.md) bilan almashtirilgan, refresh token qoidasi amalda. 2026-12-22
 
 **Qaror:** mobil ilova Telegram Login SDK'dan ID token oladi, backend uni Telegram'ning ochiq kalitlari bilan tekshirib, o'z tokenlarini beradi: 15 daqiqalik access va 30 kunlik refresh token.
 

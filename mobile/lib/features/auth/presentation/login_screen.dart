@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
+import 'code_form.dart';
 import 'login_view_model.dart';
+import 'phone_form.dart';
 
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
@@ -13,40 +15,29 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
-    final isLoading = ref.watch(loginProvider).isLoading;
+    final started = ref.watch(loginProvider.select((login) => login.started));
     ref.listen(loginProvider, (_, next) {
-      if (next case AsyncError(:final error)) showError(context, error);
+      if (next.error case final error?) showError(context, error);
     });
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.large),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.medium,
-            children: [
-              const Spacer(),
-              Text('ByTheWay', style: texts.displaySmall),
-              Text(l10n.loginTitle, style: texts.titleLarge),
-              const Spacer(),
-              FilledButton(
-                onPressed: isLoading
-                    ? null
-                    : ref.read(loginProvider.notifier).signIn,
-                child: isLoading
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.loginButton),
-              ),
-              Text(
-                l10n.loginHint,
-                style: texts.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.large),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.medium,
+              children: [
+                Text('ByTheWay', style: texts.displaySmall),
+                Text(l10n.loginTitle, style: texts.titleLarge),
+                const SizedBox(height: AppSpacing.medium),
+                if (started == null)
+                  const PhoneForm()
+                else
+                  CodeForm(key: ValueKey(started.id), started: started),
+              ],
+            ),
           ),
         ),
       ),

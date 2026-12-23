@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../session/session.dart';
+import '../session/started_login.dart';
 import 'api_exception.dart';
 import 'http_client.dart';
 
@@ -11,8 +12,20 @@ class AuthApi {
 
   final Dio _dio;
 
-  Future<Session> loginWithTelegram(String idToken) =>
-      _openSession('/api/v1/auth/telegram', {'idToken': idToken});
+  Future<StartedLogin> startLogin(String phone) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/auth/login-requests',
+        data: {'phone': phone},
+      );
+      return StartedLogin.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+
+  Future<Session> confirmLogin(String id, String code) =>
+      _openSession('/api/v1/auth/login-requests/$id/confirm', {'code': code});
 
   Future<Session> refresh(String refreshToken) =>
       _openSession('/api/v1/auth/refresh', {'refreshToken': refreshToken});

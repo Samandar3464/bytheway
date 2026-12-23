@@ -5,47 +5,98 @@ import 'package:material_ui/material_ui.dart';
 import 'support/app_harness.dart';
 import 'support/fakes.dart';
 
-const _login = 'Telegram orqali kirish';
-
 void main() {
   late AppHarness app;
 
   setUp(() => app = AppHarness());
 
-  testWidgets('signs in with Telegram and signs out', (tester) async {
+  testWidgets('signs in with a code from the bot and signs out', (
+    tester,
+  ) async {
     await app.open(tester);
-    await tapText(tester, _login);
-    await tapText(tester, 'Profil');
+    await requestCode(tester);
+    expect(app.backend.sentTo(loginPath), {'phone': '+998901234567'});
 
+    await tapText(tester, 'Telegram botni ochish');
+    expect(app.openedLinks.single.host, 't.me');
+
+    await enterCode(tester);
+    expect(app.backend.sentTo(confirmLoginPath), {'code': '123456'});
+    await tapText(tester, 'Profil');
     expect(find.text('+998901234567'), findsOneWidget);
     expect(app.store.token, 'refresh-1');
 
     await tester.tap(find.byTooltip('Chiqish'));
     await tester.pumpAndSettle();
 
-    expect(find.text(_login), findsOneWidget);
+    expect(find.text('Kod olish'), findsOneWidget);
     expect(app.store.token, isNull);
   });
 
-  testWidgets('stays on login screen when user cancels', (tester) async {
-    app.telegram.idToken = null;
-    await app.open(tester);
-    await tapText(tester, _login);
-
-    expect(find.text(_login), findsOneWidget);
-    expect(find.byType(SnackBar), findsNothing);
-  });
-
-  testWidgets('asks to share phone number', (tester) async {
+  testWidgets('known phone gets the code without opening the bot', (
+    tester,
+  ) async {
     app.backend.on(
       'POST',
-      '/api/v1/auth/telegram',
-      (_) => (400, {'code': 'PHONE_REQUIRED'}),
+      loginPath,
+      (_) => (201, startedLoginJson(codeSent: true)),
     );
     await app.open(tester);
-    await tapText(tester, _login);
+    await requestCode(tester);
 
-    expect(find.textContaining('rozilik bering'), findsOneWidget);
+    expect(find.textContaining('kod yubordi'), findsOneWidget);
+    expect(find.text('Kod kelmadi, botni ochish'), findsOneWidget);
+  });
+
+  testWidgets('rejects incomplete phone and code', (tester) async {
+    await app.open(tester);
+    await tester.enterText(find.byType(TextFormField), '90 123');
+    await tapText(tester, 'Kod olish');
+    expect(find.text("Raqamni to'liq yozing"), findsOneWidget);
+    expect(app.backend.count(loginPath), 0);
+
+    await requestCode(tester);
+    await tester.enterText(find.byType(TextFormField), '123');
+    await tapText(tester, 'Kirish');
+    expect(find.text('6 ta raqam yozing'), findsOneWidget);
+    expect(app.backend.count(confirmLoginPath), 0);
+  });
+
+  testWidgets('wrong code can be corrected', (tester) async {
+    app.backend.on(
+      'POST',
+      confirmLoginPath,
+      (_) => (400, {'code': 'LOGIN_CODE_INVALID'}),
+    );
+    await app.open(tester);
+    await signIn(tester);
+
+    expect(find.text("Kod noto'g'ri"), findsOneWidget);
+    expect(find.text('123456'), findsOneWidget);
+  });
+
+  testWidgets('expired request returns to the phone step', (tester) async {
+    app.backend.on(
+      'POST',
+      confirmLoginPath,
+      (_) => (409, {'code': 'LOGIN_REQUEST_EXPIRED'}),
+    );
+    await app.open(tester);
+    await signIn(tester);
+
+    expect(find.textContaining('Kod eskirgan'), findsOneWidget);
+    expect(find.text('Kod olish'), findsOneWidget);
+  });
+
+  testWidgets('says when Telegram cannot be opened', (tester) async {
+    app.canOpenLinks = false;
+    await app.open(tester);
+    await requestCode(tester);
+    await tapText(tester, 'Telegram botni ochish');
+
+    expect(find.text('Telegram ochilmadi'), findsOneWidget);
+    await tapText(tester, "Raqamni o'zgartirish");
+    expect(find.text('Kod olish'), findsOneWidget);
   });
 
   testWidgets('offers retry when profile cannot be loaded', (tester) async {

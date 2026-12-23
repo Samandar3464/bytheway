@@ -78,16 +78,5 @@
 	<string>Haydovchi hujjatlarini suratga olish uchun kerak</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Haydovchi hujjatlari rasmini tanlash uchun kerak</string>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>bytheway</string>
-			</array>
-		</dict>
-	</array>
 </dict>
 </plist>

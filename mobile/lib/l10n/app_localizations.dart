@@ -107,12 +107,6 @@ abstract class AppLocalizations {
   /// **'Telefon raqamingiz Telegram orqali tasdiqlanadi'**
   String get loginHint;
 
-  /// No description provided for @loginButton.
-  ///
-  /// In uz, this message translates to:
-  /// **'Telegram orqali kirish'**
-  String get loginButton;
-
   /// No description provided for @logout.
   ///
   /// In uz, this message translates to:
@@ -281,23 +275,11 @@ abstract class AppLocalizations {
   /// **'Xatolik yuz berdi, qayta urinib ko\'ring'**
   String get errorUnknown;
 
-  /// No description provided for @errorPhoneRequired.
-  ///
-  /// In uz, this message translates to:
-  /// **'Telegram\'da telefon raqamini ulashishga rozilik bering'**
-  String get errorPhoneRequired;
-
   /// No description provided for @errorBlocked.
   ///
   /// In uz, this message translates to:
   /// **'Hisobingiz bloklangan'**
   String get errorBlocked;
-
-  /// No description provided for @errorTelegram.
-  ///
-  /// In uz, this message translates to:
-  /// **'Telegram orqali kirib bo\'lmadi, qayta urinib ko\'ring'**
-  String get errorTelegram;
 
   /// No description provided for @errorDocumentFormat.
   ///
@@ -1078,6 +1060,96 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Yo\'nalish: {link}'**
   String shareRoute(String link);
+
+  /// No description provided for @loginPhone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefon raqamingiz'**
+  String get loginPhone;
+
+  /// No description provided for @loginPhoneInvalid.
+  ///
+  /// In uz, this message translates to:
+  /// **'Raqamni to\'liq yozing'**
+  String get loginPhoneInvalid;
+
+  /// No description provided for @loginGetCode.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kod olish'**
+  String get loginGetCode;
+
+  /// No description provided for @loginBotSteps.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram botimizni oching, Start va \"Raqamni yuborish\" tugmalarini bosing. Bot yuborgan 6 xonali kodni shu yerga yozing.'**
+  String get loginBotSteps;
+
+  /// No description provided for @loginCodeSent.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram botimiz sizga 6 xonali kod yubordi.'**
+  String get loginCodeSent;
+
+  /// No description provided for @loginOpenBot.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram botni ochish'**
+  String get loginOpenBot;
+
+  /// No description provided for @loginNoCode.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kod kelmadi, botni ochish'**
+  String get loginNoCode;
+
+  /// No description provided for @loginCode.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kod'**
+  String get loginCode;
+
+  /// No description provided for @loginCodeLength.
+  ///
+  /// In uz, this message translates to:
+  /// **'6 ta raqam yozing'**
+  String get loginCodeLength;
+
+  /// No description provided for @loginEnter.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kirish'**
+  String get loginEnter;
+
+  /// No description provided for @loginChangePhone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Raqamni o\'zgartirish'**
+  String get loginChangePhone;
+
+  /// No description provided for @errorLoginCode.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kod noto\'g\'ri'**
+  String get errorLoginCode;
+
+  /// No description provided for @errorLoginExpired.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kod eskirgan, qaytadan kod oling'**
+  String get errorLoginExpired;
+
+  /// No description provided for @errorBotUnavailable.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram bot hozir ishlamayapti, keyinroq urinib ko\'ring'**
+  String get errorBotUnavailable;
+
+  /// No description provided for @errorTelegramNotOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram ochilmadi'**
+  String get errorTelegramNotOpened;
 }
 
 class _AppLocalizationsDelegate

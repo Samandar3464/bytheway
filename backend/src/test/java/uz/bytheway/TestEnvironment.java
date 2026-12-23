@@ -20,8 +20,8 @@ class TestEnvironment {
 
     @Bean
     @Primary
-    FakeTelegram fakeTelegram() {
-        return new FakeTelegram();
+    FakeLoginBot fakeLoginBot() {
+        return new FakeLoginBot();
     }
 
     @Bean

@@ -47,7 +47,7 @@ public class ProfileService implements IdentityApi {
     @Override
     @Transactional(readOnly = true)
     public Locale languageOf(UUID userId) {
-        return Locale.of(find(userId).language().name().toLowerCase(Locale.ROOT));
+        return find(userId).language().locale();
     }
 
     private User find(UUID userId) {

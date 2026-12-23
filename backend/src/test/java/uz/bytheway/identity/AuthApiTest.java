@@ -20,7 +20,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import uz.bytheway.ApiClient;
-import uz.bytheway.FakeTelegram;
 import uz.bytheway.IntegrationTest;
 
 @IntegrationTest
@@ -28,7 +27,6 @@ class AuthApiTest {
 
     @Autowired MockMvc mvc;
     @Autowired ApiClient api;
-    @Autowired FakeTelegram telegram;
     @Autowired JdbcClient jdbc;
 
     @Test
@@ -45,19 +43,8 @@ class AuthApiTest {
     }
 
     @Test
-    void givesClientIdToVisitorsButKeepsAdminDataClosed() throws Exception {
-        mvc.perform(get("/api/v1/auth/telegram")).andExpect(jsonPath("$.clientId").isNotEmpty());
+    void keepsAdminDataClosedToVisitors() throws Exception {
         mvc.perform(get("/api/v1/admin/users")).andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void rejectsSecondUseOfTelegramToken() throws Exception {
-        String token = telegram.tokenFor(UUID.randomUUID().toString(), "+998901234567");
-
-        login(token).andExpect(status().isOk());
-        login(token)
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("TELEGRAM_TOKEN_USED"));
     }
 
     @Test
@@ -68,7 +55,7 @@ class AuthApiTest {
                 .param(subject)
                 .update();
 
-        login(telegram.tokenFor(subject, "+998901234567"))
+        api.confirmLogin(subject, "+998901234567")
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("USER_BLOCKED"));
         refresh(session.refreshToken()).andExpect(status().isForbidden());
@@ -155,10 +142,6 @@ class AuthApiTest {
 
     private String profileId(ApiClient.Session session) throws Exception {
         return JsonPath.read(me(session).andReturn().getResponse().getContentAsString(), "$.id");
-    }
-
-    private ResultActions login(String token) throws Exception {
-        return mvc.perform(json(post("/api/v1/auth/telegram"), ApiClient.loginBody(token)));
     }
 
     private ResultActions refresh(String token) throws Exception {

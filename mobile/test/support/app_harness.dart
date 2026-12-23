@@ -1,4 +1,5 @@
 import 'package:bytheway/app/app.dart';
+import 'package:bytheway/core/link/external_link.dart';
 import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/map_service.dart';
@@ -6,7 +7,6 @@ import 'package:bytheway/core/network/http_client.dart';
 import 'package:bytheway/core/share/share_sheet.dart';
 import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
-import 'package:bytheway/features/auth/data/sdk_telegram_sign_in.dart';
 import 'package:bytheway/features/driver/presentation/photo_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +15,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
+const loginPath = '/api/v1/auth/login-requests';
+const confirmLoginPath = '$loginPath/l1/confirm';
 const verificationPath = '/api/v1/driver/verification';
 const rideRequestsPath = '/api/v1/ride-requests';
 const tripsPath = '/api/v1/trips';
@@ -24,10 +26,11 @@ const givenRatingsPath = '/api/v1/ratings/given?bookingIds=b1';
 const pushDevicesPath = '/api/v1/push-devices';
 const savedRoutesPath = '/api/v1/saved-routes';
 
-/// Butun ilovani soxta tarmoq, Telegram, kamera va xarita bilan ochadi.
+/// Butun ilovani soxta tarmoq, kamera va xarita bilan ochadi.
 class AppHarness {
   final backend = FakeBackend()
-    ..on('POST', '/api/v1/auth/telegram', (_) => (200, sessionJson(1)))
+    ..on('POST', loginPath, (_) => (201, startedLoginJson()))
+    ..on('POST', confirmLoginPath, (_) => (200, sessionJson(1)))
     ..on('POST', '/api/v1/auth/refresh', (_) => (200, sessionJson(2)))
     ..on('POST', '/api/v1/auth/logout', (_) => (204, {}))
     ..on('POST', pushDevicesPath, (_) => (204, {}))
@@ -50,7 +53,8 @@ class AppHarness {
       (_) => (200, approachJson(state: 'NOT_STARTED')),
     );
   final store = FakeSessionStore();
-  final telegram = FakeTelegramSignIn();
+  final openedLinks = <Uri>[];
+  bool canOpenLinks = true;
   final map = FakeMapService();
   final live = FakeLiveChannel();
   final share = FakeShareSheet();
@@ -68,7 +72,10 @@ class AppHarness {
         retry: (_, _) => null,
         overrides: [
           sessionStoreProvider.overrideWithValue(store),
-          telegramSignInProvider.overrideWithValue(telegram),
+          externalLinkProvider.overrideWithValue((link) async {
+            openedLinks.add(link);
+            return canOpenLinks;
+          }),
           // Doimiy fayl: Windows ochiq turgan vaqtinchalik faylni o'chirtirmaydi.
           photoPickerProvider.overrideWithValue(
             FakePhotoPicker('test/support/photo.jpg'),
@@ -87,6 +94,21 @@ class AppHarness {
     );
     await tester.pumpAndSettle();
   }
+}
+
+Future<void> signIn(WidgetTester tester) async {
+  await requestCode(tester);
+  await enterCode(tester);
+}
+
+Future<void> requestCode(WidgetTester tester) async {
+  await tester.enterText(find.byType(TextFormField), '90 123 45 67');
+  await tapText(tester, 'Kod olish');
+}
+
+Future<void> enterCode(WidgetTester tester) async {
+  await tester.enterText(find.byType(TextFormField), '123456');
+  await tapText(tester, 'Kirish');
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {

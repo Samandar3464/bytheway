@@ -18,7 +18,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import uz.bytheway.ApiClient;
 import uz.bytheway.ApiClient.Session;
-import uz.bytheway.FakeTelegram;
 import uz.bytheway.IntegrationTest;
 import uz.bytheway.RideScenario;
 
@@ -31,7 +30,6 @@ class UserBlockingApiTest {
     @Autowired RideScenario rides;
     @Autowired MockMvc mvc;
     @Autowired JdbcClient jdbc;
-    @Autowired FakeTelegram telegram;
 
     private Session admin;
 
@@ -142,9 +140,7 @@ class UserBlockingApiTest {
     }
 
     private ResultActions logInAgain(String subject) throws Exception {
-        return post(
-                "/api/v1/auth/telegram",
-                ApiClient.loginBody(telegram.tokenFor(subject, "+998901112233")));
+        return api.confirmLogin(subject, "+998901112233");
     }
 
     private ResultActions post(String path, String body) throws Exception {
