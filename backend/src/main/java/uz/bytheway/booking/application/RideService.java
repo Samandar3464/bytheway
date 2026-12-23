@@ -12,6 +12,8 @@ import uz.bytheway.booking.DriverDeparted;
 import uz.bytheway.booking.domain.Booking;
 import uz.bytheway.booking.domain.BookingRepository;
 import uz.bytheway.booking.domain.BookingStatus;
+import uz.bytheway.shared.AppSettings;
+import uz.bytheway.shared.AppSettings.Setting;
 import uz.bytheway.trip.TripApi;
 import uz.bytheway.trip.TripCompleted;
 import uz.bytheway.trip.TripStarted;
@@ -22,19 +24,19 @@ public class RideService {
 
     private final BookingRepository bookings;
     private final TripApi trips;
-    private final BookingProperties properties;
+    private final AppSettings settings;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RideService(
             BookingRepository bookings,
             TripApi trips,
-            BookingProperties properties,
+            AppSettings settings,
             ApplicationEventPublisher events,
             Clock clock) {
         this.bookings = bookings;
         this.trips = trips;
-        this.properties = properties;
+        this.settings = settings;
         this.events = events;
         this.clock = clock;
     }
@@ -56,7 +58,7 @@ public class RideService {
     @Transactional
     public void markNoShow(UUID driverId, UUID bookingId) {
         Booking booking = lockOnTheWay(driverId, bookingId);
-        booking.markNoShow(clock.instant(), properties.noShowWait());
+        booking.markNoShow(clock.instant(), settings.minutes(Setting.NO_SHOW_WAIT_MINUTES));
         announce(booking);
     }
 

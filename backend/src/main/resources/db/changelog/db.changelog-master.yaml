@@ -9,3 +9,4 @@ databaseChangeLog:
   - include: { file: 008-complaints-and-blocking.sql, relativeToChangelogFile: true }
   - include: { file: 009-login-requests.sql, relativeToChangelogFile: true }
   - include: { file: 010-request-counts.sql, relativeToChangelogFile: true }
+  - include: { file: 011-app-settings.sql, relativeToChangelogFile: true }

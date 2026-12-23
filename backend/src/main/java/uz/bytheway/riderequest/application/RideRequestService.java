@@ -15,6 +15,8 @@ import uz.bytheway.riderequest.RideRequestCancelled;
 import uz.bytheway.riderequest.RideRequestOpened;
 import uz.bytheway.riderequest.domain.RideRequest;
 import uz.bytheway.riderequest.domain.RideRequestRepository;
+import uz.bytheway.shared.AppSettings;
+import uz.bytheway.shared.AppSettings.Setting;
 import uz.bytheway.shared.DepartureTime;
 import uz.bytheway.shared.GeoPoint;
 
@@ -23,17 +25,17 @@ import uz.bytheway.shared.GeoPoint;
 public class RideRequestService {
 
     private final RideRequestRepository requests;
-    private final RideRequestProperties properties;
+    private final AppSettings settings;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RideRequestService(
             RideRequestRepository requests,
-            RideRequestProperties properties,
+            AppSettings settings,
             ApplicationEventPublisher events,
             Clock clock) {
         this.requests = requests;
-        this.properties = properties;
+        this.settings = settings;
         this.events = events;
         this.clock = clock;
     }
@@ -54,7 +56,7 @@ public class RideRequestService {
                         pickup,
                         dropoff,
                         departAt,
-                        properties.timeWindow(),
+                        settings.minutes(Setting.TIME_WINDOW_MINUTES),
                         partySize,
                         pricePerPerson,
                         now);

@@ -33,6 +33,7 @@ public class TripService {
     private final DriverApi drivers;
     private final RoutePlanner routePlanner;
     private final TripPositions positions;
+    private final DriverRadius radius;
     private final TripProperties properties;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -42,6 +43,7 @@ public class TripService {
             DriverApi drivers,
             RoutePlanner routePlanner,
             TripPositions positions,
+            DriverRadius radius,
             TripProperties properties,
             ApplicationEventPublisher events,
             Clock clock) {
@@ -49,6 +51,7 @@ public class TripService {
         this.drivers = drivers;
         this.routePlanner = routePlanner;
         this.positions = positions;
+        this.radius = radius;
         this.properties = properties;
         this.events = events;
         this.clock = clock;
@@ -64,7 +67,7 @@ public class TripService {
                 new TripTerms(
                         command.departAt(),
                         command.seats(),
-                        properties.radiusMeters(command.radiusKm()),
+                        radius.meters(command.radiusKm()),
                         command.pricePerPerson());
 
         PlannedRoute freeFlow = routePlanner.plan(command.start(), command.end());

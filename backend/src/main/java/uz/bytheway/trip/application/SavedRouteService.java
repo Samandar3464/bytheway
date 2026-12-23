@@ -14,12 +14,12 @@ import uz.bytheway.trip.domain.SavedRouteRepository;
 public class SavedRouteService {
 
     private final SavedRouteRepository routes;
-    private final TripProperties properties;
+    private final DriverRadius radius;
     private final Clock clock;
 
-    SavedRouteService(SavedRouteRepository routes, TripProperties properties, Clock clock) {
+    SavedRouteService(SavedRouteRepository routes, DriverRadius radius, Clock clock) {
         this.routes = routes;
-        this.properties = properties;
+        this.radius = radius;
         this.clock = clock;
     }
 
@@ -31,7 +31,7 @@ public class SavedRouteService {
             GeoPoint end,
             Double radiusKm,
             long pricePerPerson) {
-        int radiusMeters = properties.radiusMeters(radiusKm);
+        int radiusMeters = radius.meters(radiusKm);
         SavedRoute route =
                 SavedRoute.create(
                         driverId, name, start, end, radiusMeters, pricePerPerson, clock.instant());
@@ -58,7 +58,7 @@ public class SavedRouteService {
                     route.name(),
                     route.start(),
                     route.end(),
-                    TripProperties.toKm(route.radiusMeters()),
+                    DriverRadius.toKm(route.radiusMeters()),
                     route.pricePerPerson());
         }
     }

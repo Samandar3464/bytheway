@@ -28,7 +28,7 @@ public record TripView(
                 trip.end(),
                 terms.departAt(),
                 terms.seats(),
-                TripProperties.toKm(terms.radiusMeters()),
+                DriverRadius.toKm(terms.radiusMeters()),
                 terms.pricePerPerson(),
                 trip.distanceMeters(),
                 trip.duration().toSeconds());

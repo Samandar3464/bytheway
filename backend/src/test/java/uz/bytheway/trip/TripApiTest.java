@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import uz.bytheway.ApiClient;
 import uz.bytheway.ApiClient.Session;
 import uz.bytheway.IntegrationTest;
@@ -21,6 +22,7 @@ class TripApiTest {
     private static final String SAVED_ROUTES = "/api/v1/saved-routes";
 
     @Autowired ApiClient api;
+    @Autowired JdbcClient jdbc;
 
     private Session driver;
 
@@ -48,6 +50,23 @@ class TripApiTest {
         api.post(driver, TRIPS, trip("3", "null", "15000", inOneHour()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.radiusKm").value(1.0));
+    }
+
+    @Test
+    void changedRadiusLimitWorksWithoutRestart() throws Exception {
+        setMaxRadius(12);
+        try {
+            api.post(driver, TRIPS, trip("3", "11", "15000", inOneHour()))
+                    .andExpect(status().isCreated());
+        } finally {
+            setMaxRadius(10);
+        }
+    }
+
+    private void setMaxRadius(int km) {
+        jdbc.sql("update app_settings set value = ? where name = 'driver_radius_max_km'")
+                .param(km)
+                .update();
     }
 
     @Test

@@ -50,9 +50,6 @@ app:
     retry-delay: 5s
   driver.documents-dir: ${DOCUMENTS_DIR}
   trip:
-    default-radius-km: 1
-    min-radius-km: 0.5
-    max-radius-km: 10
     traffic:
       zone: Asia/Tashkent
       # Taxminiy qiymatlar, haqiqiy safarlardan keyin aniqlashtiriladi
@@ -65,7 +62,6 @@ app:
     connect-timeout: 1s
     read-timeout: 4s
     max-road-distance-meters: 1000
-  ride-request.time-window: 10m
   matching:
     candidate-limit: 200
     closeness-weight: 0.5
@@ -73,10 +69,6 @@ app:
     price-weight: 0.2
     rating-weight: 0.2
     unrated-score: 4.5
-  offer:
-    planned-trip-ttl: 5m
-    active-trip-ttl: 1m
-  booking.no-show-wait: 3m
   push:
     credentials-file: ${FIREBASE_CREDENTIALS_FILE:}
     fcm-url: https://fcm.googleapis.com
