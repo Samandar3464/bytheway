@@ -14,6 +14,16 @@ class TripsViewModel extends AsyncNotifier<List<Trip>> {
     if (ref.mounted) ref.invalidateSelf();
   }
 
+  Future<void> start(String tripId) async {
+    await ref.read(tripRepositoryProvider).start(tripId);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+
+  Future<void> complete(String tripId) async {
+    await ref.read(tripRepositoryProvider).complete(tripId);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+
   Future<void> cancel(String tripId) async {
     await ref.read(tripRepositoryProvider).cancel(tripId);
     if (ref.mounted) ref.invalidateSelf();

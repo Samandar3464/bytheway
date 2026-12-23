@@ -54,6 +54,7 @@ void main() {
     await tapText(tester, 'Haydovchi');
     await tester.tap(find.textContaining('Rejalangan'));
     await tester.pumpAndSettle();
+    await tapText(tester, "Yo'lingizdagi yo'lovchilar");
 
     expect(find.textContaining("Qo'shimcha yo'l: 1,2 km"), findsOneWidget);
     await tester.tap(find.textContaining('Olim'));
@@ -79,6 +80,7 @@ void main() {
     await tapText(tester, 'Haydovchi');
     await tester.tap(find.textContaining('Rejalangan'));
     await tester.pumpAndSettle();
+    await tapText(tester, "Yo'lingizdagi yo'lovchilar");
 
     expect(find.textContaining("noma'lum"), findsOneWidget);
   });

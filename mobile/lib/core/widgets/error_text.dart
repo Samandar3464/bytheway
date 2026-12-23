@@ -24,6 +24,13 @@ String errorText(AppLocalizations l10n, Object error) {
     'ROUTE_MISMATCH' => l10n.errorRouteMismatch,
     'NO_FREE_SEATS' => l10n.errorNoFreeSeats,
     'BOOKING_CLOSED' => l10n.errorBookingClosed,
+    'TRIP_NOT_STARTED' => l10n.errorTripNotStarted,
+    'TRIP_ALREADY_STARTED' ||
+    'BOOKING_STATUS_CHANGED' => l10n.errorStatusChanged,
+    'ANOTHER_TRIP_ACTIVE' => l10n.errorAnotherTripActive,
+    'PASSENGERS_LEFT' => l10n.errorPassengersLeft,
+    'PASSENGER_ON_BOARD' => l10n.errorPassengerOnBoard,
+    'NO_SHOW_TOO_EARLY' => l10n.errorNoShowTooEarly,
     _ => l10n.errorUnknown,
   };
 }

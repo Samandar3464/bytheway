@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../driver/domain/driver_verification.dart';
 import '../../driver/presentation/driver_view_model.dart';
 import '../domain/trip.dart';
+import 'trip_status_text.dart';
 import 'trip_view_models.dart';
 
 /// Haydovchi bo'limi. Tasdiqlanmagan odamga e'lon o'rniga ariza ko'rinadi.
@@ -96,14 +97,6 @@ class _TripCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final status = switch (trip.status) {
-      TripStatus.planned => l10n.tripPlanned,
-      TripStatus.active => l10n.tripActive,
-      TripStatus.completed => l10n.tripCompleted,
-      TripStatus.cancelled => l10n.cancelled,
-    };
-    final open =
-        trip.status == TripStatus.planned || trip.status == TripStatus.active;
     return Card(
       child: ListTile(
         title: Text(
@@ -111,10 +104,10 @@ class _TripCard extends ConsumerWidget {
           '${formatPrice(l10n, trip.pricePerPerson)}',
         ),
         subtitle: Text(
-          '$status · ${l10n.seatsCount(trip.seats)} · '
+          '${tripStatusText(l10n, trip.status)} · ${l10n.seatsCount(trip.seats)} · '
           '${l10n.radiusValue(trip.radiusKm)}',
         ),
-        onTap: open ? () => context.push(Routes.passengers(trip.id)) : null,
+        onTap: trip.isOpen ? () => context.push(Routes.trip(trip.id)) : null,
         trailing: trip.status == TripStatus.planned
             ? TextButton(
                 onPressed: () => _cancel(context, ref),

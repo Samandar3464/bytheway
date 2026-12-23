@@ -403,4 +403,89 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get liveMatchFound => 'Yo\'lingizga mos haydovchi chiqdi';
+
+  @override
+  String get trip => 'Safar';
+
+  @override
+  String get startTrip => 'Safarni boshlash';
+
+  @override
+  String get completeTrip => 'Safarni yakunlash';
+
+  @override
+  String get noTripPassengers => 'Bu safarda hali yo\'lovchi yo\'q';
+
+  @override
+  String get openRoute => 'Yo\'lni ochish';
+
+  @override
+  String get markPickedUp => 'Chiqdi';
+
+  @override
+  String get markDroppedOff => 'Tushdi';
+
+  @override
+  String get markNoShow => 'Kelmadi';
+
+  @override
+  String get locationRequired =>
+      'Safarni boshlash uchun GPS\'ni yoqing va joylashuvga ruxsat bering';
+
+  @override
+  String get trackingTitle => 'Safar davom etmoqda';
+
+  @override
+  String get trackingText =>
+      'Yo\'lovchilar qachon yetib borishingizni ko\'rib turadi';
+
+  @override
+  String get driverNotStarted => 'Haydovchi hali yo\'lga chiqmagan';
+
+  @override
+  String driverApproaching(double km, int minutes) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Haydovchi $kmString km uzoqda, taxminan $minutes daqiqa';
+  }
+
+  @override
+  String get driverArrived => 'Haydovchi yetib keldi';
+
+  @override
+  String driverSignalLost(String time) {
+    return 'Haydovchi bilan aloqa uzilgan, oxirgi xabar $time';
+  }
+
+  @override
+  String get liveDriverDeparted => 'Haydovchingiz yo\'lga chiqdi';
+
+  @override
+  String get livePassengerFound => 'Yo\'lingizda yangi yo\'lovchi bor';
+
+  @override
+  String get errorTripNotStarted => 'Avval safarni boshlang';
+
+  @override
+  String get errorStatusChanged => 'Holat o\'zgargan, ro\'yxatni yangilang';
+
+  @override
+  String get errorAnotherTripActive => 'Avval yo\'ldagi safaringizni yakunlang';
+
+  @override
+  String get errorPassengersLeft =>
+      'Hamma yo\'lovchi tushgani yoki kelmaganini belgilang';
+
+  @override
+  String get errorPassengerOnBoard =>
+      'Mashinada yo\'lovchi bor, safarni bekor qilib bo\'lmaydi';
+
+  @override
+  String get errorNoShowTooEarly =>
+      'Kelishilgan vaqtdan keyin yana biroz kuting';
 }

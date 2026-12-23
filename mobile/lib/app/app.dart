@@ -5,6 +5,7 @@ import '../features/profile/domain/profile.dart';
 import '../features/profile/presentation/profile_view_model.dart';
 import '../core/session/session_controller.dart';
 import '../l10n/app_localizations.dart';
+import 'active_trip_reporter.dart';
 import 'live_updates.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -23,7 +24,8 @@ class ByTheWayApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
-      builder: (_, child) => LiveUpdates(child: child!),
+      builder: (_, child) =>
+          LiveUpdates(child: ActiveTripReporter(child: child!)),
     );
   }
 

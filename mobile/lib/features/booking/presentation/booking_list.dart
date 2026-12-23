@@ -8,6 +8,7 @@ import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/booking.dart';
+import 'approach_line.dart';
 import 'bookings_view_model.dart';
 
 class BookingList extends ConsumerWidget {
@@ -60,7 +61,7 @@ class _BookingCard extends ConsumerWidget {
               '${formatPrice(l10n, booking.pricePerPerson)}',
             ),
             subtitle: Text(
-              '${_statusText(l10n)} · ${l10n.peopleCount(booking.partySize)} · '
+              '${bookingStatusText(l10n, booking.status)} · ${l10n.peopleCount(booking.partySize)} · '
               '${formatTime(booking.pickupAt)}\n'
               '${booking.iAmDriver ? l10n.passenger : '${vehicle.model}, ${vehicle.color}, ${vehicle.plate}'}',
             ),
@@ -71,6 +72,8 @@ class _BookingCard extends ConsumerWidget {
                   )
                 : null,
           ),
+          if (!booking.iAmDriver && booking.status == BookingStatus.accepted)
+            ApproachLine(bookingId: booking.id),
           if (phone != null)
             ListTile(
               leading: const Icon(Icons.phone),
@@ -81,15 +84,16 @@ class _BookingCard extends ConsumerWidget {
       ),
     );
   }
-
-  String _statusText(AppLocalizations l10n) => switch (booking.status) {
-    BookingStatus.accepted => l10n.requestMatched,
-    BookingStatus.pickedUp => l10n.tripActive,
-    BookingStatus.completed => l10n.tripCompleted,
-    BookingStatus.cancelled => l10n.cancelled,
-    BookingStatus.noShow => l10n.bookingNoShow,
-  };
 }
+
+String bookingStatusText(AppLocalizations l10n, BookingStatus status) =>
+    switch (status) {
+      BookingStatus.accepted => l10n.requestMatched,
+      BookingStatus.pickedUp => l10n.tripActive,
+      BookingStatus.completed => l10n.tripCompleted,
+      BookingStatus.cancelled => l10n.cancelled,
+      BookingStatus.noShow => l10n.bookingNoShow,
+    };
 
 class _CancelDialog extends StatelessWidget {
   const _CancelDialog();

@@ -1,5 +1,6 @@
 import 'package:bytheway/app/app.dart';
 import 'package:bytheway/core/live/live_channel.dart';
+import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/network/http_client.dart';
 import 'package:bytheway/core/session/session_store.dart';
@@ -35,11 +36,17 @@ class AppHarness {
     ..onPage(tripsPath, [])
     ..onPage(savedRoutesPath, [])
     ..onPage(offersPath, [])
-    ..onPage(bookingsPath, []);
+    ..onPage(bookingsPath, [])
+    ..on(
+      'GET',
+      '$bookingsPath/b1/approach',
+      (_) => (200, approachJson(state: 'NOT_STARTED')),
+    );
   final store = FakeSessionStore();
   final telegram = FakeTelegramSignIn();
   final map = FakeMapService();
   final live = FakeLiveChannel();
+  final location = FakeLocationSource();
 
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2800);
@@ -59,6 +66,7 @@ class AppHarness {
           ),
           mapServiceProvider.overrideWithValue(map),
           liveChannelProvider.overrideWithValue(live),
+          locationSourceProvider.overrideWithValue(location),
           publicHttpClientProvider.overrideWithValue(
             Dio()..httpClientAdapter = backend,
           ),

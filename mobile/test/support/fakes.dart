@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/live/live_signal.dart';
+import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/geo_point.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/session/session_store.dart';
@@ -85,6 +86,29 @@ class FakeLiveChannel implements LiveChannel {
     if (expiredTokens.contains(accessToken)) throw const LiveUnauthorized();
     return (_open = StreamController<LiveSignal>()).stream;
   }
+}
+
+class FakeLocationSource implements LocationSource {
+  bool allowed = true;
+  StreamController<GeoPoint>? _open;
+
+  bool get isWatching => _open?.hasListener ?? false;
+
+  void move(GeoPoint point) => _open!.add(point);
+
+  void fail() => _open!.addError(StateError('GPS off'));
+
+  @override
+  Future<bool> ensureAllowed() async => allowed;
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Stream<GeoPoint> watch({
+    required String notificationTitle,
+    required String notificationText,
+  }) => (_open = StreamController<GeoPoint>()).stream;
 }
 
 typedef Reply = (int status, Object body);
@@ -239,11 +263,14 @@ Map<String, Object?> offerJson({
   'expiresAt': '2027-01-10T04:10:00Z',
 };
 
-Map<String, Object?> bookingJson({String status = 'ACCEPTED'}) => {
+Map<String, Object?> bookingJson({
+  String status = 'ACCEPTED',
+  bool iAmDriver = false,
+}) => {
   'id': 'b1',
   'status': status,
   'tripId': 't1',
-  'iAmDriver': false,
+  'iAmDriver': iAmDriver,
   'counterpartName': 'Vali',
   'counterpartPhone': status == 'CANCELLED' ? null : '+998907654321',
   'vehicle': {'model': 'Cobalt', 'color': 'Oq', 'plate': '01A123BC'},
@@ -252,4 +279,16 @@ Map<String, Object?> bookingJson({String status = 'ACCEPTED'}) => {
   'pickup': {'lat': 41.30, 'lon': 69.22},
   'dropoff': {'lat': 41.30, 'lon': 69.27},
   'pickupAt': '2027-01-10T04:35:00Z',
+};
+
+Map<String, Object?> approachJson({
+  String state = 'ON_THE_WAY',
+  DateTime? updatedAt,
+}) => {
+  'state': state,
+  'distanceMeters': state == 'NOT_STARTED' ? null : 2210,
+  'minutes': state == 'NOT_STARTED' ? null : 5,
+  'updatedAt': state == 'NOT_STARTED'
+      ? null
+      : (updatedAt ?? DateTime.now()).toUtc().toIso8601String(),
 };

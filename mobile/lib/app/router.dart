@@ -13,6 +13,7 @@ import '../features/ride_request/presentation/ride_request_form_screen.dart';
 import '../features/ride_request/presentation/ride_requests_screen.dart';
 import '../features/trip/presentation/passengers_screen.dart';
 import '../features/trip/presentation/trip_form_screen.dart';
+import '../features/trip/presentation/trip_screen.dart';
 import '../features/trip/presentation/trips_screen.dart';
 
 abstract final class Routes {
@@ -25,6 +26,8 @@ abstract final class Routes {
   static const negotiations = '/negotiations';
   static const profile = '/profile';
   static const driver = '/driver';
+
+  static String trip(String tripId) => '/trips/$tripId';
 
   static String passengers(String tripId) => '/trips/$tripId/passengers';
 
@@ -66,7 +69,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             MatchesScreen(requestId: state.pathParameters['requestId']!),
       ),
-      GoRoute(path: Routes.newTrip, builder: (_, _) => const TripFormScreen()),
+      GoRoute(
+        path: Routes.newTrip,
+        builder: (_, _) => const TripFormScreen(),
+      ), // '/trips/:tripId' dan oldin
+      GoRoute(
+        path: Routes.trip(':tripId'),
+        builder: (_, state) =>
+            TripScreen(tripId: state.pathParameters['tripId']!),
+      ),
       GoRoute(
         path: Routes.passengers(':tripId'),
         builder: (_, state) =>

@@ -68,6 +68,12 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Safar paytida yo'lovchilar qachon yetib borishingizni bilishi uchun kerak</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Haydovchi hujjatlarini suratga olish uchun kerak</string>
 	<key>NSPhotoLibraryUsageDescription</key>

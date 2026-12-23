@@ -79,7 +79,12 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
         Routes.negotiations,
       ),
       LiveSignal.matchFound => (l10n.liveMatchFound, Routes.rideRequests),
-      LiveSignal.offerClosed => (null, null),
+      LiveSignal.driverDeparted => (
+        l10n.liveDriverDeparted,
+        Routes.negotiations,
+      ),
+      LiveSignal.passengerFound => (l10n.livePassengerFound, Routes.trips),
+      LiveSignal.offerClosed || LiveSignal.bookingUpdated => (null, null),
     };
     if (text == null || route == null) return;
     ScaffoldMessenger.of(context)

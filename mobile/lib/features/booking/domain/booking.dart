@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../core/map/geo_point.dart';
+
 part 'booking.freezed.dart';
 part 'booking.g.dart';
 
@@ -16,12 +18,24 @@ enum BookingStatus {
   noShow,
 }
 
+/// Haydovchi yo'lda qo'yadigan belgi.
+enum RideMark {
+  pickedUp('pickup'),
+  droppedOff('dropoff'),
+  noShow('no-show');
+
+  const RideMark(this.action);
+
+  final String action;
+}
+
 /// Ikki tomon rozi bo'lgan safar.
 @freezed
 abstract class Booking with _$Booking {
   const factory Booking({
     required String id,
     required BookingStatus status,
+    required String tripId,
     required bool iAmDriver,
     required String counterpartName,
 
@@ -30,6 +44,8 @@ abstract class Booking with _$Booking {
     required BookedVehicle vehicle,
     required int pricePerPerson,
     required int partySize,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
     required DateTime pickupAt,
   }) = _Booking;
 

@@ -796,6 +796,144 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Yo\'lingizga mos haydovchi chiqdi'**
   String get liveMatchFound;
+
+  /// No description provided for @trip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safar'**
+  String get trip;
+
+  /// No description provided for @startTrip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safarni boshlash'**
+  String get startTrip;
+
+  /// No description provided for @completeTrip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safarni yakunlash'**
+  String get completeTrip;
+
+  /// No description provided for @noTripPassengers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu safarda hali yo\'lovchi yo\'q'**
+  String get noTripPassengers;
+
+  /// No description provided for @openRoute.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lni ochish'**
+  String get openRoute;
+
+  /// No description provided for @markPickedUp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiqdi'**
+  String get markPickedUp;
+
+  /// No description provided for @markDroppedOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tushdi'**
+  String get markDroppedOff;
+
+  /// No description provided for @markNoShow.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelmadi'**
+  String get markNoShow;
+
+  /// No description provided for @locationRequired.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safarni boshlash uchun GPS\'ni yoqing va joylashuvga ruxsat bering'**
+  String get locationRequired;
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safar davom etmoqda'**
+  String get trackingTitle;
+
+  /// No description provided for @trackingText.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lovchilar qachon yetib borishingizni ko\'rib turadi'**
+  String get trackingText;
+
+  /// No description provided for @driverNotStarted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi hali yo\'lga chiqmagan'**
+  String get driverNotStarted;
+
+  /// No description provided for @driverApproaching.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi {km} km uzoqda, taxminan {minutes} daqiqa'**
+  String driverApproaching(double km, int minutes);
+
+  /// No description provided for @driverArrived.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi yetib keldi'**
+  String get driverArrived;
+
+  /// No description provided for @driverSignalLost.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi bilan aloqa uzilgan, oxirgi xabar {time}'**
+  String driverSignalLost(String time);
+
+  /// No description provided for @liveDriverDeparted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchingiz yo\'lga chiqdi'**
+  String get liveDriverDeparted;
+
+  /// No description provided for @livePassengerFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lingizda yangi yo\'lovchi bor'**
+  String get livePassengerFound;
+
+  /// No description provided for @errorTripNotStarted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Avval safarni boshlang'**
+  String get errorTripNotStarted;
+
+  /// No description provided for @errorStatusChanged.
+  ///
+  /// In uz, this message translates to:
+  /// **'Holat o\'zgargan, ro\'yxatni yangilang'**
+  String get errorStatusChanged;
+
+  /// No description provided for @errorAnotherTripActive.
+  ///
+  /// In uz, this message translates to:
+  /// **'Avval yo\'ldagi safaringizni yakunlang'**
+  String get errorAnotherTripActive;
+
+  /// No description provided for @errorPassengersLeft.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hamma yo\'lovchi tushgani yoki kelmaganini belgilang'**
+  String get errorPassengersLeft;
+
+  /// No description provided for @errorPassengerOnBoard.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mashinada yo\'lovchi bor, safarni bekor qilib bo\'lmaydi'**
+  String get errorPassengerOnBoard;
+
+  /// No description provided for @errorNoShowTooEarly.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan vaqtdan keyin yana biroz kuting'**
+  String get errorNoShowTooEarly;
 }
 
 class _AppLocalizationsDelegate
