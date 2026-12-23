@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bytheway/core/map/geo_point.dart';
+import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/session/session_store.dart';
 import 'package:bytheway/features/auth/domain/telegram_sign_in.dart';
 import 'package:bytheway/features/driver/presentation/photo_picker.dart';
 import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FakeSessionStore implements SessionStore {
   FakeSessionStore([this.token]);
@@ -37,6 +40,27 @@ class FakePhotoPicker implements PhotoPicker {
   Future<String?> pick({required bool fromCamera}) async => path;
 }
 
+/// Xarita o'rnida tugma: bosilsa, markaz [next] nuqtasiga suriladi.
+class FakeMapService implements MapService {
+  GeoPoint next = const GeoPoint(lat: 0, lon: 0);
+  GeoPoint? openedAt;
+
+  @override
+  Widget centerPicker({
+    required GeoPoint initial,
+    required ValueChanged<GeoPoint> onCenterChanged,
+  }) {
+    openedAt = initial;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: TextButton(
+        onPressed: () => onCenterChanged(next),
+        child: const Text('xaritani surish'),
+      ),
+    );
+  }
+}
+
 typedef Reply = (int status, Object body);
 
 /// Backend o'rnini bosadi: haqiqiy Dio ishlaydi, faqat tarmoq soxta.
@@ -47,6 +71,13 @@ class FakeBackend implements HttpClientAdapter {
 
   void on(String method, String path, Reply Function(RequestOptions) reply) =>
       _replies['$method $path'] = reply;
+
+  void onPage(String path, List<Map<String, Object?>> items) => on(
+    'GET',
+    '$path?size=50',
+    (_) =>
+        (200, {'items': items, 'page': 0, 'size': 50, 'total': items.length}),
+  );
 
   int count(String path) =>
       requests.where((request) => request.path == path).length;
@@ -108,4 +139,37 @@ Map<String, Object?> verificationJson(String status, {String? reason}) => {
     'color': 'Oq',
     'seats': 3,
   },
+};
+
+Map<String, Object?> rideRequestJson({
+  String id = 'r1',
+  String status = 'OPEN',
+}) => {
+  'id': id,
+  'status': status,
+  'departAt': '2027-01-10T04:30:00Z',
+  'partySize': 2,
+  'pricePerPerson': 10000,
+};
+
+Map<String, Object?> tripJson({String status = 'PLANNED'}) => {
+  'id': 't1',
+  'status': status,
+  'departAt': '2027-01-10T04:30:00Z',
+  'seats': 3,
+  'radiusKm': 1.5,
+  'pricePerPerson': 15000,
+  'distanceMeters': 9000,
+};
+
+Map<String, Object?> matchJson() => {
+  'tripId': 't1',
+  'driverName': 'Vali',
+  'vehicleModel': 'Cobalt',
+  'vehicleColor': 'Oq',
+  'pricePerPerson': 15000,
+  'seats': 3,
+  'pickupAt': '2027-01-10T04:35:00Z',
+  'pickupDistanceMeters': 333,
+  'dropoffDistanceMeters': 251,
 };

@@ -1,0 +1,69 @@
+import 'package:bytheway/app/app.dart';
+import 'package:bytheway/core/map/map_service.dart';
+import 'package:bytheway/core/network/http_client.dart';
+import 'package:bytheway/core/session/session_store.dart';
+import 'package:bytheway/features/auth/data/sdk_telegram_sign_in.dart';
+import 'package:bytheway/features/driver/presentation/photo_picker.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes.dart';
+
+const verificationPath = '/api/v1/driver/verification';
+const rideRequestsPath = '/api/v1/ride-requests';
+const tripsPath = '/api/v1/trips';
+const savedRoutesPath = '/api/v1/saved-routes';
+
+/// Butun ilovani soxta tarmoq, Telegram, kamera va xarita bilan ochadi.
+class AppHarness {
+  final backend = FakeBackend()
+    ..on('POST', '/api/v1/auth/telegram', (_) => (200, sessionJson(1)))
+    ..on('POST', '/api/v1/auth/refresh', (_) => (200, sessionJson(2)))
+    ..on('POST', '/api/v1/auth/logout', (_) => (204, {}))
+    ..on('GET', '/api/v1/me', (_) => (200, profileJson()))
+    ..on(
+      'GET',
+      verificationPath,
+      (_) => (404, {'code': 'VERIFICATION_NOT_FOUND'}),
+    )
+    ..onPage(rideRequestsPath, [])
+    ..onPage(tripsPath, [])
+    ..onPage(savedRoutesPath, []);
+  final store = FakeSessionStore();
+  final telegram = FakeTelegramSignIn();
+  final map = FakeMapService();
+
+  Future<void> open(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2800);
+    tester.view.devicePixelRatio = 2.5;
+    tester.platformDispatcher.localesTestValue = const [Locale('uz')];
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          sessionStoreProvider.overrideWithValue(store),
+          telegramSignInProvider.overrideWithValue(telegram),
+          // Doimiy fayl: Windows ochiq turgan vaqtinchalik faylni o'chirtirmaydi.
+          photoPickerProvider.overrideWithValue(
+            FakePhotoPicker('test/support/photo.jpg'),
+          ),
+          mapServiceProvider.overrideWithValue(map),
+          publicHttpClientProvider.overrideWithValue(
+            Dio()..httpClientAdapter = backend,
+          ),
+        ],
+        child: const ByTheWayApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
+}

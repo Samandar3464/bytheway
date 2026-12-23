@@ -1,0 +1,41 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/api_trip_repository.dart';
+import '../domain/saved_route.dart';
+import '../domain/trip.dart';
+
+class TripsViewModel extends AsyncNotifier<List<Trip>> {
+  @override
+  Future<List<Trip>> build() => ref.watch(tripRepositoryProvider).loadTrips();
+
+  Future<void> publish(NewTrip trip) async {
+    await ref.read(tripRepositoryProvider).publish(trip);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+
+  Future<void> cancel(String tripId) async {
+    await ref.read(tripRepositoryProvider).cancel(tripId);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+}
+
+final tripsProvider =
+    AsyncNotifierProvider.autoDispose<TripsViewModel, List<Trip>>(
+      TripsViewModel.new,
+    );
+
+class SavedRoutesViewModel extends AsyncNotifier<List<SavedRoute>> {
+  @override
+  Future<List<SavedRoute>> build() =>
+      ref.watch(tripRepositoryProvider).loadSavedRoutes();
+
+  Future<void> save(SavedRoute route) async {
+    await ref.read(tripRepositoryProvider).saveRoute(route);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+}
+
+final savedRoutesProvider =
+    AsyncNotifierProvider.autoDispose<SavedRoutesViewModel, List<SavedRoute>>(
+      SavedRoutesViewModel.new,
+    );

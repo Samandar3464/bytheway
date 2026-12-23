@@ -5,13 +5,26 @@ import 'package:go_router/go_router.dart';
 import '../core/session/session_controller.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/driver/presentation/driver_screen.dart';
+import '../features/home/presentation/home_shell.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/ride_request/presentation/matches_screen.dart';
+import '../features/ride_request/presentation/ride_request_form_screen.dart';
+import '../features/ride_request/presentation/ride_requests_screen.dart';
+import '../features/trip/presentation/trip_form_screen.dart';
+import '../features/trip/presentation/trips_screen.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
-  static const profile = '/';
+  static const rideRequests = '/';
+  static const newRideRequest = '/ride-requests/new';
+  static const trips = '/trips';
+  static const newTrip = '/trips/new';
+  static const profile = '/profile';
   static const driver = '/driver';
+
+  static String matches(String requestId) =>
+      '/ride-requests/$requestId/matches';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -30,7 +43,24 @@ final routerProvider = Provider<GoRouter>((ref) {
             const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          _tab(Routes.rideRequests, const RideRequestsScreen()),
+          _tab(Routes.trips, const TripsScreen()),
+          _tab(Routes.profile, const ProfileScreen()),
+        ],
+      ),
+      GoRoute(
+        path: Routes.newRideRequest,
+        builder: (_, _) => const RideRequestFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.matches(':requestId'),
+        builder: (_, state) =>
+            MatchesScreen(requestId: state.pathParameters['requestId']!),
+      ),
+      GoRoute(path: Routes.newTrip, builder: (_, _) => const TripFormScreen()),
       GoRoute(path: Routes.driver, builder: (_, _) => const DriverScreen()),
     ],
   );
@@ -41,9 +71,13 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (_, _) => screen)],
+);
+
 String? _redirect(AsyncValue<Object?> session, String location) {
   if (session.isLoading) return Routes.splash;
   if (session.value == null) return Routes.login;
   final atEntry = location == Routes.splash || location == Routes.login;
-  return atEntry ? Routes.profile : null;
+  return atEntry ? Routes.rideRequests : null;
 }

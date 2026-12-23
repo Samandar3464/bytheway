@@ -10,10 +10,29 @@ import 'http_client.dart';
 class ApiClient {
   const ApiClient(this._dio, this._session);
 
+  static const _pageSize = 50;
+
   final Dio _dio;
   final SessionController Function() _session;
 
   Future<Map<String, dynamic>> get(String path) => _send('GET', path);
+
+  /// Ro'yxatning birinchi sahifasi: eng yangi yoki eng mos yozuvlar.
+  Future<List<T>> getPage<T>(
+    String path,
+    T Function(Map<String, dynamic> json) parse,
+  ) async {
+    final page = await get('$path?size=$_pageSize');
+    return [
+      for (final item in page['items'] as List)
+        parse(item as Map<String, dynamic>),
+    ];
+  }
+
+  Future<Map<String, dynamic>> post(
+    String path, [
+    Map<String, Object?> body = const {},
+  ]) => _send('POST', path, body: () => body);
 
   Future<Map<String, dynamic>> put(String path, Map<String, Object?> body) =>
       _send('PUT', path, body: () => body);
