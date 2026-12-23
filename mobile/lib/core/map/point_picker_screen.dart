@@ -7,7 +7,7 @@ import '../location/location_source.dart';
 import '../widgets/messages.dart';
 import 'geo_point.dart';
 import 'map_camera.dart';
-import 'map_service.dart';
+import 'map_usage.dart';
 import 'navigator_link.dart';
 import 'open_in_maps_button.dart';
 
@@ -101,13 +101,13 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
             children: [
               Listener(
                 onPointerDown: (_) => _isMapTouched = true,
-                child: ref
-                    .watch(mapServiceProvider)
-                    .centerPicker(
-                      initial: widget.initial,
-                      camera: _camera,
-                      onCenterChanged: (point) => _center = point,
-                    ),
+                child: TrackedMap(
+                  builder: (map) => map.centerPicker(
+                    initial: widget.initial,
+                    camera: _camera,
+                    onCenterChanged: (point) => _center = point,
+                  ),
+                ),
               ),
               const IgnorePointer(child: _CenterPin()),
               Positioned(

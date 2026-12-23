@@ -74,6 +74,7 @@ uz.bytheway
   booking        kelishilgan safar, o'rin hisobi
   tracking       jonli joylashuv
   notification   push va WebSocket
+  mapusage       xarita ochganlar soni, bepul chegara ogohlantirishi
   feedback       baho va shikoyat
   shared         umumiy qiymat turlari va xatolar
 ```

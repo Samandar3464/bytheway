@@ -1,16 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/icon_line.dart';
 import 'geo_point.dart';
-import 'map_service.dart';
+import 'map_usage.dart';
 import 'navigator_link.dart';
 import 'open_in_maps_button.dart';
 
 /// Yo'lovchini qayerdan olib, qayerda tushirish kerakligi xaritada.
-class RidePointsScreen extends ConsumerWidget {
+class RidePointsScreen extends StatelessWidget {
   const RidePointsScreen({
     required this.title,
     required this.pickup,
@@ -38,7 +37,7 @@ class RidePointsScreen extends ConsumerWidget {
       false;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
@@ -49,9 +48,10 @@ class RidePointsScreen extends ConsumerWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: ref
-                      .watch(mapServiceProvider)
-                      .ridePoints(pickup: pickup, dropoff: dropoff),
+                  child: TrackedMap(
+                    builder: (map) =>
+                        map.ridePoints(pickup: pickup, dropoff: dropoff),
+                  ),
                 ),
                 Positioned(
                   top: AppSpacing.small,
