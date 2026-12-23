@@ -621,4 +621,7 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get myLocationNotFound =>
       'Turgan joyingiz aniqlanmadi, qayta urinib ko\'ring';
+
+  @override
+  String get openInMaps => 'Xaritalarda ochish';
 }

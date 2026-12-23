@@ -196,5 +196,6 @@
   "errorTelegramNotOpened": "Telegram ochilmadi",
   "myLocation": "Turgan joyim",
   "myLocationNotAllowed": "GPS'ni yoqing va joylashuvga ruxsat bering",
-  "myLocationNotFound": "Turgan joyingiz aniqlanmadi, qayta urinib ko'ring"
+  "myLocationNotFound": "Turgan joyingiz aniqlanmadi, qayta urinib ko'ring",
+  "openInMaps": "Xaritalarda ochish"
 }

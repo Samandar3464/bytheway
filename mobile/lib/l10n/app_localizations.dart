@@ -1168,6 +1168,12 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Turgan joyingiz aniqlanmadi, qayta urinib ko\'ring'**
   String get myLocationNotFound;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xaritalarda ochish'**
+  String get openInMaps;
 }
 
 class _AppLocalizationsDelegate

@@ -95,4 +95,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('opens the chosen place in Yandex Maps', (tester) async {
+    app.map.next = _here;
+    await openMap(tester, 'Qayerga');
+    await tapText(tester, 'xaritani surish');
+    await tapText(tester, 'Xaritalarda ochish');
+
+    final link = app.openedLinks.single;
+    expect(link.host, 'yandex.ru');
+    expect(link.queryParameters['ll'], '69.2101,41.3512');
+  });
 }

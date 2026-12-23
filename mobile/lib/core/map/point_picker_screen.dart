@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../link/external_link.dart';
 import '../location/location_source.dart';
 import '../widgets/messages.dart';
 import 'geo_point.dart';
 import 'map_camera.dart';
 import 'map_service.dart';
+import 'navigator_link.dart';
 
 /// Xarita suriladi, o'rtadagi belgi tanlanadigan joyni ko'rsatadi.
 class PointPickerScreen extends ConsumerStatefulWidget {
@@ -43,6 +45,7 @@ class PointPickerScreen extends ConsumerStatefulWidget {
 
 class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
   static const _pinSize = 48.0;
+  static const _mapButtonSize = Size(0, 40);
 
   final _camera = MapCamera();
   late GeoPoint _center = widget.initial;
@@ -118,6 +121,19 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
                     size: _pinSize,
                     color: Theme.of(context).colorScheme.error,
                   ),
+                ),
+              ),
+              // Yandex bepul shartlari (4.1.3.3) bu tugmani talab qiladi, MapKit
+              // uni o'zi chizmaydi. Ustiga boshqa element qo'yilmaydi.
+              Positioned(
+                top: AppSpacing.small,
+                left: AppSpacing.small,
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: _mapButtonSize),
+                  onPressed: () => ref.read(externalLinkProvider)(
+                    yandexMapsViewLink(_center),
+                  ),
+                  child: Text(AppLocalizations.of(context).openInMaps),
                 ),
               ),
               // Yon tomonda: pastki burchaklarda Yandex logotipi turadi.

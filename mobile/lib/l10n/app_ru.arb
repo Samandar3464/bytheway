@@ -178,5 +178,6 @@
   "errorTelegramNotOpened": "Не удалось открыть Telegram",
   "myLocation": "Моё местоположение",
   "myLocationNotAllowed": "Включите GPS и разрешите доступ к местоположению",
-  "myLocationNotFound": "Не удалось определить местоположение, попробуйте ещё раз"
+  "myLocationNotFound": "Не удалось определить местоположение, попробуйте ещё раз",
+  "openInMaps": "Открыть в Картах"
 }

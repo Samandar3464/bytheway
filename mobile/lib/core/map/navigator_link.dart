@@ -24,6 +24,12 @@ Uri yandexMapsRouteLink(GeoPoint from, GeoPoint to) => Uri.https(
   {'rtext': '${from.lat},${from.lon}~${to.lat},${to.lon}', 'rtt': 'auto'},
 );
 
+/// Yandex Maps'da [center] atrofini ko'rsatadi, yo'l qurilmaydi.
+Uri yandexMapsViewLink(GeoPoint center) => Uri.https('yandex.ru', '/maps/', {
+  'll': '${center.lon},${center.lat}',
+  'z': '17',
+});
+
 /// Yandex Maps ilovasida, u o'rnatilmagan bo'lsa brauzerda ochadi.
 Future<void> openNavigator(GeoPoint target) async {
   if (await openExternalLink(yandexMapsAppLink(target))) return;
