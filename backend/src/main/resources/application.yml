@@ -4,6 +4,8 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+    # Baza xatosi qatorning o'zini (telefon, koordinata) logga yozmasin
+    hikari.data-source-properties.logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
@@ -26,3 +28,25 @@ app:
     telegram-token-max-age: 5m
     admin-phones: ${ADMIN_PHONES:}
   driver.documents-dir: ${DOCUMENTS_DIR}
+  trip:
+    default-radius-km: 1
+    min-radius-km: 0.5
+    max-radius-km: 10
+    traffic:
+      zone: Asia/Tashkent
+      # Taxminiy qiymatlar, haqiqiy safarlardan keyin aniqlashtiriladi
+      default-factor: 1.2
+      peaks:
+        - { from: "07:30", to: "10:00", factor: 1.6 }
+        - { from: "17:00", to: "20:00", factor: 1.7 }
+  osrm:
+    url: ${OSRM_URL:http://localhost:5000}
+    connect-timeout: 1s
+    read-timeout: 4s
+    max-road-distance-meters: 1000
+  ride-request.time-window: 10m
+  matching:
+    candidate-limit: 200
+    closeness-weight: 0.5
+    time-weight: 0.3
+    price-weight: 0.2

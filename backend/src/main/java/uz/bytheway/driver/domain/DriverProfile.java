@@ -123,6 +123,10 @@ public class DriverProfile {
         return status;
     }
 
+    public UUID vehicleId() {
+        return vehicle.id();
+    }
+
     public VehicleDetails vehicle() {
         return vehicle.details();
     }

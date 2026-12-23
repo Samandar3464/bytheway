@@ -21,6 +21,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/bytheway
       DB_USER: ${DB_USER:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
+      OSRM_URL: http://osrm:5000
       TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID:?}
       JWT_SECRET: ${JWT_SECRET:?}
       ADMIN_PHONES: ${ADMIN_PHONES:-}
@@ -31,6 +32,47 @@ services:
     volumes:
       - documents:/data/documents
 
+  # Xarita bir marta yuklanadi va tayyorlanadi, keyingi ishga tushirishda qayta ishlanmaydi.
+  # OSRM tayyor bo'lguncha backend ishlaydi, faqat safar e'lon qilib bo'lmaydi.
+  osrm-download:
+    image: curlimages/curl:8.17.0
+    user: root
+    command:
+      - sh
+      - -c
+      - >-
+        test -f /data/map.osm.pbf ||
+        { curl -fSL --retry 3 -o /data/map.part "$$OSM_URL" && mv /data/map.part /data/map.osm.pbf; }
+    environment:
+      OSM_URL: ${OSM_URL:-https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf}
+    volumes:
+      - osrm-data:/data
+
+  osrm-prepare:
+    image: ghcr.io/project-osrm/osrm-backend:26.11.0-debian
+    depends_on:
+      osrm-download:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -c
+      - >-
+        test -f /data/ready ||
+        { osrm-extract -p /opt/car.lua /data/map.osm.pbf && osrm-partition /data/map.osrm
+        && osrm-customize /data/map.osrm && touch /data/ready; }
+    volumes:
+      - osrm-data:/data
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:26.11.0-debian
+    depends_on:
+      osrm-prepare:
+        condition: service_completed_successfully
+    command: osrm-routed --algorithm mld /data/map.osrm
+    volumes:
+      - osrm-data:/data
+
 volumes:
+  osrm-data:
   db-data:
   documents:

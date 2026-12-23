@@ -31,6 +31,10 @@ class Vehicle {
         seats = details.seats();
     }
 
+    UUID id() {
+        return id;
+    }
+
     VehicleDetails details() {
         return new VehicleDetails(model, plate, color, seats);
     }

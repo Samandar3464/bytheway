@@ -1,10 +1,14 @@
 package uz.bytheway;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.HexFormat;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 /** Testlardagi takroriy kirish amallari. */
@@ -41,6 +45,46 @@ public class ApiClient {
         return new Session(
                 "Bearer " + JsonPath.read(body, "$.accessToken"),
                 JsonPath.read(body, "$.refreshToken"));
+    }
+
+    /** Hujjatlarini yuborib, administrator tasdiqlagan haydovchi. */
+    public Session loginApprovedDriver() throws Exception {
+        Session driver = loginNewUser();
+        byte[] image = HexFormat.of().parseHex("ffd8ffe000104a46494600");
+        String verification =
+                mvc.perform(
+                                MockMvcRequestBuilders.multipart("/api/v1/driver/verification")
+                                        .file(new MockMultipartFile("driverLicense", image))
+                                        .file(new MockMultipartFile("vehicleRegistration", image))
+                                        .param("model", "Cobalt")
+                                        .param("plate", "01A123BC")
+                                        .param("color", "Oq")
+                                        .param("seats", "4")
+                                        .header(HttpHeaders.AUTHORIZATION, driver.authorization()))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+        String id = JsonPath.read(verification, "$.id");
+        post(loginAdmin(), "/api/v1/admin/driver-verifications/" + id + "/approve", "{}");
+        return driver;
+    }
+
+    public ResultActions post(Session session, String path, String body) throws Exception {
+        return mvc.perform(
+                MockMvcRequestBuilders.post(path)
+                        .header(HttpHeaders.AUTHORIZATION, session.authorization())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body));
+    }
+
+    public ResultActions get(Session session, String path) throws Exception {
+        return mvc.perform(
+                MockMvcRequestBuilders.get(path)
+                        .header(HttpHeaders.AUTHORIZATION, session.authorization()));
+    }
+
+    public static String idOf(ResultActions result) throws Exception {
+        return JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.id");
     }
 
     public static String loginBody(String idToken) {
