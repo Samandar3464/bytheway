@@ -4,5 +4,6 @@ databaseChangeLog:
   - include: { file: 003-trip-and-ride-request.sql, relativeToChangelogFile: true }
   - include: { file: 004-offer-and-booking.sql, relativeToChangelogFile: true }
   - include: { file: 005-live-trip.sql, relativeToChangelogFile: true }
+  - include: { file: 006-push-devices.sql, relativeToChangelogFile: true }
   - include: { file: 007-ratings.sql, relativeToChangelogFile: true }
   - include: { file: 008-complaints-and-blocking.sql, relativeToChangelogFile: true }

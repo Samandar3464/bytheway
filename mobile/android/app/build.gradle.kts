@@ -6,6 +6,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Fayl git'da yo'q. Usiz ham ilova yig'iladi, faqat push ishlamaydi.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 /** `--dart-define` qiymatini Android manifestiga ham beradi, Client ID ikki joyda yozilmaydi. */
 fun dartDefine(name: String): String? =
     (project.findProperty("dart-defines") as String?)

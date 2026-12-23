@@ -9,6 +9,7 @@ import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/geo_point.dart';
 import 'package:bytheway/core/share/share_sheet.dart';
 import 'package:bytheway/core/map/map_service.dart';
+import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
 import 'package:bytheway/features/auth/domain/telegram_sign_in.dart';
 import 'package:bytheway/features/driver/presentation/photo_picker.dart';
@@ -120,6 +121,35 @@ class FakeLocationSource implements LocationSource {
 }
 
 typedef Reply = (int status, Object body);
+
+/// Firebase o'rnida: ro'yxatdan o'tish va bosilgan bildirishnomani test beradi.
+class FakePushChannel implements PushChannel {
+  bool offline = false;
+  bool isActive = false;
+  int stops = 0;
+  LiveSignal? initial;
+  void Function(LiveSignal signal)? _onOpened;
+
+  void tap(LiveSignal signal) => _onOpened!(signal);
+
+  @override
+  Future<void> start({
+    required void Function(String installationId) onRegistered,
+    required void Function(LiveSignal signal) onOpened,
+  }) async {
+    if (offline) return;
+    _onOpened = onOpened;
+    isActive = true;
+    if (initial case final signal?) onOpened(signal);
+    onRegistered('phone-1');
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    isActive = false;
+  }
+}
 
 /// Backend o'rnini bosadi: haqiqiy Dio ishlaydi, faqat tarmoq soxta.
 class FakeBackend implements HttpClientAdapter {
