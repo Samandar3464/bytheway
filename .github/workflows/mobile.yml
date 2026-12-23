@@ -23,6 +23,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Keshsiz har ishga tushishda Maven Central'dan yuklanadi va u 429 qaytaradi
+          cache: gradle
+          cache-dependency-path: |
+            mobile/pubspec.lock
+            mobile/android/**/*.gradle.kts
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
       - name: Install Flutter
         working-directory: .
         run: |
