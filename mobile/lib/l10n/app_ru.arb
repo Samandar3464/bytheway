@@ -210,5 +210,7 @@
   "continueText": "Продолжить",
   "edit": "Изменить",
   "personalDetails": "Личные данные",
-  "roleQuestion": "Кто вы в приложении сейчас?"
+  "roleQuestion": "Кто вы в приложении сейчас?",
+  "myRequest": "Моя заявка",
+  "openBooking": "Открыть поездку"
 }

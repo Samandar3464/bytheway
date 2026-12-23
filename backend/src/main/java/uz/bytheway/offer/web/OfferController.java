@@ -38,9 +38,14 @@ class OfferController {
     @GetMapping
     PageResponse<OfferView> list(
             @CurrentUserId UUID userId,
+            @RequestParam(required = false) UUID rideRequestId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return PageResponse.from(queries.list(userId, PageRequest.of(page, size)));
+        PageRequest paging = PageRequest.of(page, size);
+        return PageResponse.from(
+                rideRequestId == null
+                        ? queries.list(userId, paging)
+                        : queries.listForRequest(userId, rideRequestId, paging));
     }
 
     @RequestLimit(RequestLimit.Action.OFFER)

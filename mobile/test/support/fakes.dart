@@ -183,21 +183,24 @@ class FakeBackend implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   final _replies = <String, Reply Function(RequestOptions)>{
     'POST $mapOpeningsPath': (_) => (204, ''),
+    'GET /api/v1/offers?size=50&rideRequestId=r1': (_) => (200, {'items': []}),
   };
   bool offline = false;
 
   void on(String method, String path, Reply Function(RequestOptions) reply) =>
       _replies['$method $path'] = reply;
 
-  void onPage(String path, List<Map<String, Object?>> items, {int size = 50}) =>
-      on(
-        'GET',
-        '$path?size=$size',
-        (_) => (
-          200,
-          {'items': items, 'page': 0, 'size': size, 'total': items.length},
-        ),
-      );
+  void onPage(
+    String path,
+    List<Map<String, Object?>> items, {
+    int size = 50,
+    String filter = '',
+  }) => on(
+    'GET',
+    '$path?size=$size$filter',
+    (_) =>
+        (200, {'items': items, 'page': 0, 'size': size, 'total': items.length}),
+  );
 
   /// Oxirgi yuborilgan so'rovning tanasi.
   Object? sentTo(String path) => requests

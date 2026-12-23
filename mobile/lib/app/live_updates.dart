@@ -60,6 +60,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
     if (!mounted) return;
     ref
       ..invalidate(offersProvider)
+      ..invalidate(requestOffersProvider)
       ..invalidate(bookingsProvider)
       ..invalidate(rideRequestsProvider)
       ..invalidate(tripsProvider)

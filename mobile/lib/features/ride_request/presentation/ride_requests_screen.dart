@@ -90,9 +90,10 @@ class _RequestCard extends ConsumerWidget {
       RideRequestStatus.expired => (l10n.requestExpired, StatusTone.neutral),
       RideRequestStatus.cancelled => (l10n.cancelled, StatusTone.error),
     };
+    final closed = !open && request.status != RideRequestStatus.matched;
     return AppCard(
-      onTap: open ? () => context.push(Routes.matches(request.id)) : null,
-      faded: !open && request.status != RideRequestStatus.matched,
+      onTap: closed ? null : () => context.push(Routes.rideRequest(request.id)),
+      faded: closed,
       children: [
         CardHeader(
           title: formatTime(request.departAt),

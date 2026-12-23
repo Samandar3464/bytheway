@@ -727,4 +727,10 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get roleQuestion => 'Ilovadan kim sifatida foydalanasiz?';
+
+  @override
+  String get myRequest => 'E\'lonim';
+
+  @override
+  String get openBooking => 'Kelishilgan safarni ochish';
 }

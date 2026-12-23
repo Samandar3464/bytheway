@@ -744,4 +744,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get roleQuestion => 'Кто вы в приложении сейчас?';
+
+  @override
+  String get myRequest => 'Моя заявка';
+
+  @override
+  String get openBooking => 'Открыть поездку';
 }

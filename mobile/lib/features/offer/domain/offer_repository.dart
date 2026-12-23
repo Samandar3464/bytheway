@@ -2,6 +2,9 @@ import 'offer.dart';
 
 abstract interface class OfferRepository {
   Future<List<Offer>> loadOffers();
+
+  /// Yo'lovchining bitta e'loni bo'yicha takliflar.
+  Future<List<Offer>> loadOffersOf(String rideRequestId);
   Future<void> propose({
     required String tripId,
     required String rideRequestId,

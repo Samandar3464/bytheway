@@ -3,52 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/icon_line.dart';
 import '../../../core/widgets/price_tag.dart';
-import '../../../core/widgets/refreshable_list.dart';
-import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../feedback/presentation/rating_line.dart';
 import '../../offer/presentation/propose_price.dart';
 import '../domain/trip_match.dart';
-import 'ride_request_view_models.dart';
 
-/// E'longa mos haydovchilar.
-class MatchesScreen extends ConsumerWidget {
-  const MatchesScreen({required this.requestId, super.key});
-
-  final String requestId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final matches = matchesProvider(requestId);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.matchingDrivers)),
-      body: AsyncView(
-        value: ref.watch(matches),
-        onRetry: () => ref.invalidate(matches),
-        builder: (trips) => RefreshableList(
-          empty: StateMessage(
-            icon: Icons.search_off,
-            title: l10n.noMatches,
-            hint: l10n.pullToRefresh,
-          ),
-          onRefresh: () => ref.refresh(matches.future),
-          children: [
-            for (final trip in trips)
-              _MatchCard(requestId: requestId, match: trip),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MatchCard extends ConsumerWidget {
-  const _MatchCard({required this.requestId, required this.match});
+/// E'longa mos haydovchi. Bosilsa, unga narx taklif qilinadi.
+class MatchCard extends ConsumerWidget {
+  const MatchCard({required this.requestId, required this.match, super.key});
 
   final String requestId;
   final TripMatch match;

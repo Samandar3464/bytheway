@@ -1360,6 +1360,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Ilovadan kim sifatida foydalanasiz?'**
   String get roleQuestion;
+
+  /// No description provided for @myRequest.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'lonim'**
+  String get myRequest;
+
+  /// No description provided for @openBooking.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan safarni ochish'**
+  String get openBooking;
 }
 
 class _AppLocalizationsDelegate

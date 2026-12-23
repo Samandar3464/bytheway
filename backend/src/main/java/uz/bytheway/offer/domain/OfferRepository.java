@@ -66,6 +66,9 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
             """)
     Page<Offer> findByParticipant(UUID userId, Pageable pageable);
 
+    Page<Offer> findByPassengerIdAndRideRequestIdOrderByCreatedAtDescIdAsc(
+            UUID passengerId, UUID rideRequestId, Pageable pageable);
+
     /** Band qatorlar o'tkazib yuboriladi, ularni keyingi ishga tushish yopadi. */
     @Modifying
     @Query(
