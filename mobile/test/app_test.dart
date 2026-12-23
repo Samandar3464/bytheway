@@ -1,86 +1,35 @@
-import 'package:bytheway/app/app.dart';
-import 'package:bytheway/core/network/http_client.dart';
-import 'package:bytheway/core/session/session_store.dart';
-import 'package:bytheway/features/auth/data/sdk_telegram_sign_in.dart';
-import 'package:bytheway/features/driver/presentation/photo_picker.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/app_harness.dart';
 import 'support/fakes.dart';
 
 const _login = 'Telegram orqali kirish';
-const _verificationPath = '/api/v1/driver/verification';
-
-// Doimiy fayl: Windows ekranda ochiq turgan vaqtinchalik faylni o'chirtirmaydi.
-const _photo = 'test/support/photo.jpg';
 
 void main() {
-  late FakeBackend backend;
-  late FakeSessionStore store;
-  late FakeTelegramSignIn telegram;
+  late AppHarness app;
 
-  setUp(() {
-    backend = FakeBackend()
-      ..on('POST', '/api/v1/auth/telegram', (_) => (200, sessionJson(1)))
-      ..on('POST', '/api/v1/auth/refresh', (_) => (200, sessionJson(2)))
-      ..on('POST', '/api/v1/auth/logout', (_) => (204, {}))
-      ..on('GET', '/api/v1/me', (_) => (200, profileJson()))
-      ..on(
-        'GET',
-        _verificationPath,
-        (_) => (404, {'code': 'VERIFICATION_NOT_FOUND'}),
-      );
-    store = FakeSessionStore();
-    telegram = FakeTelegramSignIn();
-  });
-
-  Future<void> openApp(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2800);
-    tester.view.devicePixelRatio = 2.5;
-    tester.platformDispatcher.localesTestValue = const [Locale('uz')];
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        overrides: [
-          sessionStoreProvider.overrideWithValue(store),
-          telegramSignInProvider.overrideWithValue(telegram),
-          photoPickerProvider.overrideWithValue(FakePhotoPicker(_photo)),
-          publicHttpClientProvider.overrideWithValue(
-            Dio()..httpClientAdapter = backend,
-          ),
-        ],
-        child: const ByTheWayApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text));
-    await tester.pumpAndSettle();
-  }
+  setUp(() => app = AppHarness());
 
   testWidgets('signs in with Telegram and signs out', (tester) async {
-    await openApp(tester);
+    await app.open(tester);
     await tapText(tester, _login);
+    await tapText(tester, 'Profil');
 
     expect(find.text('+998901234567'), findsOneWidget);
-    expect(store.token, 'refresh-1');
+    expect(app.store.token, 'refresh-1');
 
     await tester.tap(find.byTooltip('Chiqish'));
     await tester.pumpAndSettle();
 
     expect(find.text(_login), findsOneWidget);
-    expect(store.token, isNull);
+    expect(app.store.token, isNull);
   });
 
   testWidgets('stays on login screen when user cancels', (tester) async {
-    telegram.idToken = null;
-    await openApp(tester);
+    app.telegram.idToken = null;
+    await app.open(tester);
     await tapText(tester, _login);
 
     expect(find.text(_login), findsOneWidget);
@@ -88,49 +37,56 @@ void main() {
   });
 
   testWidgets('asks to share phone number', (tester) async {
-    backend.on(
+    app.backend.on(
       'POST',
       '/api/v1/auth/telegram',
       (_) => (400, {'code': 'PHONE_REQUIRED'}),
     );
-    await openApp(tester);
+    await app.open(tester);
     await tapText(tester, _login);
 
     expect(find.textContaining('rozilik bering'), findsOneWidget);
   });
 
   testWidgets('offers retry when profile cannot be loaded', (tester) async {
-    store.token = 'refresh-1';
-    backend.offline = true;
-    await openApp(tester);
+    app.store.token = 'refresh-1';
+    app.backend.offline = true;
+    await app.open(tester);
+    await tapText(tester, 'Profil');
     expect(find.text("Internet aloqasi yo'q"), findsOneWidget);
 
-    backend.offline = false;
+    app.backend.offline = false;
     await tapText(tester, 'Qayta urinish');
 
     expect(find.text('+998901234567'), findsOneWidget);
   });
 
   testWidgets('saving Russian language translates the app', (tester) async {
-    store.token = 'refresh-1';
-    backend.on('PUT', '/api/v1/me', (_) => (200, profileJson(language: 'RU')));
-    await openApp(tester);
+    app.store.token = 'refresh-1';
+    app.backend.on(
+      'PUT',
+      '/api/v1/me',
+      (_) => (200, profileJson(language: 'RU')),
+    );
+    await app.open(tester);
+    await tapText(tester, 'Profil');
     await tapText(tester, "O'zbekcha");
     await tapText(tester, 'Русский');
     await tapText(tester, 'Saqlash');
 
-    expect(find.text('Профиль'), findsOneWidget);
-    expect(backend.requests.last.data, {'name': 'Ali', 'language': 'RU'});
+    expect(find.widgetWithText(AppBar, 'Профиль'), findsOneWidget);
+    expect(app.backend.requests.last.data, {'name': 'Ali', 'language': 'RU'});
   });
 
   testWidgets('submits driver application', (tester) async {
-    store.token = 'refresh-1';
-    backend.on(
+    app.store.token = 'refresh-1';
+    app.backend.on(
       'POST',
-      _verificationPath,
+      verificationPath,
       (_) => (201, verificationJson('PENDING')),
     );
-    await openApp(tester);
+    await app.open(tester);
+    await tapText(tester, 'Profil');
     await tapText(tester, "Haydovchi bo'lish");
 
     await tapText(tester, 'Yuborish');
@@ -149,7 +105,7 @@ void main() {
 
     expect(find.text('Arizangiz tekshirilmoqda'), findsOneWidget);
     expect(find.text('Yuborish'), findsNothing);
-    final form = backend.requests.last.data as FormData;
+    final form = app.backend.requests.last.data as FormData;
     expect(Map.fromEntries(form.fields), {
       'model': 'Cobalt',
       'plate': '01 A 123 BC',
@@ -163,13 +119,14 @@ void main() {
   });
 
   testWidgets('rejected driver sees reason and filled form', (tester) async {
-    store.token = 'refresh-1';
-    backend.on(
+    app.store.token = 'refresh-1';
+    app.backend.on(
       'GET',
-      _verificationPath,
+      verificationPath,
       (_) => (200, verificationJson('REJECTED', reason: 'Rasm xira')),
     );
-    await openApp(tester);
+    await app.open(tester);
+    await tapText(tester, 'Profil');
     await tapText(tester, "Haydovchi bo'lish");
 
     expect(find.text('Ariza rad etildi: Rasm xira'), findsOneWidget);

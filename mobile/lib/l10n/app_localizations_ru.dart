@@ -119,4 +119,187 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorAlreadySubmitted => 'Заявка уже отправлена';
+
+  @override
+  String get passenger => 'Пассажир';
+
+  @override
+  String get driver => 'Водитель';
+
+  @override
+  String get myRequests => 'Мои заявки';
+
+  @override
+  String get noRequests =>
+      'Заявок пока нет. Укажите маршрут, и вы увидите подходящих водителей';
+
+  @override
+  String get findDriver => 'Найти водителя';
+
+  @override
+  String get search => 'Найти';
+
+  @override
+  String get matchingDrivers => 'Подходящие водители';
+
+  @override
+  String get noMatches =>
+      'Подходящих водителей пока нет. Потяните вниз, чтобы обновить';
+
+  @override
+  String pickupTime(String time) {
+    return 'Будет у вас примерно $time';
+  }
+
+  @override
+  String walkDistance(int pickup, int dropoff) {
+    return 'От маршрута: посадка $pickup м, высадка $dropoff м';
+  }
+
+  @override
+  String get myTrips => 'Мои поездки';
+
+  @override
+  String get noTrips => 'Вы ещё не публиковали поездок';
+
+  @override
+  String get publishTrip => 'Опубликовать поездку';
+
+  @override
+  String get publish => 'Опубликовать';
+
+  @override
+  String get driverApprovalNeeded =>
+      'Чтобы публиковать поездки, нужна одобренная заявка водителя';
+
+  @override
+  String get startPoint => 'Начало маршрута';
+
+  @override
+  String get endPoint => 'Конец маршрута';
+
+  @override
+  String get pickupPoint => 'Откуда';
+
+  @override
+  String get dropoffPoint => 'Куда';
+
+  @override
+  String get choosePoint => 'Выбрать это место';
+
+  @override
+  String get pointNotChosen => 'Выберите на карте';
+
+  @override
+  String get pointRequired => 'Выберите точку';
+
+  @override
+  String get departAt => 'Время выезда';
+
+  @override
+  String get freeSeats => 'Свободные места';
+
+  @override
+  String get people => 'Сколько человек';
+
+  @override
+  String get pricePerPerson => 'Цена за человека, сум';
+
+  @override
+  String priceSum(String amount) {
+    return '$amount сум';
+  }
+
+  @override
+  String seatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count места',
+      many: '$count мест',
+      few: '$count места',
+      one: '$count место',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека',
+      many: '$count человек',
+      few: '$count человека',
+      one: '$count человек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String radiusValue(double km) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Радиус: $kmString км';
+  }
+
+  @override
+  String get radiusHint =>
+      'Вас увидят пассажиры в пределах этого расстояния от маршрута';
+
+  @override
+  String get saveRoute => 'Сохранить как постоянный маршрут';
+
+  @override
+  String get routeName => 'Название маршрута';
+
+  @override
+  String get back => 'Назад';
+
+  @override
+  String get cancel => 'Отменить';
+
+  @override
+  String get cancelled => 'Отменено';
+
+  @override
+  String get tripPlanned => 'Запланирована';
+
+  @override
+  String get tripActive => 'В пути';
+
+  @override
+  String get tripCompleted => 'Завершена';
+
+  @override
+  String get requestOpen => 'Активна';
+
+  @override
+  String get requestMatched => 'Договорились';
+
+  @override
+  String get requestExpired => 'Истекла';
+
+  @override
+  String get mapTerms => 'Условия Яндекс Карт';
+
+  @override
+  String get errorDepartureInPast => 'Время выезда уже прошло';
+
+  @override
+  String get errorRouteNotFound =>
+      'Между этими точками нет автомобильной дороги';
+
+  @override
+  String get errorRoutingUnavailable =>
+      'Расчёт маршрута временно недоступен, попробуйте позже';
+
+  @override
+  String get errorSamePoints => 'Точки посадки и высадки должны отличаться';
+
+  @override
+  String get errorListingClosed => 'Объявление уже закрыто';
 }

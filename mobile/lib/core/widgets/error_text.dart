@@ -12,6 +12,12 @@ String errorText(AppLocalizations l10n, Object error) {
     'TELEGRAM_TOKEN_USED' => l10n.errorTelegram,
     'DOCUMENT_FORMAT_UNSUPPORTED' => l10n.errorDocumentFormat,
     'VERIFICATION_ALREADY_SUBMITTED' => l10n.errorAlreadySubmitted,
+    'DEPARTURE_IN_PAST' => l10n.errorDepartureInPast,
+    'ROUTE_NOT_FOUND' => l10n.errorRouteNotFound,
+    'ROUTING_UNAVAILABLE' => l10n.errorRoutingUnavailable,
+    'SAME_POINTS' => l10n.errorSamePoints,
+    'DRIVER_NOT_APPROVED' => l10n.driverApprovalNeeded,
+    'TRIP_CLOSED' || 'RIDE_REQUEST_CLOSED' => l10n.errorListingClosed,
     _ => l10n.errorUnknown,
   };
 }

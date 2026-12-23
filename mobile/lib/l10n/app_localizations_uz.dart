@@ -120,4 +120,172 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get errorAlreadySubmitted => 'Ariza allaqachon yuborilgan';
+
+  @override
+  String get passenger => 'Yo\'lovchi';
+
+  @override
+  String get driver => 'Haydovchi';
+
+  @override
+  String get myRequests => 'E\'lonlarim';
+
+  @override
+  String get noRequests =>
+      'Hali e\'lon yo\'q. Yo\'nalishingizni kiriting, mos haydovchilarni ko\'rasiz';
+
+  @override
+  String get findDriver => 'Haydovchi topish';
+
+  @override
+  String get search => 'Qidirish';
+
+  @override
+  String get matchingDrivers => 'Mos haydovchilar';
+
+  @override
+  String get noMatches =>
+      'Hozircha mos haydovchi yo\'q. Yangilash uchun pastga torting';
+
+  @override
+  String pickupTime(String time) {
+    return 'Sizga taxminan $time da yetib keladi';
+  }
+
+  @override
+  String walkDistance(int pickup, int dropoff) {
+    return 'Yo\'lidan uzoqligi: chiqishda $pickup m, tushishda $dropoff m';
+  }
+
+  @override
+  String get myTrips => 'Safarlarim';
+
+  @override
+  String get noTrips => 'Hali safar e\'lon qilmagansiz';
+
+  @override
+  String get publishTrip => 'Safar e\'lon qilish';
+
+  @override
+  String get publish => 'E\'lon qilish';
+
+  @override
+  String get driverApprovalNeeded =>
+      'Safar e\'lon qilish uchun haydovchi arizangiz tasdiqlanishi kerak';
+
+  @override
+  String get startPoint => 'Boshlanish nuqtasi';
+
+  @override
+  String get endPoint => 'Tugash nuqtasi';
+
+  @override
+  String get pickupPoint => 'Qayerdan';
+
+  @override
+  String get dropoffPoint => 'Qayerga';
+
+  @override
+  String get choosePoint => 'Shu joyni tanlash';
+
+  @override
+  String get pointNotChosen => 'Xaritadan tanlang';
+
+  @override
+  String get pointRequired => 'Nuqtani tanlang';
+
+  @override
+  String get departAt => 'Jo\'nash vaqti';
+
+  @override
+  String get freeSeats => 'Bo\'sh o\'rinlar';
+
+  @override
+  String get people => 'Necha kishi';
+
+  @override
+  String get pricePerPerson => 'Kishi boshiga narx, so\'m';
+
+  @override
+  String priceSum(String amount) {
+    return '$amount so\'m';
+  }
+
+  @override
+  String seatsCount(int count) {
+    return '$count ta o\'rin';
+  }
+
+  @override
+  String peopleCount(int count) {
+    return '$count kishi';
+  }
+
+  @override
+  String radiusValue(double km) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Radius: $kmString km';
+  }
+
+  @override
+  String get radiusHint =>
+      'Yo\'lingizdan shu masofagacha bo\'lgan yo\'lovchilar sizni ko\'radi';
+
+  @override
+  String get saveRoute => 'Doimiy yo\'nalish qilib saqlash';
+
+  @override
+  String get routeName => 'Yo\'nalish nomi';
+
+  @override
+  String get back => 'Orqaga';
+
+  @override
+  String get cancel => 'Bekor qilish';
+
+  @override
+  String get cancelled => 'Bekor qilingan';
+
+  @override
+  String get tripPlanned => 'Rejalangan';
+
+  @override
+  String get tripActive => 'Yo\'lda';
+
+  @override
+  String get tripCompleted => 'Yakunlangan';
+
+  @override
+  String get requestOpen => 'Faol';
+
+  @override
+  String get requestMatched => 'Kelishilgan';
+
+  @override
+  String get requestExpired => 'Muddati tugagan';
+
+  @override
+  String get mapTerms => 'Yandex Xaritalar shartlari';
+
+  @override
+  String get errorDepartureInPast => 'Jo\'nash vaqti o\'tib ketgan';
+
+  @override
+  String get errorRouteNotFound =>
+      'Bu ikki nuqta orasida mashina yo\'li topilmadi';
+
+  @override
+  String get errorRoutingUnavailable =>
+      'Marshrut hisobi vaqtincha ishlamayapti, birozdan keyin urinib ko\'ring';
+
+  @override
+  String get errorSamePoints =>
+      'Chiqish va tushish nuqtasi bir xil bo\'lmasligi kerak';
+
+  @override
+  String get errorListingClosed => 'E\'lon allaqachon yopilgan';
 }

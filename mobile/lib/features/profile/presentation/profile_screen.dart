@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -47,6 +48,11 @@ class _ProfileForm extends ConsumerStatefulWidget {
 }
 
 class _ProfileFormState extends ConsumerState<_ProfileForm> {
+  /// Bepul MapKit shartiga ko'ra havola ilovada ko'rinishi kerak.
+  static final _mapTerms = Uri.parse(
+    'https://yandex.ru/legal/maps_termsofuse/',
+  );
+
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.profile.name);
   late ProfileLanguage _language = widget.profile.language;
@@ -123,6 +129,11 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             icon: const Icon(Icons.directions_car),
             label: Text(l10n.becomeDriver),
             onPressed: () => context.push(Routes.driver),
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          TextButton(
+            onPressed: () => launchUrl(_mapTerms),
+            child: Text(l10n.mapTerms),
           ),
         ],
       ),

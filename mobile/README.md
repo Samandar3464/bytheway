@@ -16,6 +16,10 @@ Android emulyatorida `10.0.2.2` kompyuterdagi backend'ni bildiradi. Haqiqiy tele
 - Android: paket nomi `uz.bytheway.app` va imzo kalitining SHA-256 izi
 - iOS: Bundle ID `uz.bytheway.app` va Apple Team ID
 
+## Yandex xarita
+
+[Yandex dasturchi kabinetida](https://developer.tech.yandex.ru) MapKit Mobile SDK uchun bepul kalit oling va `config/dev.json` faylidagi `MAPKIT_API_KEY` ga yozing. Bu fayl git'ga tushmaydi. Kalitsiz ilova ishlaydi, faqat xarita ochilmaydi.
+
 ## Tekshirish
 
 ```bash

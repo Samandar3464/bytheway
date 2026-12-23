@@ -310,6 +310,294 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Ariza allaqachon yuborilgan'**
   String get errorAlreadySubmitted;
+
+  /// No description provided for @passenger.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lovchi'**
+  String get passenger;
+
+  /// No description provided for @driver.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi'**
+  String get driver;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'lonlarim'**
+  String get myRequests;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali e\'lon yo\'q. Yo\'nalishingizni kiriting, mos haydovchilarni ko\'rasiz'**
+  String get noRequests;
+
+  /// No description provided for @findDriver.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi topish'**
+  String get findDriver;
+
+  /// No description provided for @search.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qidirish'**
+  String get search;
+
+  /// No description provided for @matchingDrivers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mos haydovchilar'**
+  String get matchingDrivers;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hozircha mos haydovchi yo\'q. Yangilash uchun pastga torting'**
+  String get noMatches;
+
+  /// No description provided for @pickupTime.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sizga taxminan {time} da yetib keladi'**
+  String pickupTime(String time);
+
+  /// No description provided for @walkDistance.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lidan uzoqligi: chiqishda {pickup} m, tushishda {dropoff} m'**
+  String walkDistance(int pickup, int dropoff);
+
+  /// No description provided for @myTrips.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safarlarim'**
+  String get myTrips;
+
+  /// No description provided for @noTrips.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali safar e\'lon qilmagansiz'**
+  String get noTrips;
+
+  /// No description provided for @publishTrip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safar e\'lon qilish'**
+  String get publishTrip;
+
+  /// No description provided for @publish.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'lon qilish'**
+  String get publish;
+
+  /// No description provided for @driverApprovalNeeded.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safar e\'lon qilish uchun haydovchi arizangiz tasdiqlanishi kerak'**
+  String get driverApprovalNeeded;
+
+  /// No description provided for @startPoint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Boshlanish nuqtasi'**
+  String get startPoint;
+
+  /// No description provided for @endPoint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tugash nuqtasi'**
+  String get endPoint;
+
+  /// No description provided for @pickupPoint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qayerdan'**
+  String get pickupPoint;
+
+  /// No description provided for @dropoffPoint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qayerga'**
+  String get dropoffPoint;
+
+  /// No description provided for @choosePoint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shu joyni tanlash'**
+  String get choosePoint;
+
+  /// No description provided for @pointNotChosen.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xaritadan tanlang'**
+  String get pointNotChosen;
+
+  /// No description provided for @pointRequired.
+  ///
+  /// In uz, this message translates to:
+  /// **'Nuqtani tanlang'**
+  String get pointRequired;
+
+  /// No description provided for @departAt.
+  ///
+  /// In uz, this message translates to:
+  /// **'Jo\'nash vaqti'**
+  String get departAt;
+
+  /// No description provided for @freeSeats.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bo\'sh o\'rinlar'**
+  String get freeSeats;
+
+  /// No description provided for @people.
+  ///
+  /// In uz, this message translates to:
+  /// **'Necha kishi'**
+  String get people;
+
+  /// No description provided for @pricePerPerson.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kishi boshiga narx, so\'m'**
+  String get pricePerPerson;
+
+  /// No description provided for @priceSum.
+  ///
+  /// In uz, this message translates to:
+  /// **'{amount} so\'m'**
+  String priceSum(String amount);
+
+  /// No description provided for @seatsCount.
+  ///
+  /// In uz, this message translates to:
+  /// **'{count} ta o\'rin'**
+  String seatsCount(int count);
+
+  /// No description provided for @peopleCount.
+  ///
+  /// In uz, this message translates to:
+  /// **'{count} kishi'**
+  String peopleCount(int count);
+
+  /// No description provided for @radiusValue.
+  ///
+  /// In uz, this message translates to:
+  /// **'Radius: {km} km'**
+  String radiusValue(double km);
+
+  /// No description provided for @radiusHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lingizdan shu masofagacha bo\'lgan yo\'lovchilar sizni ko\'radi'**
+  String get radiusHint;
+
+  /// No description provided for @saveRoute.
+  ///
+  /// In uz, this message translates to:
+  /// **'Doimiy yo\'nalish qilib saqlash'**
+  String get saveRoute;
+
+  /// No description provided for @routeName.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'nalish nomi'**
+  String get routeName;
+
+  /// No description provided for @back.
+  ///
+  /// In uz, this message translates to:
+  /// **'Orqaga'**
+  String get back;
+
+  /// No description provided for @cancel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bekor qilish'**
+  String get cancel;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bekor qilingan'**
+  String get cancelled;
+
+  /// No description provided for @tripPlanned.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rejalangan'**
+  String get tripPlanned;
+
+  /// No description provided for @tripActive.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lda'**
+  String get tripActive;
+
+  /// No description provided for @tripCompleted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yakunlangan'**
+  String get tripCompleted;
+
+  /// No description provided for @requestOpen.
+  ///
+  /// In uz, this message translates to:
+  /// **'Faol'**
+  String get requestOpen;
+
+  /// No description provided for @requestMatched.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan'**
+  String get requestMatched;
+
+  /// No description provided for @requestExpired.
+  ///
+  /// In uz, this message translates to:
+  /// **'Muddati tugagan'**
+  String get requestExpired;
+
+  /// No description provided for @mapTerms.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yandex Xaritalar shartlari'**
+  String get mapTerms;
+
+  /// No description provided for @errorDepartureInPast.
+  ///
+  /// In uz, this message translates to:
+  /// **'Jo\'nash vaqti o\'tib ketgan'**
+  String get errorDepartureInPast;
+
+  /// No description provided for @errorRouteNotFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu ikki nuqta orasida mashina yo\'li topilmadi'**
+  String get errorRouteNotFound;
+
+  /// No description provided for @errorRoutingUnavailable.
+  ///
+  /// In uz, this message translates to:
+  /// **'Marshrut hisobi vaqtincha ishlamayapti, birozdan keyin urinib ko\'ring'**
+  String get errorRoutingUnavailable;
+
+  /// No description provided for @errorSamePoints.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiqish va tushish nuqtasi bir xil bo\'lmasligi kerak'**
+  String get errorSamePoints;
+
+  /// No description provided for @errorListingClosed.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'lon allaqachon yopilgan'**
+  String get errorListingClosed;
 }
 
 class _AppLocalizationsDelegate
