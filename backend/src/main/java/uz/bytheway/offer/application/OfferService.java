@@ -24,6 +24,8 @@ import uz.bytheway.offer.domain.OfferTarget;
 import uz.bytheway.riderequest.OpenRideRequest;
 import uz.bytheway.riderequest.RideRequestApi;
 import uz.bytheway.riderequest.RideRequestCancelled;
+import uz.bytheway.shared.AppSettings;
+import uz.bytheway.shared.AppSettings.Setting;
 import uz.bytheway.trip.LockedTrip;
 import uz.bytheway.trip.PassengerRoute;
 import uz.bytheway.trip.TripApi;
@@ -42,7 +44,7 @@ public class OfferService {
     private final TripApi trips;
     private final RideRequestApi rideRequests;
     private final BookingApi bookings;
-    private final OfferProperties properties;
+    private final AppSettings settings;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -51,14 +53,14 @@ public class OfferService {
             TripApi trips,
             RideRequestApi rideRequests,
             BookingApi bookings,
-            OfferProperties properties,
+            AppSettings settings,
             ApplicationEventPublisher events,
             Clock clock) {
         this.offers = offers;
         this.trips = trips;
         this.rideRequests = rideRequests;
         this.bookings = bookings;
-        this.properties = properties;
+        this.settings = settings;
         this.events = events;
         this.clock = clock;
     }
@@ -238,7 +240,11 @@ public class OfferService {
     }
 
     private Instant expiryOf(LockedTrip trip, OpenRideRequest request, Instant now) {
-        Duration ttl = trip.onTheWay() ? properties.activeTripTtl() : properties.plannedTripTtl();
+        Duration ttl =
+                settings.minutes(
+                        trip.onTheWay()
+                                ? Setting.OFFER_ACTIVE_TRIP_MINUTES
+                                : Setting.OFFER_PLANNED_TRIP_MINUTES);
         Instant expiry = now.plus(ttl);
         return expiry.isBefore(request.windowEnd()) ? expiry : request.windowEnd();
     }

@@ -40,3 +40,13 @@ Docker ishlab turishi kerak, testlar haqiqiy PostgreSQL'da o'tadi.
 cd backend && ./gradlew check
 cd admin && npm ci && npm run lint && npm test
 ```
+
+## Sozlamalarni o'zgartirish
+
+Radius chegarasi, vaqt oynasi, taklif muddati va kutish vaqti `app_settings` jadvalida turadi. O'zgarish darrov kuchga kiradi, backend'ni qayta ishga tushirish kerak emas:
+
+```sql
+update app_settings set value = 7 where name = 'offer_planned_trip_minutes';
+```
+
+Radius o'zgarsa, ilovadagi surgich chegarasini ham o'zgartirish kerak (`trip_form_screen.dart`), u hozir 0,5–10 km.

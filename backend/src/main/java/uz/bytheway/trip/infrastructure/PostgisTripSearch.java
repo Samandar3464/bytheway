@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import uz.bytheway.shared.RouteSegment;
 import uz.bytheway.trip.PassengerRoute;
 import uz.bytheway.trip.TripCandidate;
-import uz.bytheway.trip.application.TripProperties;
+import uz.bytheway.trip.application.DriverRadius;
 import uz.bytheway.trip.application.TripSearch;
 
 @Component
@@ -73,11 +73,11 @@ class PostgisTripSearch implements TripSearch {
             """;
 
     private final JdbcClient jdbc;
-    private final TripProperties properties;
+    private final DriverRadius radius;
 
-    PostgisTripSearch(JdbcClient jdbc, TripProperties properties) {
+    PostgisTripSearch(JdbcClient jdbc, DriverRadius radius) {
         this.jdbc = jdbc;
-        this.properties = properties;
+        this.radius = radius;
     }
 
     @Override
@@ -101,7 +101,7 @@ class PostgisTripSearch implements TripSearch {
                 .param("partySize", passenger.partySize())
                 .param("earliestPickup", utc(passenger.earliestPickup()))
                 .param("latestPickup", utc(passenger.latestPickup()))
-                .param("maxRadius", properties.maxRadiusMeters())
+                .param("maxRadius", radius.maxMeters())
                 .param("limit", limit)
                 .query(PostgisTripSearch::toCandidate)
                 .list();
