@@ -15,6 +15,8 @@ public interface TripRepository extends JpaRepository<Trip, UUID> {
 
     Optional<Trip> findByIdAndDriverId(UUID id, UUID driverId);
 
+    boolean existsByDriverIdAndStatusAndIdNot(UUID driverId, TripStatus status, UUID id);
+
     /** Kelishuv va bekor qilish bir-birini kutishi uchun safar har doim birinchi qulflanadi. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select trip from Trip trip where trip.id = :id")

@@ -13,10 +13,13 @@ import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.DepartureTime;
 import uz.bytheway.trip.TripCancelled;
+import uz.bytheway.trip.TripCompleted;
 import uz.bytheway.trip.TripPublished;
+import uz.bytheway.trip.TripStarted;
 import uz.bytheway.trip.domain.PlannedRoute;
 import uz.bytheway.trip.domain.Trip;
 import uz.bytheway.trip.domain.TripRepository;
+import uz.bytheway.trip.domain.TripStatus;
 import uz.bytheway.trip.domain.TripTerms;
 
 /** Haydovchining o'z e'lonlari ustidagi amallari. */
@@ -26,6 +29,7 @@ public class TripService {
     private final TripRepository trips;
     private final DriverApi drivers;
     private final RoutePlanner routePlanner;
+    private final TripPositions positions;
     private final TripProperties properties;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -34,12 +38,14 @@ public class TripService {
             TripRepository trips,
             DriverApi drivers,
             RoutePlanner routePlanner,
+            TripPositions positions,
             TripProperties properties,
             ApplicationEventPublisher events,
             Clock clock) {
         this.trips = trips;
         this.drivers = drivers;
         this.routePlanner = routePlanner;
+        this.positions = positions;
         this.properties = properties;
         this.events = events;
         this.clock = clock;
@@ -79,13 +85,38 @@ public class TripService {
 
     @Transactional
     public TripView cancel(UUID driverId, UUID tripId) {
-        Trip trip =
-                trips.lock(tripId)
-                        .filter(found -> found.driverId().equals(driverId))
-                        .orElseThrow(TripErrors::notFound);
+        Trip trip = lockOwn(driverId, tripId);
         trip.cancel();
+        positions.remove(tripId);
         events.publishEvent(new TripCancelled(tripId));
         return TripView.from(trip);
+    }
+
+    @Transactional
+    public TripView start(UUID driverId, UUID tripId) {
+        Trip trip = lockOwn(driverId, tripId);
+        if (trips.existsByDriverIdAndStatusAndIdNot(driverId, TripStatus.ACTIVE, tripId)) {
+            throw TripErrors.anotherActive();
+        }
+        trip.depart();
+        positions.start(tripId, clock.instant());
+        events.publishEvent(new TripStarted(tripId));
+        return TripView.from(trip);
+    }
+
+    @Transactional
+    public TripView complete(UUID driverId, UUID tripId) {
+        Trip trip = lockOwn(driverId, tripId);
+        trip.complete();
+        positions.remove(tripId);
+        events.publishEvent(new TripCompleted(tripId));
+        return TripView.from(trip);
+    }
+
+    private Trip lockOwn(UUID driverId, UUID tripId) {
+        return trips.lock(tripId)
+                .filter(found -> found.driverId().equals(driverId))
+                .orElseThrow(TripErrors::notFound);
     }
 
     private static void requireFits(int seats, VehicleSummary vehicle) {

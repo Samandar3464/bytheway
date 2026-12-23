@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -90,6 +91,34 @@ public class Booking {
         booking.status = BookingStatus.ACCEPTED;
         booking.createdAt = now;
         return booking;
+    }
+
+    public void pickUp() {
+        change(BookingStatus.PICKED_UP);
+    }
+
+    public void dropOff() {
+        change(BookingStatus.COMPLETED);
+    }
+
+    public void markNoShow(Instant now, Duration wait) {
+        if (now.isBefore(pickupAt.plus(wait))) {
+            throw new BusinessException(
+                    BusinessException.Kind.CONFLICT,
+                    "NO_SHOW_TOO_EARLY",
+                    "Yo'lovchini kelishilgan vaqtdan keyin ham biroz kuting");
+        }
+        change(BookingStatus.NO_SHOW);
+    }
+
+    private void change(BookingStatus next) {
+        if (!status.canBecome(next)) {
+            throw new BusinessException(
+                    BusinessException.Kind.CONFLICT,
+                    "BOOKING_STATUS_CHANGED",
+                    "Kelishuv holati o'zgargan");
+        }
+        status = next;
     }
 
     public void cancel() {

@@ -55,3 +55,4 @@ app:
   offer:
     planned-trip-ttl: 5m
     active-trip-ttl: 1m
+  booking.no-show-wait: 3m

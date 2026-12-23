@@ -3,6 +3,7 @@ package uz.bytheway.trip;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import uz.bytheway.shared.GeoPoint;
 
 /** Boshqa modullar safarlarga faqat shu interfeys orqali murojaat qiladi. */
 public interface TripApi {
@@ -21,6 +22,11 @@ public interface TripApi {
      * o'rnida {@code null} turadi.
      */
     List<Integer> extraDistances(TripRoute trip, List<Leg> legs);
+
+    void reportLocation(UUID tripId, UUID driverId, GeoPoint location);
+
+    /** Safar yo'lda bo'lmasa, bo'sh. */
+    Optional<TripProgress> findProgress(UUID tripId);
 
     /** Chaqiruvchining tranzaksiyasida qulflaydi. Yo'lovchi e'lonidan oldin chaqiriladi. */
     LockedTrip lockOpen(UUID tripId);

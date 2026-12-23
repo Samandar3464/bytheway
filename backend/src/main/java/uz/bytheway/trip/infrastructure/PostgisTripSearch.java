@@ -30,15 +30,22 @@ class PostgisTripSearch implements TripSearch {
                 select ST_MakePoint(:pickupLon, :pickupLat)::geography as pickup,
                        ST_MakePoint(:dropoffLon, :dropoffLat)::geography as dropoff
             ), nearby as materialized (
-                select t.*, p.pickup, p.dropoff
+                select t.*, p.pickup, p.dropoff,
+                       coalesce(tp.route_position, 0) as passed,
+                       coalesce(tp.updated_at
+                                - make_interval(secs => t.duration_s * tp.route_position),
+                            t.departs_at) as started_at
                 from trips t
+                left join trip_positions tp on tp.trip_id = t.id
                 cross join passenger p
-                where t.status = 'PLANNED'
+                where t.status in ('PLANNED', 'ACTIVE')
                   and (cast(:tripId as uuid) is null or t.id = :tripId)
                   and t.driver_id <> :passengerId
                   and t.seats >= :partySize
-                  and t.departs_at <= :latestPickup
-                  and t.departs_at + make_interval(secs => t.duration_s) >= :earliestPickup
+                  and (tp.trip_id is not null
+                       or (t.departs_at <= :latestPickup
+                           and t.departs_at + make_interval(secs => t.duration_s)
+                               >= :earliestPickup))
                   and ST_DWithin(t.route, ST_MakePoint(:pickupLon, :pickupLat)::geography, :maxRadius)
                   and ST_DWithin(t.route, ST_MakePoint(:dropoffLon, :dropoffLat)::geography, :maxRadius)
                   and ST_DWithin(t.route, p.pickup, t.radius_m)
@@ -52,9 +59,10 @@ class PostgisTripSearch implements TripSearch {
                 from nearby n
             ), timed as (
                 select l.*,
-                       departs_at + make_interval(secs => duration_s * pickup_at_route) as pickup_time
+                       started_at + make_interval(secs => duration_s * pickup_at_route) as pickup_time
                 from located l
                 where pickup_at_route < dropoff_at_route
+                  and pickup_at_route >= passed
             )
             select id, driver_id, price_per_person, seats, radius_m, departs_at, pickup_time,
                    pickup_distance, dropoff_distance, pickup_at_route, dropoff_at_route

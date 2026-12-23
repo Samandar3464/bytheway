@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.booking.AwaitedPickup;
 import uz.bytheway.booking.BookingApi;
 import uz.bytheway.booking.NewBooking;
 import uz.bytheway.booking.SeatPlan;
@@ -41,6 +42,19 @@ class BookingGateway implements BookingApi {
         return bookings.findByOfferId(offerId)
                 .map(Booking::id)
                 .orElseThrow(BookingErrors::notFound);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AwaitedPickup requireAwaited(UUID bookingId, UUID passengerId) {
+        Booking booking =
+                bookings.findById(bookingId)
+                        .filter(found -> found.counterpartOf(found.driverId()).equals(passengerId))
+                        .orElseThrow(BookingErrors::notFound);
+        if (booking.status() != BookingStatus.ACCEPTED) {
+            throw BookingErrors.notAwaiting();
+        }
+        return new AwaitedPickup(booking.tripId(), booking.segment().start());
     }
 
     @Override

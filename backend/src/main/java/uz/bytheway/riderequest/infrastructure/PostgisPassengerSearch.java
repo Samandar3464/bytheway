@@ -45,6 +45,7 @@ class PostgisPassengerSearch implements PassengerSearch {
                            + make_interval(secs => :durationSeconds * pickup_at_route) as pickup_time
                 from located l
                 where pickup_at_route < dropoff_at_route
+                  and pickup_at_route >= :passed
             )
             select id, passenger_id, party_size, price_per_person, pickup_time,
                    pickup_at_route, dropoff_at_route,
@@ -75,6 +76,7 @@ class PostgisPassengerSearch implements PassengerSearch {
                 .param("arriveAt", utc(driver.departAt().plus(driver.duration())))
                 .param("durationSeconds", (double) driver.duration().toSeconds())
                 .param("earliestPickup", utc(driver.earliestPickup()))
+                .param("passed", driver.passedPosition())
                 .param("limit", limit)
                 .query(PostgisPassengerSearch::toCandidate)
                 .list();

@@ -5,7 +5,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import uz.bytheway.booking.BookingCancelled;
+import uz.bytheway.booking.BookingProgressed;
+import uz.bytheway.booking.DriverDeparted;
 import uz.bytheway.matching.MatchFound;
+import uz.bytheway.matching.PassengerFound;
 import uz.bytheway.offer.OfferAccepted;
 import uz.bytheway.offer.OfferClosed;
 import uz.bytheway.offer.OfferReceived;
@@ -47,6 +50,24 @@ class SignalListener {
     @TransactionalEventListener
     void on(BookingCancelled event) {
         channel.send(event.counterpartId(), Signal.BOOKING_CANCELLED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(BookingProgressed event) {
+        channel.send(event.passengerId(), Signal.BOOKING_UPDATED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(DriverDeparted event) {
+        channel.send(event.passengerId(), Signal.DRIVER_DEPARTED);
+    }
+
+    @Async
+    @EventListener
+    void on(PassengerFound event) {
+        channel.send(event.driverId(), Signal.PASSENGER_FOUND);
     }
 
     /** Qidiruv tranzaksiyadan tashqarida, saqlangan safar ustida ishlaydi. */

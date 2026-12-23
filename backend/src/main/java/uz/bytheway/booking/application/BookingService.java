@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.booking.BookingCancelled;
 import uz.bytheway.booking.domain.Booking;
 import uz.bytheway.booking.domain.BookingRepository;
+import uz.bytheway.booking.domain.BookingStatus;
 import uz.bytheway.driver.DriverApi;
 import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.IdentityApi;
@@ -70,6 +71,9 @@ public class BookingService {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void cancelAll(TripCancelled event) {
+        if (bookings.existsByTripIdAndStatus(event.tripId(), BookingStatus.PICKED_UP)) {
+            throw BookingErrors.passengerOnBoard();
+        }
         bookings.lockAccepted(event.tripId())
                 .forEach(booking -> cancel(booking, booking.driverId()));
     }
