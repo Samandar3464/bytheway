@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,16 +7,14 @@ import '../../../app/theme.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
-import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/formats.dart';
-import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../feedback/presentation/feedback_view_models.dart';
 import '../../feedback/presentation/rating_line.dart';
 import '../domain/profile.dart';
-import 'details_form.dart';
 import 'profile_photo.dart';
 import 'profile_view_model.dart';
+import 'role_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -43,99 +40,127 @@ class ProfileScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(profileProvider),
         onRetry: () => ref.invalidate(profileProvider),
-        builder: (profile) => _ProfileForm(profile: profile),
+        builder: (profile) => _ProfileView(profile: profile),
       ),
     );
   }
 }
 
-class _ProfileForm extends StatelessWidget {
-  const _ProfileForm({required this.profile});
+class _ProfileView extends StatelessWidget {
+  const _ProfileView({required this.profile});
 
-  /// Bepul MapKit shartiga ko'ra havola ilovada ko'rinishi kerak.
-  static final _mapTerms = Uri.parse(
-    'https://yandex.ru/legal/maps_termsofuse/',
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(AppSpacing.medium),
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.medium,
+        children: [
+          _Header(profile: profile),
+          const RoleCard(),
+          _DetailsCard(profile: profile),
+        ],
+      ),
+    ],
   );
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: AppSpacing.small,
+    children: [
+      ProfilePhoto(profile: profile),
+      Text(
+        profile.fullName,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const _MyRating(),
+    ],
+  );
+}
+
+class _DetailsCard extends StatelessWidget {
+  const _DetailsCard({required this.profile});
 
   final Profile profile;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.medium),
+    final birthDate = profile.birthDate;
+    return AppCard(
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.medium,
-          children: [
-            _AccountCard(profile: profile),
-            AppCard(
-              children: [
-                DetailsForm(
-                  initial: profile.details,
-                  submitText: l10n.save,
-                  onSaved: () =>
-                      showMessage(context, AppLocalizations.of(context).saved),
-                ),
-              ],
-            ),
-            FilledButton.icon(
-              style: ButtonStyles.tonal(context),
-              icon: const Icon(Icons.directions_car_outlined),
-              label: Text(l10n.becomeDriver),
-              onPressed: () => context.push(Routes.driver),
-            ),
-            AppCard(
-              onTap: () => launchUrl(_mapTerms),
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(l10n.mapTerms)),
-                    const Icon(Icons.open_in_new, size: 20),
-                  ],
-                ),
-              ],
-            ),
-          ],
+        _DetailLine(
+          icon: Icons.phone_outlined,
+          label: l10n.phone,
+          value: formatPhone(profile.phone),
+        ),
+        if (birthDate != null)
+          _DetailLine(
+            icon: Icons.cake_outlined,
+            label: l10n.birthDate,
+            value:
+                '${formatDate(birthDate)} · '
+                '${l10n.ageYears(ageOn(DateTime.now(), birthDate))}',
+          ),
+        _DetailLine(
+          icon: Icons.language,
+          label: l10n.language,
+          value: profile.language.title,
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.edit),
+          onPressed: () => context.push(Routes.editProfile),
         ),
       ],
     );
   }
 }
 
-class _AccountCard extends StatelessWidget {
-  const _AccountCard({required this.profile});
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
-  final Profile profile;
+  final IconData icon;
+  final String label;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
-    final texts = Theme.of(context).textTheme;
-    return AppCard(
-      children: [
-        ProfilePhoto(profile: profile),
-        const Divider(),
-        Row(
-          spacing: AppSpacing.cardGap,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.tiny,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).phone,
-                    style: texts.labelSmall,
-                  ),
-                  Text(formatPhone(profile.phone), style: texts.mono),
-                ],
-              ),
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return MergeSemantics(
+      child: Row(
+        spacing: AppSpacing.medium,
+        children: [
+          Icon(icon, color: muted),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall!.copyWith(color: muted),
+                ),
+                Text(value, style: theme.textTheme.bodyLarge),
+              ],
             ),
-            const _MyRating(),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }

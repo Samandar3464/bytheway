@@ -718,4 +718,13 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get continueText => 'Davom etish';
+
+  @override
+  String get edit => 'O\'zgartirish';
+
+  @override
+  String get personalDetails => 'Shaxsiy ma\'lumotlar';
+
+  @override
+  String get roleQuestion => 'Ilovadan kim sifatida foydalanasiz?';
 }

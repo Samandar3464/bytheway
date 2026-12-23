@@ -133,9 +133,17 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
           color: Theme.of(context).colorScheme.card,
           child: SafeArea(
             minimum: const EdgeInsets.all(AppSpacing.medium),
-            child: FilledButton(
-              onPressed: () => Navigator.pop(context, _center),
-              child: Text(AppLocalizations.of(context).choosePoint),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.small,
+              children: [
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, _center),
+                  child: Text(AppLocalizations.of(context).choosePoint),
+                ),
+                const MapTermsLink(),
+              ],
             ),
           ),
         ),

@@ -85,6 +85,7 @@ class RidePointsScreen extends StatelessWidget {
                     onPressed: () => Navigator.pop(context, true),
                     child: Text(l10n.offerPrice),
                   ),
+                  const MapTermsLink(),
                 ],
               ),
             ),

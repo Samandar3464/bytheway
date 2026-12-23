@@ -31,16 +31,17 @@ void main() {
     app.backend.on('PUT', _photoPath, (_) => (200, profileJson(photoId: 'p1')));
     await openProfile(tester);
     expect(find.text('A'), findsOneWidget);
-    expect(find.text("O'chirish"), findsNothing);
 
-    await tapText(tester, "Rasm qo'shish");
+    await tester.tap(find.byTooltip("Rasm qo'shish"));
+    await tester.pumpAndSettle();
+    expect(find.text("O'chirish"), findsNothing);
     await tapText(tester, 'Galereyadan tanlash');
 
     final sent = app.backend.requests.singleWhere((r) => r.path == _photoPath);
     expect((sent.data as FormData).files.single.key, 'photo');
     expect(app.backend.count('/api/v1/photos/p1'), 1);
     expect(find.byType(Image), findsOneWidget);
-    expect(find.text('Almashtirish'), findsOneWidget);
+    expect(find.byTooltip('Almashtirish'), findsOneWidget);
   });
 
   testWidgets('removes photo', (tester) async {
@@ -49,10 +50,12 @@ void main() {
       ..on('DELETE', _photoPath, (_) => (200, profileJson()));
     await openProfile(tester);
 
+    await tester.tap(find.byTooltip('Almashtirish'));
+    await tester.pumpAndSettle();
     await tapText(tester, "O'chirish");
 
     expect(find.byType(Image), findsNothing);
-    expect(find.text("Rasm qo'shish"), findsOneWidget);
+    expect(find.byTooltip("Rasm qo'shish"), findsOneWidget);
   });
 
   testWidgets('explains why photo was refused and keeps the old one', (
@@ -63,7 +66,8 @@ void main() {
       ..on('PUT', _photoPath, (_) => (400, {'code': 'PHOTO_TOO_LARGE'}));
     await openProfile(tester);
 
-    await tapText(tester, 'Almashtirish');
+    await tester.tap(find.byTooltip('Almashtirish'));
+    await tester.pumpAndSettle();
     await tapText(tester, 'Suratga olish');
 
     expect(

@@ -735,4 +735,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get continueText => 'Продолжить';
+
+  @override
+  String get edit => 'Изменить';
+
+  @override
+  String get personalDetails => 'Личные данные';
+
+  @override
+  String get roleQuestion => 'Кто вы в приложении сейчас?';
 }

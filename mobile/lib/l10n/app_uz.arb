@@ -227,5 +227,8 @@
   "@ageYears": {"placeholders": {"age": {"type": "int"}}},
   "registrationTitle": "O'zingiz haqingizda",
   "registrationHint": "Ism va familiyangiz safar kelishayotgan odamga ko'rinadi. Tug'ilgan sana ko'rinmaydi.",
-  "continueText": "Davom etish"
+  "continueText": "Davom etish",
+  "edit": "O'zgartirish",
+  "personalDetails": "Shaxsiy ma'lumotlar",
+  "roleQuestion": "Ilovadan kim sifatida foydalanasiz?"
 }

@@ -1,3 +1,4 @@
+import 'package:bytheway/core/preferences/preference_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,7 +72,7 @@ void main() {
     await tapText(tester, 'Русский');
 
     expect(find.text('Получить код'), findsOneWidget);
-    expect(app.language.code, 'RU');
+    expect(app.preferences.values[Preference.language], 'RU');
     await tester.enterText(find.byType(TextFormField), '901234567');
     await tapText(tester, 'Получить код');
     await tester.enterText(find.byType(TextFormField), '123456');

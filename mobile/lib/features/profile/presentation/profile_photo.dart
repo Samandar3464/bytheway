@@ -9,7 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/profile.dart';
 import 'profile_view_model.dart';
 
-/// Profil rasmi va uni almashtirish yoki o'chirish tugmalari.
+/// Profil rasmi. Bosilsa, qo'yish, almashtirish yoki o'chirish taklif qilinadi.
 class ProfilePhoto extends ConsumerStatefulWidget {
   const ProfilePhoto({required this.profile, super.key});
 
@@ -26,7 +26,12 @@ class _ProfilePhotoState extends ConsumerState<ProfilePhoto> {
   bool _busy = false;
 
   Future<void> _change() => _run(() async {
-    final path = await choosePhoto(context, ref, maxSide: _maxSide);
+    final path = await choosePhoto(
+      context,
+      ref,
+      maxSide: _maxSide,
+      onRemove: widget.profile.photoId == null ? null : _remove,
+    );
     if (path == null || !mounted) return;
     await ref.read(profileProvider.notifier).changePhoto(path);
   });
@@ -49,33 +54,26 @@ class _ProfilePhotoState extends ConsumerState<ProfilePhoto> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final hasPhoto = widget.profile.photoId != null;
-    return Row(
-      spacing: AppSpacing.medium,
+    final photoId = widget.profile.photoId;
+    return Stack(
+      alignment: Alignment.bottomRight,
       children: [
-        UserAvatar(
-          name: widget.profile.firstName,
-          photoId: widget.profile.photoId,
-          size: UserAvatar.largeSize,
-        ),
-        Expanded(
-          child: Wrap(
-            spacing: AppSpacing.small,
-            children: [
-              TextButton.icon(
-                icon: const Icon(Icons.add_a_photo_outlined),
-                label: Text(hasPhoto ? l10n.changePhoto : l10n.addPhoto),
-                onPressed: _busy ? null : _change,
-              ),
-              if (hasPhoto)
-                TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: colors.error),
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.removePhoto),
-                  onPressed: _busy ? null : _remove,
-                ),
-            ],
+        GestureDetector(
+          onTap: _busy ? null : _change,
+          child: UserAvatar(
+            name: widget.profile.firstName,
+            photoId: photoId,
+            size: UserAvatar.largeSize,
           ),
+        ),
+        IconButton.filled(
+          style: IconButton.styleFrom(
+            side: BorderSide(color: colors.card, width: 2),
+          ),
+          visualDensity: VisualDensity.compact,
+          tooltip: photoId == null ? l10n.addPhoto : l10n.changePhoto,
+          icon: const Icon(Icons.photo_camera_outlined, size: 18),
+          onPressed: _busy ? null : _change,
         ),
       ],
     );

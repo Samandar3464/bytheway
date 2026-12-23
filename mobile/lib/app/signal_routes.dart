@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/live/live_signal.dart';
+import '../core/role/role_controller.dart';
 import '../features/offer/presentation/negotiations_tab.dart';
 import 'router.dart';
 
@@ -19,6 +22,12 @@ String? routeOf(LiveSignal signal) => switch (signal) {
 void openSignal(WidgetRef ref, LiveSignal signal) {
   final route = routeOf(signal);
   if (route == null) return;
+  final role = switch (route) {
+    Routes.rideRequests => Role.passenger,
+    Routes.trips => Role.driver,
+    _ => null,
+  };
+  if (role != null) unawaited(ref.read(roleProvider.notifier).choose(role));
   if (route == Routes.negotiations) {
     ref
         .read(negotiationsTabProvider.notifier)

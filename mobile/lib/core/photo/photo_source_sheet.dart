@@ -5,23 +5,26 @@ import '../../l10n/app_localizations.dart';
 import 'photo_picker.dart';
 
 /// Kamera yoki galereyani tanlatib, rasm yo'lini qaytaradi. Foydalanuvchi
-/// bekor qilsa `null`.
+/// bekor qilsa `null`. [onRemove] berilsa, o'chirish ham taklif qilinadi.
 Future<String?> choosePhoto(
   BuildContext context,
   WidgetRef ref, {
   required double maxSide,
+  VoidCallback? onRemove,
 }) async {
   final picker = ref.read(photoPickerProvider);
   final fromCamera = await showModalBottomSheet<bool>(
     context: context,
-    builder: (_) => const _SourceSheet(),
+    builder: (_) => _SourceSheet(onRemove: onRemove),
   );
   if (fromCamera == null) return null;
   return picker.pick(fromCamera: fromCamera, maxSide: maxSide);
 }
 
 class _SourceSheet extends StatelessWidget {
-  const _SourceSheet();
+  const _SourceSheet({required this.onRemove});
+
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,17 @@ class _SourceSheet extends StatelessWidget {
             title: Text(l10n.chooseFromGallery),
             onTap: () => Navigator.pop(context, false),
           ),
+          if (onRemove case final onRemove?)
+            ListTile(
+              iconColor: Theme.of(context).colorScheme.error,
+              textColor: Theme.of(context).colorScheme.error,
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.removePhoto),
+              onTap: () {
+                Navigator.pop(context);
+                onRemove();
+              },
+            ),
         ],
       ),
     );

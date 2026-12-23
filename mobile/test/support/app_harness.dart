@@ -1,5 +1,5 @@
 import 'package:bytheway/app/app.dart';
-import 'package:bytheway/core/language/language_store.dart';
+import 'package:bytheway/core/preferences/preference_store.dart';
 import 'package:bytheway/core/link/external_link.dart';
 import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/location/location_source.dart';
@@ -54,7 +54,7 @@ class AppHarness {
       (_) => (200, approachJson(state: 'NOT_STARTED')),
     );
   final store = FakeSessionStore();
-  final language = FakeLanguageStore()..code = 'UZ';
+  final preferences = FakePreferenceStore();
   final openedLinks = <Uri>[];
   bool canOpenLinks = true;
   final map = FakeMapService();
@@ -74,7 +74,7 @@ class AppHarness {
         retry: (_, _) => null,
         overrides: [
           sessionStoreProvider.overrideWithValue(store),
-          languageStoreProvider.overrideWithValue(language),
+          preferenceStoreProvider.overrideWithValue(preferences),
           externalLinkProvider.overrideWithValue((link) async {
             openedLinks.add(link);
             return canOpenLinks;
@@ -116,5 +116,22 @@ Future<void> enterCode(WidgetTester tester) async {
 
 Future<void> tapText(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
+}
+
+Future<void> becomeDriver(WidgetTester tester) async {
+  await tapText(tester, 'Profil');
+  await tapText(tester, 'Haydovchi');
+}
+
+/// Haydovchi rolini tanlab, uning bosh sahifasini ochadi.
+Future<void> openDriverHome(WidgetTester tester) async {
+  await becomeDriver(tester);
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Haydovchi'),
+    ),
+  );
   await tester.pumpAndSettle();
 }

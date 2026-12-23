@@ -34,7 +34,7 @@ void main() {
       (_) => (200, verificationJson('APPROVED')),
     );
     await app.open(tester);
-    await tapText(tester, 'Haydovchi');
+    await openDriverHome(tester);
     await tapText(tester, "Safar e'lon qilish");
   }
 
@@ -103,7 +103,7 @@ void main() {
 
   testWidgets('unapproved driver is sent to the application', (tester) async {
     await app.open(tester);
-    await tapText(tester, 'Haydovchi');
+    await openDriverHome(tester);
 
     expect(find.text("Safar e'lon qilish"), findsNothing);
     await tapText(tester, 'Haydovchi arizasi');
