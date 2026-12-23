@@ -22,6 +22,8 @@ Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bi
 `TELEGRAM_CLIENT_ID` @BotFather'da bot yaratib, Login Widget sozlamalaridan olinadi.
 Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida administrator huquqini oladi.
 
+Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Service accounts**) kalit yuklab, repozitoriy yonidagi `bytheway-secrets/firebase-service-account.json` ga qo'ying. Boshqa papka `SECRETS_DIR` bilan beriladi. Kalit maxfiy, repozitoriyga qo'shilmaydi. Usiz server ishlaydi, push esa o'chiq bo'ladi.
+
 ## Testlar
 
 Docker ishlab turishi kerak, testlar haqiqiy PostgreSQL'da o'tadi.

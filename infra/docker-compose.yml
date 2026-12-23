@@ -27,10 +27,13 @@ services:
       ADMIN_PHONES: ${ADMIN_PHONES:-}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       DOCUMENTS_DIR: /data/documents
+      FIREBASE_CREDENTIALS_FILE: /run/bytheway/firebase-service-account.json
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - documents:/data/documents
+      # Maxfiy fayllar repozitoriydan tashqarida, uning yonidagi papkada turadi
+      - ${SECRETS_DIR:-../../bytheway-secrets}:/run/bytheway:ro
 
   # Xarita bir marta yuklanadi va tayyorlanadi, keyingi ishga tushirishda qayta ishlanmaydi.
   # OSRM tayyor bo'lguncha backend ishlaydi, faqat safar e'lon qilib bo'lmaydi.

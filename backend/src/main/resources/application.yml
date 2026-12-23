@@ -11,6 +11,8 @@ spring:
     hibernate.ddl-auto: validate
   # Aks holda har ishga tushishda Liquibase serveriga foydalanish statistikasi yuboriladi
   liquibase.analytics-enabled: false
+  # Tarjimasi yo'q til serverning tiliga emas, o'zbekchaga tushadi
+  messages.fallback-to-system-locale: false
   servlet.multipart:
     max-file-size: 5MB
     max-request-size: 11MB
@@ -58,3 +60,9 @@ app:
     planned-trip-ttl: 5m
     active-trip-ttl: 1m
   booking.no-show-wait: 3m
+  push:
+    credentials-file: ${FIREBASE_CREDENTIALS_FILE:}
+    fcm-url: https://fcm.googleapis.com
+    connect-timeout: 2s
+    read-timeout: 5s
+    time-to-live: 1h

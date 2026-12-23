@@ -1,6 +1,7 @@
 package uz.bytheway.identity.application;
 
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -41,6 +42,12 @@ public class ProfileService implements IdentityApi {
         return users.findAllById(ids).stream()
                 .map(user -> new UserSummary(user.id(), user.name(), user.phone()))
                 .collect(Collectors.toMap(UserSummary::id, Function.identity()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Locale languageOf(UUID userId) {
+        return Locale.of(find(userId).language().name().toLowerCase(Locale.ROOT));
     }
 
     private User find(UUID userId) {

@@ -77,6 +77,14 @@ public class ApiClient {
                         .content(body));
     }
 
+    public ResultActions put(Session session, String path, String body) throws Exception {
+        return mvc.perform(
+                MockMvcRequestBuilders.put(path)
+                        .header(HttpHeaders.AUTHORIZATION, session.authorization())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body));
+    }
+
     public ResultActions get(Session session, String path) throws Exception {
         return mvc.perform(
                 MockMvcRequestBuilders.get(path)

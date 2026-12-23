@@ -11,6 +11,7 @@ import '../features/ride_request/presentation/ride_request_view_models.dart';
 import '../features/trip/presentation/trip_view_models.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
+import 'signal_routes.dart';
 
 /// Ilova ochiq turganda ro'yxatlarni yangilab, muhim o'zgarishni xabar qiladi.
 class LiveUpdates extends ConsumerStatefulWidget {
@@ -71,20 +72,15 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
     if (!mounted) return;
     _refreshAll();
     final l10n = AppLocalizations.of(context);
-    final (text, route) = switch (signal) {
-      LiveSignal.offerReceived => (l10n.liveOfferReceived, Routes.negotiations),
-      LiveSignal.offerAccepted => (l10n.liveOfferAccepted, Routes.negotiations),
-      LiveSignal.bookingCancelled => (
-        l10n.liveBookingCancelled,
-        Routes.negotiations,
-      ),
-      LiveSignal.matchFound => (l10n.liveMatchFound, Routes.rideRequests),
-      LiveSignal.driverDeparted => (
-        l10n.liveDriverDeparted,
-        Routes.negotiations,
-      ),
-      LiveSignal.passengerFound => (l10n.livePassengerFound, Routes.trips),
-      LiveSignal.offerClosed || LiveSignal.bookingUpdated => (null, null),
+    final route = routeOf(signal);
+    final text = switch (signal) {
+      LiveSignal.offerReceived => l10n.liveOfferReceived,
+      LiveSignal.offerAccepted => l10n.liveOfferAccepted,
+      LiveSignal.bookingCancelled => l10n.liveBookingCancelled,
+      LiveSignal.matchFound => l10n.liveMatchFound,
+      LiveSignal.driverDeparted => l10n.liveDriverDeparted,
+      LiveSignal.passengerFound => l10n.livePassengerFound,
+      LiveSignal.offerClosed || LiveSignal.bookingUpdated => null,
     };
     if (text == null || route == null) return;
     ScaffoldMessenger.of(context)
