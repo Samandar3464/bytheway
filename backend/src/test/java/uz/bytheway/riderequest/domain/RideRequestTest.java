@@ -1,0 +1,51 @@
+package uz.bytheway.riderequest.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import uz.bytheway.shared.BusinessException;
+import uz.bytheway.shared.GeoPoint;
+
+class RideRequestTest {
+
+    private static final Instant DEPARTURE = Instant.parse("2027-01-10T08:00:00Z");
+    private static final Duration WINDOW = Duration.ofMinutes(10);
+
+    private final RideRequest request =
+            RideRequest.open(
+                    UUID.randomUUID(),
+                    new GeoPoint(41.30, 69.20),
+                    new GeoPoint(41.30, 69.25),
+                    DEPARTURE,
+                    WINDOW,
+                    1,
+                    10_000,
+                    DEPARTURE.minus(Duration.ofHours(1)));
+
+    @Test
+    void staysOpenUntilTheWindowEnds() {
+        assertThat(request.statusAt(DEPARTURE.plus(WINDOW).minusSeconds(1)))
+                .isEqualTo(RideRequestStatus.OPEN);
+        assertThat(request.statusAt(DEPARTURE.plus(WINDOW))).isEqualTo(RideRequestStatus.EXPIRED);
+    }
+
+    @Test
+    void expiredRequestCannotBeCancelled() {
+        assertThatThrownBy(() -> request.cancel(DEPARTURE.plus(WINDOW)))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        error -> assertThat(error.code()).isEqualTo("RIDE_REQUEST_CLOSED"));
+    }
+
+    @Test
+    void cancelledRequestDoesNotBecomeExpired() {
+        request.cancel(DEPARTURE);
+
+        assertThat(request.statusAt(DEPARTURE.plus(Duration.ofDays(1))))
+                .isEqualTo(RideRequestStatus.CANCELLED);
+    }
+}

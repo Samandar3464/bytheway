@@ -1,0 +1,143 @@
+package uz.bytheway.riderequest.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import org.locationtech.jts.geom.Point;
+import uz.bytheway.shared.BusinessException;
+import uz.bytheway.shared.GeoPoint;
+
+/** Yo'lovchi e'loni. */
+@Entity
+@Table(name = "ride_requests")
+public class RideRequest {
+
+    @Id private UUID id;
+
+    @Column(name = "passenger_id")
+    private UUID passengerId;
+
+    @JdbcTypeCode(SqlTypes.GEOGRAPHY)
+    @Column(name = "pickup_point")
+    private Point pickup;
+
+    @JdbcTypeCode(SqlTypes.GEOGRAPHY)
+    @Column(name = "dropoff_point")
+    private Point dropoff;
+
+    @Column(name = "departs_at")
+    private Instant departAt;
+
+    @Column(name = "window_start")
+    private Instant windowStart;
+
+    @Column(name = "window_end")
+    private Instant windowEnd;
+
+    @Column(name = "party_size")
+    private int partySize;
+
+    @Column(name = "price_per_person")
+    private long pricePerPerson;
+
+    @Enumerated(EnumType.STRING)
+    private RideRequestStatus status;
+
+    @Column(name = "created_at")
+    private Instant createdAt;
+
+    @Version private Long version;
+
+    protected RideRequest() {}
+
+    public static RideRequest open(
+            UUID passengerId,
+            GeoPoint pickup,
+            GeoPoint dropoff,
+            Instant departAt,
+            Duration timeWindow,
+            int partySize,
+            long pricePerPerson,
+            Instant now) {
+        if (pickup.equals(dropoff)) {
+            throw new BusinessException(
+                    BusinessException.Kind.INVALID,
+                    "SAME_POINTS",
+                    "Chiqish va tushish nuqtasi bir xil bo'lmasligi kerak");
+        }
+        RideRequest request = new RideRequest();
+        request.id = UUID.randomUUID();
+        request.passengerId = passengerId;
+        request.pickup = pickup.toPoint();
+        request.dropoff = dropoff.toPoint();
+        request.departAt = departAt;
+        request.windowStart = departAt.minus(timeWindow);
+        request.windowEnd = departAt.plus(timeWindow);
+        request.partySize = partySize;
+        request.pricePerPerson = pricePerPerson;
+        request.status = RideRequestStatus.OPEN;
+        request.createdAt = now;
+        return request;
+    }
+
+    public void cancel(Instant now) {
+        requireOpen(now);
+        status = RideRequestStatus.CANCELLED;
+    }
+
+    public void requireOpen(Instant now) {
+        if (statusAt(now) != RideRequestStatus.OPEN) {
+            throw new BusinessException(
+                    BusinessException.Kind.CONFLICT,
+                    "RIDE_REQUEST_CLOSED",
+                    "E'lon yopilgan yoki muddati tugagan");
+        }
+    }
+
+    /** Muddat tugashi bazaga keyinroq yoziladi, foydalanuvchi esa uni darrov ko'rishi kerak. */
+    public RideRequestStatus statusAt(Instant now) {
+        boolean overdue = status.canBecome(RideRequestStatus.EXPIRED) && !now.isBefore(windowEnd);
+        return overdue ? RideRequestStatus.EXPIRED : status;
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    public GeoPoint pickup() {
+        return GeoPoint.from(pickup);
+    }
+
+    public GeoPoint dropoff() {
+        return GeoPoint.from(dropoff);
+    }
+
+    public Instant departAt() {
+        return departAt;
+    }
+
+    public Instant windowStart() {
+        return windowStart;
+    }
+
+    public Instant windowEnd() {
+        return windowEnd;
+    }
+
+    public int partySize() {
+        return partySize;
+    }
+
+    public long pricePerPerson() {
+        return pricePerPerson;
+    }
+}

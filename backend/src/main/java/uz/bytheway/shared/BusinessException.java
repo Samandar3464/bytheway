@@ -8,7 +8,8 @@ public class BusinessException extends RuntimeException {
         UNAUTHENTICATED,
         FORBIDDEN,
         NOT_FOUND,
-        CONFLICT
+        CONFLICT,
+        UNAVAILABLE
     }
 
     private final Kind kind;

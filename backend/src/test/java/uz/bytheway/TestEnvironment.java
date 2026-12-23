@@ -23,4 +23,10 @@ class TestEnvironment {
     FakeTelegram fakeTelegram() {
         return new FakeTelegram();
     }
+
+    @Bean
+    @Primary
+    StraightRoads straightRoads() {
+        return new StraightRoads();
+    }
 }
