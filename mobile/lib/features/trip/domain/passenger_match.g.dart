@@ -10,6 +10,11 @@ _PassengerMatch _$PassengerMatchFromJson(Map<String, dynamic> json) =>
     _PassengerMatch(
       rideRequestId: json['rideRequestId'] as String,
       passengerName: json['passengerName'] as String,
+      passengerRating: json['passengerRating'] == null
+          ? null
+          : RatingSummary.fromJson(
+              json['passengerRating'] as Map<String, dynamic>,
+            ),
       partySize: (json['partySize'] as num).toInt(),
       pricePerPerson: (json['pricePerPerson'] as num).toInt(),
       pickupAt: DateTime.parse(json['pickupAt'] as String),
@@ -20,6 +25,7 @@ Map<String, dynamic> _$PassengerMatchToJson(_PassengerMatch instance) =>
     <String, dynamic>{
       'rideRequestId': instance.rideRequestId,
       'passengerName': instance.passengerName,
+      'passengerRating': instance.passengerRating,
       'partySize': instance.partySize,
       'pricePerPerson': instance.pricePerPerson,
       'pickupAt': instance.pickupAt.toIso8601String(),

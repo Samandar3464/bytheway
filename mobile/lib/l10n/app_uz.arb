@@ -151,5 +151,13 @@
   "errorAnotherTripActive": "Avval yo'ldagi safaringizni yakunlang",
   "errorPassengersLeft": "Hamma yo'lovchi tushgani yoki kelmaganini belgilang",
   "errorPassengerOnBoard": "Mashinada yo'lovchi bor, safarni bekor qilib bo'lmaydi",
-  "errorNoShowTooEarly": "Kelishilgan vaqtdan keyin yana biroz kuting"
+  "errorNoShowTooEarly": "Kelishilgan vaqtdan keyin yana biroz kuting",
+  "rating": "Reyting",
+  "noRating": "Hali baholanmagan",
+  "rate": "Baholash",
+  "rateRide": "Safar qanday o'tdi?",
+  "commentOptional": "Izoh (ixtiyoriy)",
+  "yourRating": "Siz qo'ygan baho: {score}",
+  "@yourRating": {"placeholders": {"score": {"type": "int"}}},
+  "errorAlreadyRated": "Bu safarni allaqachon baholagansiz"
 }

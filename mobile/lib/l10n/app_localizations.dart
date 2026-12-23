@@ -934,6 +934,48 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Kelishilgan vaqtdan keyin yana biroz kuting'**
   String get errorNoShowTooEarly;
+
+  /// No description provided for @rating.
+  ///
+  /// In uz, this message translates to:
+  /// **'Reyting'**
+  String get rating;
+
+  /// No description provided for @noRating.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali baholanmagan'**
+  String get noRating;
+
+  /// No description provided for @rate.
+  ///
+  /// In uz, this message translates to:
+  /// **'Baholash'**
+  String get rate;
+
+  /// No description provided for @rateRide.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safar qanday o\'tdi?'**
+  String get rateRide;
+
+  /// No description provided for @commentOptional.
+  ///
+  /// In uz, this message translates to:
+  /// **'Izoh (ixtiyoriy)'**
+  String get commentOptional;
+
+  /// No description provided for @yourRating.
+  ///
+  /// In uz, this message translates to:
+  /// **'Siz qo\'ygan baho: {score}'**
+  String yourRating(int score);
+
+  /// No description provided for @errorAlreadyRated.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu safarni allaqachon baholagansiz'**
+  String get errorAlreadyRated;
 }
 
 class _AppLocalizationsDelegate

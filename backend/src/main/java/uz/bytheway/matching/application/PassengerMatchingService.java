@@ -11,6 +11,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import uz.bytheway.booking.BookingApi;
 import uz.bytheway.booking.SeatPlan;
+import uz.bytheway.feedback.FeedbackApi;
+import uz.bytheway.feedback.RatingSummary;
 import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.riderequest.DriverRoute;
@@ -28,6 +30,7 @@ public class PassengerMatchingService {
     private final RideRequestApi rideRequests;
     private final BookingApi bookings;
     private final IdentityApi identity;
+    private final FeedbackApi feedback;
     private final Clock clock;
     private final int candidateLimit;
 
@@ -36,12 +39,14 @@ public class PassengerMatchingService {
             RideRequestApi rideRequests,
             BookingApi bookings,
             IdentityApi identity,
+            FeedbackApi feedback,
             MatchingProperties properties,
             Clock clock) {
         this.trips = trips;
         this.rideRequests = rideRequests;
         this.bookings = bookings;
         this.identity = identity;
+        this.feedback = feedback;
         this.clock = clock;
         candidateLimit = properties.candidateLimit();
     }
@@ -81,9 +86,10 @@ public class PassengerMatchingService {
     }
 
     private List<PassengerMatchView> describe(TripRoute trip, List<PassengerCandidate> shown) {
-        Map<UUID, UserSummary> passengers =
-                identity.findUsers(
-                        shown.stream().map(PassengerCandidate::passengerId).distinct().toList());
+        List<UUID> passengerIds =
+                shown.stream().map(PassengerCandidate::passengerId).distinct().toList();
+        Map<UUID, UserSummary> passengers = identity.findUsers(passengerIds);
+        Map<UUID, RatingSummary> ratings = feedback.findRatings(passengerIds);
         List<Integer> extraDistances =
                 trips.extraDistances(
                         trip,
@@ -95,6 +101,7 @@ public class PassengerMatchingService {
                         PassengerMatchView.of(
                                 shown.get(index),
                                 passengers.get(shown.get(index).passengerId()),
+                                ratings.get(shown.get(index).passengerId()),
                                 extraDistances.get(index)))
                 .toList();
     }

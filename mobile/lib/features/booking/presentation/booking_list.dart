@@ -7,6 +7,7 @@ import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feedback/presentation/rate_button.dart';
 import '../domain/booking.dart';
 import 'approach_line.dart';
 import 'bookings_view_model.dart';
@@ -74,6 +75,8 @@ class _BookingCard extends ConsumerWidget {
           ),
           if (!booking.iAmDriver && booking.status == BookingStatus.accepted)
             ApproachLine(bookingId: booking.id),
+          if (booking.status == BookingStatus.completed)
+            RateButton(bookingId: booking.id),
           if (phone != null)
             ListTile(
               leading: const Icon(Icons.phone),

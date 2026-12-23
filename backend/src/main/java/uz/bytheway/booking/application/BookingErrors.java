@@ -23,6 +23,10 @@ final class BookingErrors {
         return conflict("BOOKING_STATUS_CHANGED", "Kelishuv holati o'zgargan");
     }
 
+    static BusinessException notCompleted() {
+        return conflict("BOOKING_NOT_COMPLETED", "Safar tugagach baholash mumkin");
+    }
+
     private static BusinessException conflict(String code, String message) {
         return new BusinessException(BusinessException.Kind.CONFLICT, code, message);
     }

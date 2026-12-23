@@ -14,6 +14,8 @@ import uz.bytheway.booking.BookingApi;
 import uz.bytheway.booking.SeatPlan;
 import uz.bytheway.driver.DriverApi;
 import uz.bytheway.driver.VehicleSummary;
+import uz.bytheway.feedback.FeedbackApi;
+import uz.bytheway.feedback.RatingSummary;
 import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.riderequest.OpenRideRequest;
@@ -31,9 +33,10 @@ public class MatchingService {
     private final IdentityApi identity;
     private final DriverApi drivers;
     private final BookingApi bookings;
+    private final FeedbackApi feedback;
     private final Clock clock;
-    private final int candidateLimit;
-    private final RankingRule ranking;
+    private final MatchingProperties properties;
+    private final RankingRule baseRanking;
 
     MatchingService(
             RideRequestApi rideRequests,
@@ -41,6 +44,7 @@ public class MatchingService {
             IdentityApi identity,
             DriverApi drivers,
             BookingApi bookings,
+            FeedbackApi feedback,
             MatchingProperties properties,
             Clock clock) {
         this.rideRequests = rideRequests;
@@ -48,9 +52,10 @@ public class MatchingService {
         this.identity = identity;
         this.drivers = drivers;
         this.bookings = bookings;
+        this.feedback = feedback;
         this.clock = clock;
-        candidateLimit = properties.candidateLimit();
-        ranking =
+        this.properties = properties;
+        baseRanking =
                 RankingRule.CLOSENESS
                         .weighted(properties.closenessWeight())
                         .plus(RankingRule.TIME.weighted(properties.timeWeight()))
@@ -59,15 +64,21 @@ public class MatchingService {
 
     public Page<MatchView> findTrips(UUID passengerId, UUID requestId, Pageable pageable) {
         OpenRideRequest request = rideRequests.requireOpen(requestId, passengerId);
+        List<AvailableTrip> available = findAvailable(passengerId, request);
+        Map<UUID, RatingSummary> ratings = feedback.findRatings(driversOf(available));
+        RankingRule ranking =
+                baseRanking.plus(
+                        RankingRule.rating(ratings, properties.unratedScore())
+                                .weighted(properties.ratingWeight()));
         List<AvailableTrip> ranked =
-                findAvailable(passengerId, request).stream()
+                available.stream()
                         .sorted(
                                 Comparator.comparingDouble(
-                                        available -> ranking.penalty(available.trip(), request)))
+                                        found -> ranking.penalty(found.trip(), request)))
                         .toList();
         List<AvailableTrip> shown =
                 ranked.stream().skip(pageable.getOffset()).limit(pageable.getPageSize()).toList();
-        return new PageImpl<>(describe(shown), pageable, ranked.size());
+        return new PageImpl<>(describe(shown, ratings), pageable, ranked.size());
     }
 
     List<TripCandidate> findFitting(UUID passengerId, UUID requestId) {
@@ -77,7 +88,7 @@ public class MatchingService {
 
     private List<AvailableTrip> findAvailable(UUID passengerId, OpenRideRequest request) {
         return withFreeSeats(
-                trips.findPassingBy(routeOf(passengerId, request), candidateLimit),
+                trips.findPassingBy(routeOf(passengerId, request), properties.candidateLimit()),
                 request.partySize());
     }
 
@@ -104,9 +115,8 @@ public class MatchingService {
                 request.partySize());
     }
 
-    private List<MatchView> describe(List<AvailableTrip> shown) {
-        List<UUID> driverIds =
-                shown.stream().map(available -> available.trip().driverId()).distinct().toList();
+    private List<MatchView> describe(List<AvailableTrip> shown, Map<UUID, RatingSummary> ratings) {
+        List<UUID> driverIds = driversOf(shown);
         Map<UUID, UserSummary> names = identity.findUsers(driverIds);
         Map<UUID, VehicleSummary> vehicles = drivers.findVehicles(driverIds);
         return shown.stream()
@@ -116,9 +126,14 @@ public class MatchingService {
                             available.trip(),
                             available.freeSeats(),
                             names.get(driverId),
+                            ratings.get(driverId),
                             vehicles.get(driverId));
                 })
                 .toList();
+    }
+
+    private static List<UUID> driversOf(List<AvailableTrip> found) {
+        return found.stream().map(available -> available.trip().driverId()).distinct().toList();
     }
 
     private static Instant laterOf(Instant first, Instant second) {

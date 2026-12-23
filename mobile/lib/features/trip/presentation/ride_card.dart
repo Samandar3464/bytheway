@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../booking/domain/booking.dart';
 import '../../booking/presentation/booking_list.dart';
 import '../../booking/presentation/bookings_view_model.dart';
+import '../../feedback/presentation/rate_button.dart';
 
 /// Safardagi bitta yo'lovchi va unga qo'yiladigan belgilar.
 class RideCard extends ConsumerStatefulWidget {
@@ -66,6 +67,8 @@ class _RideCardState extends ConsumerState<RideCard> {
                     onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
                   ),
           ),
+          if (booking.status == BookingStatus.completed)
+            RateButton(bookingId: booking.id),
           if (target != null)
             OverflowBar(
               alignment: MainAxisAlignment.end,

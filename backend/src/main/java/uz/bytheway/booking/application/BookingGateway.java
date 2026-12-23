@@ -59,6 +59,19 @@ class BookingGateway implements BookingApi {
 
     @Override
     @Transactional(readOnly = true)
+    public UUID requireCompanion(UUID bookingId, UUID userId) {
+        Booking booking =
+                bookings.findById(bookingId)
+                        .filter(found -> found.involves(userId))
+                        .orElseThrow(BookingErrors::notFound);
+        if (booking.status() != BookingStatus.COMPLETED) {
+            throw BookingErrors.notCompleted();
+        }
+        return booking.counterpartOf(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Map<UUID, SeatPlan> seatPlans(Collection<UUID> tripIds) {
         Map<UUID, List<Seating>> seatings =
                 bookings.findByTripIdInAndStatusIn(tripIds, BookingStatus.HOLDING_SEAT).stream()
