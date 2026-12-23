@@ -1,6 +1,7 @@
 package uz.bytheway.identity.domain;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     /** Raqam boshqa odamga o'tgan bo'lishi mumkin, shuning uchun eng yangi hisob olinadi. */
     Optional<User> findFirstByPhoneOrderByCreatedAtDesc(String phone);
+
+    List<User> findByRoleAndStatus(Role role, UserStatus status);
 
     boolean existsByIdAndStatus(UUID id, UserStatus status);
 

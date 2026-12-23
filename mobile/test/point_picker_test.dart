@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/app_harness.dart';
+import 'support/fakes.dart';
 
 const _here = GeoPoint(lat: 41.3512, lon: 69.2101);
 
@@ -105,5 +106,11 @@ void main() {
     final link = app.openedLinks.single;
     expect(link.host, 'yandex.ru');
     expect(link.queryParameters['ll'], '69.2101,41.3512');
+  });
+
+  testWidgets('tells the server that the map was opened', (tester) async {
+    await openMap(tester, 'Qayerga');
+
+    expect(app.backend.count(mapOpeningsPath), 1);
   });
 }

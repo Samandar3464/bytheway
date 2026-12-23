@@ -130,6 +130,8 @@ class FakeLocationSource implements LocationSource {
   }) => (_open = StreamController<GeoPoint>()).stream;
 }
 
+const mapOpeningsPath = '/api/v1/map-openings';
+
 typedef Reply = (int status, Object body);
 
 /// Firebase o'rnida: ro'yxatdan o'tish va bosilgan bildirishnomani test beradi.
@@ -164,7 +166,9 @@ class FakePushChannel implements PushChannel {
 /// Backend o'rnini bosadi: haqiqiy Dio ishlaydi, faqat tarmoq soxta.
 class FakeBackend implements HttpClientAdapter {
   final requests = <RequestOptions>[];
-  final _replies = <String, Reply Function(RequestOptions)>{};
+  final _replies = <String, Reply Function(RequestOptions)>{
+    'POST $mapOpeningsPath': (_) => (204, ''),
+  };
   bool offline = false;
 
   void on(String method, String path, Reply Function(RequestOptions) reply) =>

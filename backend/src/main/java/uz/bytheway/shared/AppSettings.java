@@ -48,6 +48,8 @@ public class AppSettings {
         /** Haydovchi yo'lda bo'lsa, u tez o'tib ketadi va muddat qisqaroq. */
         OFFER_ACTIVE_TRIP_MINUTES,
         /** Haydovchi kelishilgan vaqtdan keyin yo'lovchini shuncha kutadi. */
-        NO_SHOW_WAIT_MINUTES
+        NO_SHOW_WAIT_MINUTES,
+        /** Kuniga shuncha odam xarita ochsa, administrator ogohlantiriladi. */
+        MAP_USERS_ALERT
     }
 }
