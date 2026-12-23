@@ -10,7 +10,6 @@ import '../features/offer/presentation/offers_view_model.dart';
 import '../features/ride_request/presentation/ride_request_view_models.dart';
 import '../features/trip/presentation/trip_view_models.dart';
 import '../l10n/app_localizations.dart';
-import 'router.dart';
 import 'signal_routes.dart';
 
 /// Ilova ochiq turganda ro'yxatlarni yangilab, muhim o'zgarishni xabar qiladi.
@@ -72,7 +71,6 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
     if (!mounted) return;
     _refreshAll();
     final l10n = AppLocalizations.of(context);
-    final route = routeOf(signal);
     final text = switch (signal) {
       LiveSignal.offerReceived => l10n.liveOfferReceived,
       LiveSignal.offerAccepted => l10n.liveOfferAccepted,
@@ -82,7 +80,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       LiveSignal.passengerFound => l10n.livePassengerFound,
       LiveSignal.offerClosed || LiveSignal.bookingUpdated => null,
     };
-    if (text == null || route == null) return;
+    if (text == null) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -90,7 +88,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
           content: Text(text),
           action: SnackBarAction(
             label: l10n.view,
-            onPressed: () => ref.read(routerProvider).go(route),
+            onPressed: () => openSignal(ref, signal),
           ),
         ),
       );
