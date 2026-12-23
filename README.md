@@ -15,12 +15,16 @@ cp infra/.env.example infra/.env   # qiymatlarni to'ldiring
 docker compose -f infra/docker-compose.yml up --build
 ```
 
+Backend IDE'dan ishga tushirilsa, Docker'da faqat xarita servisi kerak: `docker compose -f infra/docker-compose.yml up -d osrm`. Fayldan qolgan servislarni o'chirish shart emas. Push kaliti yo'li bu holda `FIREBASE_CREDENTIALS_FILE` o'zgaruvchisida beriladi.
+
 API `http://localhost:8080`, hujjati `http://localhost:8080/swagger-ui.html` (faqat `SWAGGER_ENABLED=true` bo'lsa).
 
 Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bir necha daqiqa oladi. Shu tugaguncha safar e'lon qilish `ROUTING_UNAVAILABLE` xatosini beradi, qolgan API ishlaydi. Xaritani yangilash uchun `osrm-data` volume'ini o'chirib, qayta ishga tushiring.
 
 `TELEGRAM_CLIENT_ID` @BotFather'da bot yaratib, Login Widget sozlamalaridan olinadi.
 Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida administrator huquqini oladi.
+
+Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Service accounts**) kalit yuklab, repozitoriy yonidagi `bytheway-secrets/firebase-service-account.json` ga qo'ying. Boshqa papka `SECRETS_DIR` bilan beriladi. Kalit maxfiy, repozitoriyga qo'shilmaydi. Usiz server ishlaydi, push esa o'chiq bo'ladi.
 
 ## Admin panel
 
