@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
-import uz.bytheway.identity.domain.Language;
+import uz.bytheway.identity.domain.PersonalDetails;
 import uz.bytheway.identity.domain.User;
 import uz.bytheway.identity.domain.UserRepository;
 import uz.bytheway.shared.BusinessException;
@@ -30,9 +30,9 @@ public class ProfileService implements IdentityApi {
     }
 
     @Transactional
-    public User update(UUID userId, String name, Language language) {
+    public User update(UUID userId, PersonalDetails details) {
         User user = find(userId);
-        user.updateProfile(name, language);
+        user.updateDetails(details);
         return user;
     }
 
@@ -40,7 +40,8 @@ public class ProfileService implements IdentityApi {
     @Transactional(readOnly = true)
     public Map<UUID, UserSummary> findUsers(Collection<UUID> ids) {
         return users.findAllById(ids).stream()
-                .map(user -> new UserSummary(user.id(), user.name(), user.phone(), user.photoId()))
+                .map(user ->
+                        new UserSummary(user.id(), user.fullName(), user.phone(), user.photoId()))
                 .collect(Collectors.toMap(UserSummary::id, Function.identity()));
     }
 

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/language/language_controller.dart';
+import '../../../core/language/language_picker.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import 'code_form.dart';
@@ -31,6 +33,11 @@ class LoginScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                LanguagePicker(
+                  selected: ref.watch(languageProvider),
+                  onChanged: ref.read(languageProvider.notifier).choose,
+                ),
+                const SizedBox(height: AppSpacing.large),
                 const _Logo(),
                 const SizedBox(height: AppSpacing.small),
                 Text('ByTheWay', style: texts.displaySmall),

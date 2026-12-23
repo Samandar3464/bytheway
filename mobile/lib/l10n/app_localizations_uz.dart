@@ -31,9 +31,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
-  String get name => 'Ism';
-
-  @override
   String get phone => 'Telefon';
 
   @override
@@ -694,4 +691,31 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get errorPhotoTooLarge =>
       'Rasm o\'lchami juda katta, boshqasini tanlang';
+
+  @override
+  String get firstName => 'Ism';
+
+  @override
+  String get lastName => 'Familiya';
+
+  @override
+  String get birthDate => 'Tug\'ilgan sana';
+
+  @override
+  String get chooseDate => 'Sanani tanlang';
+
+  @override
+  String ageYears(int age) {
+    return '$age yosh';
+  }
+
+  @override
+  String get registrationTitle => 'O\'zingiz haqingizda';
+
+  @override
+  String get registrationHint =>
+      'Ism va familiyangiz safar kelishayotgan odamga ko\'rinadi. Tug\'ilgan sana ko\'rinmaydi.';
+
+  @override
+  String get continueText => 'Davom etish';
 }

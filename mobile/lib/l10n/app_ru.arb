@@ -7,7 +7,6 @@
   "save": "Сохранить",
   "saved": "Сохранено",
   "profile": "Профиль",
-  "name": "Имя",
   "phone": "Телефон",
   "language": "Язык",
   "becomeDriver": "Стать водителем",
@@ -200,5 +199,13 @@
   "addPhoto": "Добавить фото",
   "changePhoto": "Заменить",
   "removePhoto": "Удалить",
-  "errorPhotoTooLarge": "Фото слишком большое, выберите другое"
+  "errorPhotoTooLarge": "Фото слишком большое, выберите другое",
+  "firstName": "Имя",
+  "lastName": "Фамилия",
+  "birthDate": "Дата рождения",
+  "chooseDate": "Выберите дату",
+  "ageYears": "{age, plural, one{{age} год} few{{age} года} other{{age} лет}}",
+  "registrationTitle": "О себе",
+  "registrationHint": "Имя и фамилию увидит тот, с кем вы договариваетесь о поездке. Дату рождения не увидит никто.",
+  "continueText": "Продолжить"
 }

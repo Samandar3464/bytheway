@@ -31,9 +31,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profile => 'Профиль';
 
   @override
-  String get name => 'Имя';
-
-  @override
   String get phone => 'Телефон';
 
   @override
@@ -704,4 +701,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorPhotoTooLarge => 'Фото слишком большое, выберите другое';
+
+  @override
+  String get firstName => 'Имя';
+
+  @override
+  String get lastName => 'Фамилия';
+
+  @override
+  String get birthDate => 'Дата рождения';
+
+  @override
+  String get chooseDate => 'Выберите дату';
+
+  @override
+  String ageYears(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age лет',
+      few: '$age года',
+      one: '$age год',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get registrationTitle => 'О себе';
+
+  @override
+  String get registrationHint =>
+      'Имя и фамилию увидит тот, с кем вы договариваетесь о поездке. Дату рождения не увидит никто.';
+
+  @override
+  String get continueText => 'Продолжить';
 }

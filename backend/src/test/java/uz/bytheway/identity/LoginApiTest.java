@@ -66,6 +66,20 @@ class LoginApiTest {
     }
 
     @Test
+    void keepsLanguageChosenOnLoginScreen() throws Exception {
+        String request = provenRequest();
+        String code = bot.codeSentTo(subject);
+
+        api.postFrom(
+                        "client-" + UUID.randomUUID(),
+                        "/api/v1/auth/login-requests/" + request + "/confirm",
+                        "{\"code\":\"%s\",\"language\":\"RU\"}".formatted(code))
+                .andExpect(status().isOk());
+        api.get(api.login(subject, phone), "/api/v1/me")
+                .andExpect(jsonPath("$.language").value("RU"));
+    }
+
+    @Test
     void codeWorksOnlyOnce() throws Exception {
         String request = provenRequest();
 

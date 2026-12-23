@@ -7,7 +7,10 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/driver/presentation/driver_screen.dart';
 import '../features/home/presentation/home_shell.dart';
 import '../features/offer/presentation/negotiations_screen.dart';
+import '../features/profile/domain/profile.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/profile/presentation/profile_view_model.dart';
+import '../features/profile/presentation/registration_screen.dart';
 import '../features/ride_request/presentation/matches_screen.dart';
 import '../features/ride_request/presentation/ride_request_form_screen.dart';
 import '../features/ride_request/presentation/ride_requests_screen.dart';
@@ -19,6 +22,7 @@ import '../features/trip/presentation/trips_screen.dart';
 abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
+  static const registration = '/registration';
   static const rideRequests = '/';
   static const newRideRequest = '/ride-requests/new';
   static const trips = '/trips';
@@ -35,15 +39,28 @@ abstract final class Routes {
       '/ride-requests/$requestId/matches';
 }
 
+/// Kirilmagan paytda profil so'ralmaydi.
+final _accountProvider = Provider<AsyncValue<Profile>>((ref) {
+  final signedIn = ref.watch(
+    sessionProvider.select((session) => session.value != null),
+  );
+  return signedIn ? ref.watch(profileProvider) : const AsyncLoading();
+});
+
 final routerProvider = Provider<GoRouter>((ref) {
-  final sessionChanged = ValueNotifier(0);
-  ref.listen(sessionProvider, (_, _) => sessionChanged.value++);
+  final accountChanged = ValueNotifier(0);
+  ref
+    ..listen(sessionProvider, (_, _) => accountChanged.value++)
+    ..listen(_accountProvider, (_, _) => accountChanged.value++);
 
   final router = GoRouter(
     initialLocation: Routes.splash,
-    refreshListenable: sessionChanged,
-    redirect: (_, state) =>
-        _redirect(ref.read(sessionProvider), state.matchedLocation),
+    refreshListenable: accountChanged,
+    redirect: (_, state) => _redirect(
+      ref.read(sessionProvider),
+      ref.read(_accountProvider),
+      state.matchedLocation,
+    ),
     routes: [
       GoRoute(
         path: Routes.splash,
@@ -51,6 +68,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: Routes.registration,
+        builder: (_, _) => const RegistrationScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
         branches: [
@@ -88,7 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(() {
     router.dispose();
-    sessionChanged.dispose();
+    accountChanged.dispose();
   });
   return router;
 });
@@ -97,9 +118,21 @@ StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (_, _) => screen)],
 );
 
-String? _redirect(AsyncValue<Object?> session, String location) {
+String? _redirect(
+  AsyncValue<Object?> session,
+  AsyncValue<Profile> profile,
+  String location,
+) {
   if (session.isLoading) return Routes.splash;
   if (session.value == null) return Routes.login;
-  final atEntry = location == Routes.splash || location == Routes.login;
+  // Yangi odamga bosh sahifa lip etib ko'rinmasin, profil shu yerda kutiladi.
+  // Ilova qayta ochilganda esa kutilmaydi: internet bo'lmasligi mumkin.
+  if (location == Routes.login && profile.isLoading) return null;
+  final account = profile.value;
+  if (account != null && !account.isRegistered) return Routes.registration;
+  final atEntry =
+      location == Routes.splash ||
+      location == Routes.login ||
+      location == Routes.registration;
   return atEntry ? Routes.rideRequests : null;
 }

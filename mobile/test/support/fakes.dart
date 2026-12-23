@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bytheway/core/language/language_store.dart';
 import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/location/location_source.dart';
@@ -29,6 +30,16 @@ class FakeSessionStore implements SessionStore {
 
   @override
   Future<void> clear() async => token = null;
+}
+
+class FakeLanguageStore implements LanguageStore {
+  String? code;
+
+  @override
+  Future<String?> read() async => code;
+
+  @override
+  Future<void> write(String value) async => code = value;
 }
 
 class FakePhotoPicker implements PhotoPicker {
@@ -238,12 +249,16 @@ Map<String, Object?> sessionJson(int number) => {
 };
 
 Map<String, Object?> profileJson({
-  String name = 'Ali',
+  String firstName = 'Ali',
+  String? lastName = 'Valiyev',
+  String? birthDate = '1998-03-15',
   String language = 'UZ',
   String? photoId,
 }) => {
   'id': '1',
-  'name': name,
+  'firstName': firstName,
+  'lastName': lastName,
+  'birthDate': birthDate,
   'phone': '+998901234567',
   'language': language,
   'photoId': photoId,

@@ -1,4 +1,5 @@
 import 'package:bytheway/app/app.dart';
+import 'package:bytheway/core/language/language_store.dart';
 import 'package:bytheway/core/link/external_link.dart';
 import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/location/location_source.dart';
@@ -53,6 +54,7 @@ class AppHarness {
       (_) => (200, approachJson(state: 'NOT_STARTED')),
     );
   final store = FakeSessionStore();
+  final language = FakeLanguageStore()..code = 'UZ';
   final openedLinks = <Uri>[];
   bool canOpenLinks = true;
   final map = FakeMapService();
@@ -72,6 +74,7 @@ class AppHarness {
         retry: (_, _) => null,
         overrides: [
           sessionStoreProvider.overrideWithValue(store),
+          languageStoreProvider.overrideWithValue(language),
           externalLinkProvider.overrideWithValue((link) async {
             openedLinks.add(link);
             return canOpenLinks;

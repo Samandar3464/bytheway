@@ -17,11 +17,13 @@ class ApiProfileRepository implements ProfileRepository {
   Future<Profile> load() async => Profile.fromJson(await _api.get(_path));
 
   @override
-  Future<Profile> update({
-    required String name,
-    required ProfileLanguage language,
-  }) async => Profile.fromJson(
-    await _api.put(_path, {'name': name, 'language': language.code}),
+  Future<Profile> update(PersonalDetails details) async => Profile.fromJson(
+    await _api.put(_path, {
+      'firstName': details.firstName,
+      'lastName': details.lastName,
+      'birthDate': details.birthDate?.toIso8601String().substring(0, 10),
+      'language': details.language.code,
+    }),
   );
 
   @override

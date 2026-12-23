@@ -45,9 +45,10 @@ class _PhoneFormState extends ConsumerState<PhoneForm> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               autofillHints: const [AutofillHints.telephoneNumber],
+              inputFormatters: [LocalPhoneFormatter()],
               decoration: InputDecoration(
-                hintText: '+998 90 123 45 67',
-                prefixIcon: const Icon(Icons.phone_outlined),
+                hintText: '90 123 45 67',
+                prefixIcon: const _CountryCode(),
                 helperText: l10n.loginHint,
               ),
               validator: (text) => parsePhone(text ?? '') == null
@@ -65,4 +66,25 @@ class _PhoneFormState extends ConsumerState<PhoneForm> {
       ),
     );
   }
+}
+
+/// prefixText faqat maydon tanlanganda ko'rinadi, kod esa doim turishi kerak.
+class _CountryCode extends StatelessWidget {
+  const _CountryCode();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(
+      start: AppSpacing.medium,
+      end: AppSpacing.small,
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.small,
+      children: [
+        const Icon(Icons.phone_outlined),
+        Text(uzbekCode, style: Theme.of(context).textTheme.bodyLarge),
+      ],
+    ),
+  );
 }
