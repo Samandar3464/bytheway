@@ -14,6 +14,8 @@ import 'fakes.dart';
 const verificationPath = '/api/v1/driver/verification';
 const rideRequestsPath = '/api/v1/ride-requests';
 const tripsPath = '/api/v1/trips';
+const offersPath = '/api/v1/offers';
+const bookingsPath = '/api/v1/bookings';
 const savedRoutesPath = '/api/v1/saved-routes';
 
 /// Butun ilovani soxta tarmoq, Telegram, kamera va xarita bilan ochadi.
@@ -30,7 +32,9 @@ class AppHarness {
     )
     ..onPage(rideRequestsPath, [])
     ..onPage(tripsPath, [])
-    ..onPage(savedRoutesPath, []);
+    ..onPage(savedRoutesPath, [])
+    ..onPage(offersPath, [])
+    ..onPage(bookingsPath, []);
   final store = FakeSessionStore();
   final telegram = FakeTelegramSignIn();
   final map = FakeMapService();

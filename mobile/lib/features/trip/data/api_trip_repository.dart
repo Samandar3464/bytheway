@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../domain/passenger_match.dart';
 import '../domain/saved_route.dart';
 import '../domain/trip.dart';
 import '../domain/trip_repository.dart';
@@ -10,6 +11,9 @@ class ApiTripRepository implements TripRepository {
 
   static const _trips = '/api/v1/trips';
   static const _savedRoutes = '/api/v1/saved-routes';
+
+  /// Har yo'lovchi uchun qo'shimcha yo'l hisoblanadi, shuning uchun sahifa kichik.
+  static const _passengerPageSize = 20;
 
   final ApiClient _api;
 
@@ -28,6 +32,13 @@ class ApiTripRepository implements TripRepository {
 
   @override
   Future<void> cancel(String tripId) => _api.post('$_trips/$tripId/cancel');
+
+  @override
+  Future<List<PassengerMatch>> loadPassengers(String tripId) => _api.getPage(
+    '$_trips/$tripId/matches',
+    PassengerMatch.fromJson,
+    size: _passengerPageSize,
+  );
 
   @override
   Future<List<SavedRoute>> loadSavedRoutes() =>

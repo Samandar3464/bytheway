@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/api_trip_repository.dart';
+import '../domain/passenger_match.dart';
 import '../domain/saved_route.dart';
 import '../domain/trip.dart';
 
@@ -22,6 +23,11 @@ class TripsViewModel extends AsyncNotifier<List<Trip>> {
 final tripsProvider =
     AsyncNotifierProvider.autoDispose<TripsViewModel, List<Trip>>(
       TripsViewModel.new,
+    );
+
+final passengersProvider = FutureProvider.autoDispose
+    .family<List<PassengerMatch>, String>(
+      (ref, tripId) => ref.watch(tripRepositoryProvider).loadPassengers(tripId),
     );
 
 class SavedRoutesViewModel extends AsyncNotifier<List<SavedRoute>> {

@@ -598,6 +598,174 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'E\'lon allaqachon yopilgan'**
   String get errorListingClosed;
+
+  /// No description provided for @negotiations.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishuv'**
+  String get negotiations;
+
+  /// No description provided for @offers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Takliflar'**
+  String get offers;
+
+  /// No description provided for @bookings.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan'**
+  String get bookings;
+
+  /// No description provided for @noOffers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali taklif yo\'q. Yangilash uchun pastga torting'**
+  String get noOffers;
+
+  /// No description provided for @noBookings.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali kelishilgan safar yo\'q'**
+  String get noBookings;
+
+  /// No description provided for @offerPrice.
+  ///
+  /// In uz, this message translates to:
+  /// **'Narx taklif qilish'**
+  String get offerPrice;
+
+  /// No description provided for @offerSent.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taklif yuborildi'**
+  String get offerSent;
+
+  /// No description provided for @offerAwaitsYou.
+  ///
+  /// In uz, this message translates to:
+  /// **'Javobingiz kutilmoqda, {time} gacha'**
+  String offerAwaitsYou(String time);
+
+  /// No description provided for @offerAwaitsThem.
+  ///
+  /// In uz, this message translates to:
+  /// **'Javob kutilmoqda, {time} gacha'**
+  String offerAwaitsThem(String time);
+
+  /// No description provided for @offerAccepted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qabul qilingan'**
+  String get offerAccepted;
+
+  /// No description provided for @offerRejected.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rad etilgan'**
+  String get offerRejected;
+
+  /// No description provided for @offerCountered.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'rniga yangi narx yozilgan'**
+  String get offerCountered;
+
+  /// No description provided for @accept.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qabul qilish'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rad etish'**
+  String get reject;
+
+  /// No description provided for @ownPrice.
+  ///
+  /// In uz, this message translates to:
+  /// **'Boshqa narx'**
+  String get ownPrice;
+
+  /// No description provided for @bookingNoShow.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lovchi kelmadi'**
+  String get bookingNoShow;
+
+  /// No description provided for @cancelBookingQuestion.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishuv bekor qilinsinmi? Uni qaytarib bo\'lmaydi'**
+  String get cancelBookingQuestion;
+
+  /// No description provided for @confirmCancel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ha, bekor qilish'**
+  String get confirmCancel;
+
+  /// No description provided for @matchingPassengers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lingizdagi yo\'lovchilar'**
+  String get matchingPassengers;
+
+  /// No description provided for @noPassengers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hozircha mos yo\'lovchi yo\'q. Yangilash uchun pastga torting'**
+  String get noPassengers;
+
+  /// No description provided for @extraDistance.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'shimcha yo\'l: {km} km'**
+  String extraDistance(double km);
+
+  /// No description provided for @extraDistanceUnknown.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'shimcha yo\'l hozircha noma\'lum'**
+  String get extraDistanceUnknown;
+
+  /// No description provided for @errorOfferExpired.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taklif muddati tugagan'**
+  String get errorOfferExpired;
+
+  /// No description provided for @errorOfferClosed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taklif allaqachon yopilgan'**
+  String get errorOfferClosed;
+
+  /// No description provided for @errorOfferAlreadyPending.
+  ///
+  /// In uz, this message translates to:
+  /// **'Javob kutayotgan taklif bor, uni Kelishuv bo\'limida ko\'ring'**
+  String get errorOfferAlreadyPending;
+
+  /// No description provided for @errorRouteMismatch.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'nalish yoki vaqt endi mos emas'**
+  String get errorRouteMismatch;
+
+  /// No description provided for @errorNoFreeSeats.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bo\'sh o\'rin qolmagan'**
+  String get errorNoFreeSeats;
+
+  /// No description provided for @errorBookingClosed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu kelishuvni endi bekor qilib bo\'lmaydi'**
+  String get errorBookingClosed;
 }
 
 class _AppLocalizationsDelegate

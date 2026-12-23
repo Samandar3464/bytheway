@@ -72,12 +72,20 @@ class FakeBackend implements HttpClientAdapter {
   void on(String method, String path, Reply Function(RequestOptions) reply) =>
       _replies['$method $path'] = reply;
 
-  void onPage(String path, List<Map<String, Object?>> items) => on(
-    'GET',
-    '$path?size=50',
-    (_) =>
-        (200, {'items': items, 'page': 0, 'size': 50, 'total': items.length}),
-  );
+  void onPage(String path, List<Map<String, Object?>> items, {int size = 50}) =>
+      on(
+        'GET',
+        '$path?size=$size',
+        (_) => (
+          200,
+          {'items': items, 'page': 0, 'size': size, 'total': items.length},
+        ),
+      );
+
+  /// Oxirgi yuborilgan so'rovning tanasi.
+  Object? sentTo(String path) => requests
+      .lastWhere((request) => request.method == 'POST' && request.path == path)
+      .data;
 
   int count(String path) =>
       requests.where((request) => request.path == path).length;
@@ -99,7 +107,7 @@ class FakeBackend implements HttpClientAdapter {
       options,
     );
     return ResponseBody.fromString(
-      jsonEncode(body),
+      status == 204 ? '' : jsonEncode(body),
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -172,4 +180,50 @@ Map<String, Object?> matchJson() => {
   'pickupAt': '2027-01-10T04:35:00Z',
   'pickupDistanceMeters': 333,
   'dropoffDistanceMeters': 251,
+};
+
+Map<String, Object?> passengerJson({int? extraDistanceMeters = 1240}) => {
+  'rideRequestId': 'r1',
+  'passengerName': 'Olim',
+  'pickup': {'lat': 41.30, 'lon': 69.22},
+  'dropoff': {'lat': 41.30, 'lon': 69.27},
+  'partySize': 2,
+  'pricePerPerson': 9000,
+  'pickupAt': '2027-01-10T04:35:00Z',
+  'extraDistanceMeters': extraDistanceMeters,
+};
+
+Map<String, Object?> offerJson({
+  String status = 'PENDING',
+  bool proposedByMe = false,
+  int price = 12000,
+}) => {
+  'id': 'o1',
+  'tripId': 't1',
+  'rideRequestId': 'r1',
+  'status': status,
+  'iAmDriver': false,
+  'proposedByMe': proposedByMe,
+  'counterpartName': 'Vali',
+  'pricePerPerson': price,
+  'partySize': 2,
+  'pickup': {'lat': 41.30, 'lon': 69.22},
+  'dropoff': {'lat': 41.30, 'lon': 69.27},
+  'pickupAt': '2027-01-10T04:35:00Z',
+  'expiresAt': '2027-01-10T04:10:00Z',
+};
+
+Map<String, Object?> bookingJson({String status = 'ACCEPTED'}) => {
+  'id': 'b1',
+  'status': status,
+  'tripId': 't1',
+  'iAmDriver': false,
+  'counterpartName': 'Vali',
+  'counterpartPhone': status == 'CANCELLED' ? null : '+998907654321',
+  'vehicle': {'model': 'Cobalt', 'color': 'Oq', 'plate': '01A123BC'},
+  'pricePerPerson': 12000,
+  'partySize': 2,
+  'pickup': {'lat': 41.30, 'lon': 69.22},
+  'dropoff': {'lat': 41.30, 'lon': 69.27},
+  'pickupAt': '2027-01-10T04:35:00Z',
 };

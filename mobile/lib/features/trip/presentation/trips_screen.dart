@@ -102,6 +102,8 @@ class _TripCard extends ConsumerWidget {
       TripStatus.completed => l10n.tripCompleted,
       TripStatus.cancelled => l10n.cancelled,
     };
+    final open =
+        trip.status == TripStatus.planned || trip.status == TripStatus.active;
     return Card(
       child: ListTile(
         title: Text(
@@ -112,6 +114,7 @@ class _TripCard extends ConsumerWidget {
           '$status · ${l10n.seatsCount(trip.seats)} · '
           '${l10n.radiusValue(trip.radiusKm)}',
         ),
+        onTap: open ? () => context.push(Routes.passengers(trip.id)) : null,
         trailing: trip.status == TripStatus.planned
             ? TextButton(
                 onPressed: () => _cancel(context, ref),

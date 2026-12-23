@@ -302,4 +302,104 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorListingClosed => 'Объявление уже закрыто';
+
+  @override
+  String get negotiations => 'Сделки';
+
+  @override
+  String get offers => 'Предложения';
+
+  @override
+  String get bookings => 'Договорённости';
+
+  @override
+  String get noOffers => 'Предложений пока нет. Потяните вниз, чтобы обновить';
+
+  @override
+  String get noBookings => 'Договорённостей пока нет';
+
+  @override
+  String get offerPrice => 'Предложить цену';
+
+  @override
+  String get offerSent => 'Предложение отправлено';
+
+  @override
+  String offerAwaitsYou(String time) {
+    return 'Ждёт вашего ответа до $time';
+  }
+
+  @override
+  String offerAwaitsThem(String time) {
+    return 'Ждём ответа до $time';
+  }
+
+  @override
+  String get offerAccepted => 'Принято';
+
+  @override
+  String get offerRejected => 'Отклонено';
+
+  @override
+  String get offerCountered => 'Предложена другая цена';
+
+  @override
+  String get accept => 'Принять';
+
+  @override
+  String get reject => 'Отклонить';
+
+  @override
+  String get ownPrice => 'Другая цена';
+
+  @override
+  String get bookingNoShow => 'Пассажир не пришёл';
+
+  @override
+  String get cancelBookingQuestion =>
+      'Отменить договорённость? Вернуть её нельзя';
+
+  @override
+  String get confirmCancel => 'Да, отменить';
+
+  @override
+  String get matchingPassengers => 'Пассажиры по пути';
+
+  @override
+  String get noPassengers =>
+      'Подходящих пассажиров пока нет. Потяните вниз, чтобы обновить';
+
+  @override
+  String extraDistance(double km) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Дополнительный путь: $kmString км';
+  }
+
+  @override
+  String get extraDistanceUnknown => 'Дополнительный путь пока неизвестен';
+
+  @override
+  String get errorOfferExpired => 'Срок предложения истёк';
+
+  @override
+  String get errorOfferClosed => 'Предложение уже закрыто';
+
+  @override
+  String get errorOfferAlreadyPending =>
+      'Уже есть предложение без ответа, оно в разделе «Сделки»';
+
+  @override
+  String get errorRouteMismatch => 'Маршрут или время больше не совпадают';
+
+  @override
+  String get errorNoFreeSeats => 'Свободных мест не осталось';
+
+  @override
+  String get errorBookingClosed => 'Эту договорённость уже нельзя отменить';
 }

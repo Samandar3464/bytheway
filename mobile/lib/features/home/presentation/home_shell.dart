@@ -27,6 +27,10 @@ class HomeShell extends StatelessWidget {
             label: l10n.driver,
           ),
           NavigationDestination(
+            icon: const Icon(Icons.handshake),
+            label: l10n.negotiations,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.person),
             label: l10n.profile,
           ),

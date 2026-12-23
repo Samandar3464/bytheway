@@ -6,10 +6,12 @@ import '../core/session/session_controller.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/driver/presentation/driver_screen.dart';
 import '../features/home/presentation/home_shell.dart';
+import '../features/offer/presentation/negotiations_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/ride_request/presentation/matches_screen.dart';
 import '../features/ride_request/presentation/ride_request_form_screen.dart';
 import '../features/ride_request/presentation/ride_requests_screen.dart';
+import '../features/trip/presentation/passengers_screen.dart';
 import '../features/trip/presentation/trip_form_screen.dart';
 import '../features/trip/presentation/trips_screen.dart';
 
@@ -20,8 +22,11 @@ abstract final class Routes {
   static const newRideRequest = '/ride-requests/new';
   static const trips = '/trips';
   static const newTrip = '/trips/new';
+  static const negotiations = '/negotiations';
   static const profile = '/profile';
   static const driver = '/driver';
+
+  static String passengers(String tripId) => '/trips/$tripId/passengers';
 
   static String matches(String requestId) =>
       '/ride-requests/$requestId/matches';
@@ -48,6 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           _tab(Routes.rideRequests, const RideRequestsScreen()),
           _tab(Routes.trips, const TripsScreen()),
+          _tab(Routes.negotiations, const NegotiationsScreen()),
           _tab(Routes.profile, const ProfileScreen()),
         ],
       ),
@@ -61,6 +67,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             MatchesScreen(requestId: state.pathParameters['requestId']!),
       ),
       GoRoute(path: Routes.newTrip, builder: (_, _) => const TripFormScreen()),
+      GoRoute(
+        path: Routes.passengers(':tripId'),
+        builder: (_, state) =>
+            PassengersScreen(tripId: state.pathParameters['tripId']!),
+      ),
       GoRoute(path: Routes.driver, builder: (_, _) => const DriverScreen()),
     ],
   );
