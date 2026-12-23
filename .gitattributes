@@ -3,3 +3,5 @@
 gradlew text eol=lf
 *.bat text eol=crlf
 *.jpg binary
+# Prettier Windows'da CRLF ni xato deb hisoblaydi
+admin/** text=auto eol=lf
