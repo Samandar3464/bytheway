@@ -46,11 +46,11 @@ class PostgisTripSearch implements TripSearch {
                        or (t.departs_at <= :latestPickup
                            and t.departs_at + make_interval(secs => t.duration_s)
                                >= :earliestPickup))
-                  and ST_DWithin(t.route, ST_MakePoint(:pickupLon, :pickupLat)::geography, :maxRadius)
-                  and ST_DWithin(t.route, ST_MakePoint(:dropoffLon, :dropoffLat)::geography, :maxRadius)
+                  and t.route && ST_Buffer(ST_MakePoint(:pickupLon, :pickupLat)::geography, :maxRadius * 1.1)
+                  and t.route && ST_Buffer(ST_MakePoint(:dropoffLon, :dropoffLat)::geography, :maxRadius * 1.1)
                   and ST_DWithin(t.route, p.pickup, t.radius_m)
                   and ST_DWithin(t.route, p.dropoff, t.radius_m)
-            ), located as (
+            ), located as materialized (
                 select n.*,
                        ST_LineLocatePoint(n.route, n.pickup) as pickup_at_route,
                        ST_LineLocatePoint(n.route, n.dropoff) as dropoff_at_route,
