@@ -14,6 +14,9 @@ abstract interface class MapService {
     required MapCamera camera,
     required ValueChanged<GeoPoint> onCenterChanged,
   });
+
+  /// Yo'lovchining chiqish va tushish nuqtasi belgilangan xarita.
+  Widget ridePoints({required GeoPoint pickup, required GeoPoint dropoff});
 }
 
 final mapServiceProvider = Provider<MapService>(

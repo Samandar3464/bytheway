@@ -1,3 +1,5 @@
+import 'package:bytheway/core/map/geo_point.dart';
+import 'package:bytheway/core/map/navigator_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +63,35 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Yuborish');
 
+    expect(
+      app.backend.sentTo(offersPath),
+      containsPair('pricePerPerson', 9000),
+    );
+  });
+
+  testWidgets('driver sees where the passenger gets in and out', (
+    tester,
+  ) async {
+    app.backend
+      ..on('GET', verificationPath, (_) => (200, verificationJson('APPROVED')))
+      ..onPage(tripsPath, [tripJson()])
+      ..onPage('$tripsPath/t1/matches', [passengerJson()], size: 20)
+      ..on('POST', offersPath, (_) => (201, {'id': 'o1'}));
+    await app.open(tester);
+    await tapText(tester, 'Haydovchi');
+    await tester.tap(find.textContaining('Rejalangan'));
+    await tester.pumpAndSettle();
+    await tapText(tester, "Yo'lingizdagi yo'lovchilar");
+    await tapText(tester, "Xaritada ko'rish");
+
+    const pickup = GeoPoint(lat: 41.30, lon: 69.22);
+    const dropoff = GeoPoint(lat: 41.30, lon: 69.27);
+    expect(app.map.shownRide, (pickup, dropoff));
+    await tapText(tester, 'Xaritalarda ochish');
+    expect(app.openedLinks, [yandexMapsRouteLink(pickup, dropoff)]);
+
+    await tapText(tester, 'Narx taklif qilish');
+    await tapText(tester, 'Yuborish');
     expect(
       app.backend.sentTo(offersPath),
       containsPair('pricePerPerson', 9000),

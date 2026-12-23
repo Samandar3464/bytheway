@@ -15,6 +15,8 @@ _PassengerMatch _$PassengerMatchFromJson(Map<String, dynamic> json) =>
           : RatingSummary.fromJson(
               json['passengerRating'] as Map<String, dynamic>,
             ),
+      pickup: GeoPoint.fromJson(json['pickup'] as Map<String, dynamic>),
+      dropoff: GeoPoint.fromJson(json['dropoff'] as Map<String, dynamic>),
       partySize: (json['partySize'] as num).toInt(),
       pricePerPerson: (json['pricePerPerson'] as num).toInt(),
       pickupAt: DateTime.parse(json['pickupAt'] as String),
@@ -26,6 +28,8 @@ Map<String, dynamic> _$PassengerMatchToJson(_PassengerMatch instance) =>
       'rideRequestId': instance.rideRequestId,
       'passengerName': instance.passengerName,
       'passengerRating': instance.passengerRating,
+      'pickup': instance.pickup,
+      'dropoff': instance.dropoff,
       'partySize': instance.partySize,
       'pricePerPerson': instance.pricePerPerson,
       'pickupAt': instance.pickupAt.toIso8601String(),

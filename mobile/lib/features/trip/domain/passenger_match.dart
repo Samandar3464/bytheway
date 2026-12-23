@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../core/map/geo_point.dart';
 import '../../feedback/domain/rating_summary.dart';
 
 part 'passenger_match.freezed.dart';
@@ -14,6 +15,8 @@ abstract class PassengerMatch with _$PassengerMatch {
 
     /// Hali baholanmagan bo'lsa, kelmaydi.
     required RatingSummary? passengerRating,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
     required int partySize,
     required int pricePerPerson,
     required DateTime pickupAt,

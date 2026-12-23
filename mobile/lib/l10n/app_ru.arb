@@ -192,5 +192,8 @@
   "nextPassenger": "Следующий пассажир",
   "call": "Позвонить",
   "detailsHint": "Опишите подробнее",
-  "commentHint": "Напишите отзыв"
+  "commentHint": "Напишите отзыв",
+  "showOnMap": "Показать на карте",
+  "passengerPickup": "Здесь пассажир садится",
+  "passengerDropoff": "Здесь пассажир выходит"
 }
