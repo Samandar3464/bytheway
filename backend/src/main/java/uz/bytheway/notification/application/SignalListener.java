@@ -21,59 +21,59 @@ import uz.bytheway.offer.OfferReceived;
 @Component
 class SignalListener {
 
-    private final LiveChannel channel;
+    private final SignalSender sender;
 
-    SignalListener(LiveChannel channel) {
-        this.channel = channel;
+    SignalListener(SignalSender sender) {
+        this.sender = sender;
     }
 
     @Async
     @TransactionalEventListener
     void on(OfferReceived event) {
-        channel.send(event.recipientId(), Signal.OFFER_RECEIVED);
+        sender.send(event.recipientId(), Signal.OFFER_RECEIVED);
     }
 
     @Async
     @TransactionalEventListener
     void on(OfferAccepted event) {
-        channel.send(event.proposerId(), Signal.OFFER_ACCEPTED);
+        sender.send(event.proposerId(), Signal.OFFER_ACCEPTED);
     }
 
     @Async
     @TransactionalEventListener
     void on(OfferClosed event) {
-        channel.send(event.driverId(), Signal.OFFER_CLOSED);
-        channel.send(event.passengerId(), Signal.OFFER_CLOSED);
+        sender.send(event.driverId(), Signal.OFFER_CLOSED);
+        sender.send(event.passengerId(), Signal.OFFER_CLOSED);
     }
 
     @Async
     @TransactionalEventListener
     void on(BookingCancelled event) {
-        channel.send(event.counterpartId(), Signal.BOOKING_CANCELLED);
+        sender.send(event.counterpartId(), Signal.BOOKING_CANCELLED);
     }
 
     @Async
     @TransactionalEventListener
     void on(BookingProgressed event) {
-        channel.send(event.passengerId(), Signal.BOOKING_UPDATED);
+        sender.send(event.passengerId(), Signal.BOOKING_UPDATED);
     }
 
     @Async
     @TransactionalEventListener
     void on(DriverDeparted event) {
-        channel.send(event.passengerId(), Signal.DRIVER_DEPARTED);
+        sender.send(event.passengerId(), Signal.DRIVER_DEPARTED);
     }
 
     @Async
     @EventListener
     void on(PassengerFound event) {
-        channel.send(event.driverId(), Signal.PASSENGER_FOUND);
+        sender.send(event.driverId(), Signal.PASSENGER_FOUND);
     }
 
     /** Qidiruv tranzaksiyadan tashqarida, saqlangan safar ustida ishlaydi. */
     @Async
     @EventListener
     void on(MatchFound event) {
-        channel.send(event.passengerId(), Signal.MATCH_FOUND);
+        sender.send(event.passengerId(), Signal.MATCH_FOUND);
     }
 }

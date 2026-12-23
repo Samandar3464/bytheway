@@ -7,5 +7,6 @@ build/
 .gradle/
 !gradle/wrapper/gradle-wrapper.jar
 
+mobile/android/app/google-services.json
 mobile/config/*.json
 !mobile/config/*.example.json

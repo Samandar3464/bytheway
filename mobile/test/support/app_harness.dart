@@ -3,6 +3,7 @@ import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/network/http_client.dart';
+import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
 import 'package:bytheway/features/auth/data/sdk_telegram_sign_in.dart';
 import 'package:bytheway/features/driver/presentation/photo_picker.dart';
@@ -19,6 +20,7 @@ const tripsPath = '/api/v1/trips';
 const offersPath = '/api/v1/offers';
 const bookingsPath = '/api/v1/bookings';
 const givenRatingsPath = '/api/v1/ratings/given?bookingIds=b1';
+const pushDevicesPath = '/api/v1/push-devices';
 const savedRoutesPath = '/api/v1/saved-routes';
 
 /// Butun ilovani soxta tarmoq, Telegram, kamera va xarita bilan ochadi.
@@ -27,6 +29,7 @@ class AppHarness {
     ..on('POST', '/api/v1/auth/telegram', (_) => (200, sessionJson(1)))
     ..on('POST', '/api/v1/auth/refresh', (_) => (200, sessionJson(2)))
     ..on('POST', '/api/v1/auth/logout', (_) => (204, {}))
+    ..on('POST', pushDevicesPath, (_) => (204, {}))
     ..on('GET', '/api/v1/me', (_) => (200, profileJson()))
     ..on(
       'GET',
@@ -49,6 +52,7 @@ class AppHarness {
   final telegram = FakeTelegramSignIn();
   final map = FakeMapService();
   final live = FakeLiveChannel();
+  final push = FakePushChannel();
   final location = FakeLocationSource();
 
   Future<void> open(WidgetTester tester) async {
@@ -69,6 +73,7 @@ class AppHarness {
           ),
           mapServiceProvider.overrideWithValue(map),
           liveChannelProvider.overrideWithValue(live),
+          pushChannelProvider.overrideWithValue(push),
           locationSourceProvider.overrideWithValue(location),
           publicHttpClientProvider.overrideWithValue(
             Dio()..httpClientAdapter = backend,

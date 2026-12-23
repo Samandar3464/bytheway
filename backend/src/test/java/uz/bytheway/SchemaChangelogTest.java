@@ -22,7 +22,8 @@ class SchemaChangelogTest {
                 .update();
         // Liquibase'dan oldingi bazada faqat dastlabki uch fayl jadvallari bor edi
         jdbc.sql(
-                        "drop table complaints, ratings, trip_positions, bookings, offers, databasechangelog")
+                        "drop table push_devices, complaints, ratings, trip_positions, bookings,"
+                                + " offers, databasechangelog")
                 .update();
         jdbc.sql("drop index trips_one_active_idx").update();
         jdbc.sql(

@@ -1,3 +1,3 @@
 @org.springframework.modulith.ApplicationModule(
-        allowedDependencies = {"offer", "booking", "matching"})
+        allowedDependencies = {"identity", "offer", "booking", "matching", "shared"})
 package uz.bytheway.notification;

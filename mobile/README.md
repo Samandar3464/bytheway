@@ -20,6 +20,10 @@ Android emulyatorida `10.0.2.2` kompyuterdagi backend'ni bildiradi. Haqiqiy tele
 
 [Yandex dasturchi kabinetida](https://developer.tech.yandex.ru) MapKit Mobile SDK uchun bepul kalit oling va `config/dev.json` faylidagi `MAPKIT_API_KEY` ga yozing. Bu fayl git'ga tushmaydi. Kalitsiz ilova ishlaydi, faqat xarita ochilmaydi.
 
+## Push xabarlar
+
+[Firebase konsolida](https://console.firebase.google.com) `uz.bytheway.app` nomli Android ilova qo'shib, `google-services.json` ni `android/app/` papkasiga qo'ying. Bu fayl git'ga tushmaydi. Usiz ilova ishlaydi, faqat yopiq turganda xabar kelmaydi. iOS hali ulanmagan.
+
 ## Tekshirish
 
 ```bash

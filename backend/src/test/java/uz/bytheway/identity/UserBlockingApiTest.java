@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -29,6 +30,7 @@ class UserBlockingApiTest {
     @Autowired ApiClient api;
     @Autowired RideScenario rides;
     @Autowired MockMvc mvc;
+    @Autowired JdbcClient jdbc;
     @Autowired FakeTelegram telegram;
 
     private Session admin;
@@ -89,6 +91,23 @@ class UserBlockingApiTest {
         assertThat(rides.statusOf("bookings", booking)).isEqualTo("CANCELLED");
         assertThat(rides.statusOf("ride_requests", open)).isEqualTo("CANCELLED");
         assertThat(rides.statusOf("trips", trip)).isEqualTo("PLANNED");
+    }
+
+    @Test
+    void blockedPhoneIsForgotten() throws Exception {
+        Session user = api.loginNewUser();
+        String phone = UUID.randomUUID().toString();
+        api.post(user, "/api/v1/push-devices", "{\"installationId\":\"%s\"}".formatted(phone))
+                .andExpect(status().isNoContent());
+
+        block(user).andExpect(status().isOk());
+
+        assertThat(
+                        jdbc.sql("select count(*) from push_devices where installation_id = ?")
+                                .param(phone)
+                                .query(Integer.class)
+                                .single())
+                .isZero();
     }
 
     @Test
