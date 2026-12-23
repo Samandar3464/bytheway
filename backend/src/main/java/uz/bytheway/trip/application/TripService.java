@@ -4,12 +4,15 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.driver.DriverApi;
 import uz.bytheway.driver.VehicleSummary;
+import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.DepartureTime;
 import uz.bytheway.trip.TripCancelled;
@@ -86,10 +89,21 @@ public class TripService {
     @Transactional
     public TripView cancel(UUID driverId, UUID tripId) {
         Trip trip = lockOwn(driverId, tripId);
-        trip.cancel();
-        positions.remove(tripId);
-        events.publishEvent(new TripCancelled(tripId));
+        cancel(trip, false);
         return TripView.from(trip);
+    }
+
+    /** Bloklash bilan bir tranzaksiyada: bloklangan haydovchining safari qidiruvda qolmaydi. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void cancelAll(UserBlocked event) {
+        trips.lockOpen(event.userId()).forEach(trip -> cancel(trip, true));
+    }
+
+    private void cancel(Trip trip, boolean driverBlocked) {
+        trip.cancel();
+        positions.remove(trip.id());
+        events.publishEvent(new TripCancelled(trip.id(), driverBlocked));
     }
 
     @Transactional

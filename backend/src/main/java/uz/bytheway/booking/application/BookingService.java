@@ -16,6 +16,7 @@ import uz.bytheway.booking.domain.BookingStatus;
 import uz.bytheway.driver.DriverApi;
 import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.IdentityApi;
+import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.trip.TripCancelled;
 
@@ -71,11 +72,20 @@ public class BookingService {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void cancelAll(TripCancelled event) {
-        if (bookings.existsByTripIdAndStatus(event.tripId(), BookingStatus.PICKED_UP)) {
+        if (event.driverBlocked()) {
+            bookings.lockByTrip(event.tripId(), BookingStatus.PICKED_UP).forEach(Booking::dropOff);
+        } else if (bookings.existsByTripIdAndStatus(event.tripId(), BookingStatus.PICKED_UP)) {
             throw BookingErrors.passengerOnBoard();
         }
-        bookings.lockAccepted(event.tripId())
+        bookings.lockByTrip(event.tripId(), BookingStatus.ACCEPTED)
                 .forEach(booking -> cancel(booking, booking.driverId()));
+    }
+
+    /** Haydovchining kelishuvlari safari bilan yopiladi, bu yerda yo'lovchiniki. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void cancelAwaited(UserBlocked event) {
+        bookings.lockAwaited(event.userId()).forEach(booking -> cancel(booking, event.userId()));
     }
 
     private void cancel(Booking booking, UUID cancelledBy) {

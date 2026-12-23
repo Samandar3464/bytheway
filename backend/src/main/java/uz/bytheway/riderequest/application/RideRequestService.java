@@ -4,10 +4,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.riderequest.RideRequestCancelled;
 import uz.bytheway.riderequest.RideRequestOpened;
 import uz.bytheway.riderequest.domain.RideRequest;
@@ -74,8 +77,22 @@ public class RideRequestService {
                 requests.lock(requestId)
                         .filter(found -> found.passengerId().equals(passengerId))
                         .orElseThrow(RideRequestErrors::notFound);
-        request.cancel(now);
-        events.publishEvent(new RideRequestCancelled(requestId));
+        cancel(request, now);
         return RideRequestView.from(request, now);
+    }
+
+    /**
+     * Bloklash bilan bir tranzaksiyada: bloklangan yo'lovchining e'loni haydovchilarga chiqmaydi.
+     */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void cancelAll(UserBlocked event) {
+        Instant now = clock.instant();
+        requests.lockOpen(event.userId(), now).forEach(request -> cancel(request, now));
+    }
+
+    private void cancel(RideRequest request, Instant now) {
+        request.cancel(now);
+        events.publishEvent(new RideRequestCancelled(request.id()));
     }
 }

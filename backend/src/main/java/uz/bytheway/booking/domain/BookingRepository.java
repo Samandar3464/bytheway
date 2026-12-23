@@ -28,10 +28,20 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             """
             select booking from Booking booking
             where booking.tripId = :tripId
+              and booking.status = :status
+            order by booking.id
+            """)
+    List<Booking> lockByTrip(UUID tripId, BookingStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            """
+            select booking from Booking booking
+            where booking.passengerId = :passengerId
               and booking.status = uz.bytheway.booking.domain.BookingStatus.ACCEPTED
             order by booking.id
             """)
-    List<Booking> lockAccepted(UUID tripId);
+    List<Booking> lockAwaited(UUID passengerId);
 
     @Query(
             """

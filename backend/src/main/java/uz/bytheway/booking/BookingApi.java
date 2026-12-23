@@ -15,6 +15,9 @@ public interface BookingApi {
     /** Faqat haydovchini kutayotgan yo'lovchining o'ziga beradi. */
     AwaitedPickup requireAwaited(UUID bookingId, UUID passengerId);
 
+    /** Kelishuvning ikkinchi tomoni, holatidan qat'i nazar. */
+    UUID requireCounterpart(UUID bookingId, UUID userId);
+
     /** Tugagan safardagi ikkinchi tomon. Safar tugamagan bo'lsa, rad etiladi. */
     UUID requireCompanion(UUID bookingId, UUID userId);
 

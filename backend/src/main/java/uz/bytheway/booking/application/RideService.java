@@ -11,6 +11,7 @@ import uz.bytheway.booking.BookingProgressed;
 import uz.bytheway.booking.DriverDeparted;
 import uz.bytheway.booking.domain.Booking;
 import uz.bytheway.booking.domain.BookingRepository;
+import uz.bytheway.booking.domain.BookingStatus;
 import uz.bytheway.trip.TripApi;
 import uz.bytheway.trip.TripCompleted;
 import uz.bytheway.trip.TripStarted;
@@ -62,7 +63,7 @@ public class RideService {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(TripStarted event) {
-        bookings.lockAccepted(event.tripId())
+        bookings.lockByTrip(event.tripId(), BookingStatus.ACCEPTED)
                 .forEach(booking ->
                         events.publishEvent(
                                 new DriverDeparted(
