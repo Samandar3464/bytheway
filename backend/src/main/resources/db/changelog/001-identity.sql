@@ -1,3 +1,10 @@
+--liquibase formatted sql
+
+--changeset bytheway:001-identity
+--comment: Flyway davrida yaratilgan bazada jadvallar bor, ular qayta yaratilmaydi
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 select count(*) from information_schema.tables where table_schema = current_schema() and table_name = 'users'
+
 create table users (
     id               uuid primary key,
     telegram_subject text        not null unique,

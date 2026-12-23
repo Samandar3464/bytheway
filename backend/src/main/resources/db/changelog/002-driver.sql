@@ -1,3 +1,10 @@
+--liquibase formatted sql
+
+--changeset bytheway:002-driver
+--comment: Flyway davrida yaratilgan bazada jadvallar bor, ular qayta yaratilmaydi
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 select count(*) from information_schema.tables where table_schema = current_schema() and table_name = 'driver_profiles'
+
 create table vehicles (
     id      uuid primary key,
     model   text    not null check (length(model) between 1 and 60),

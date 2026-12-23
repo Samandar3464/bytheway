@@ -58,7 +58,7 @@ Muhim qaror (yangi texnologiya, modul chegarasi, saqlash usuli) uchun `docs/adr/
 
 ## 5. Backend
 
-**Stek:** Java 25, Spring Boot 4.2, Spring Modulith 2.2, PostgreSQL + PostGIS, Flyway, Redis, Testcontainers.
+**Stek:** Java 25, Spring Boot 4.2, Spring Modulith 2.2, PostgreSQL + PostGIS, Liquibase, Redis, Testcontainers.
 
 ### Arxitektura: modulli monolit
 
@@ -121,7 +121,7 @@ Pattern muammo bo'lganda ishlatiladi, chiroyli ko'rinish uchun emas.
 
 ### Baza
 
-- Sxema faqat Flyway migratsiyasi bilan o'zgaradi. Qo'llangan migratsiya tahrirlanmaydi. `ddl-auto=validate`.
+- Sxema faqat Liquibase changeset'i bilan o'zgaradi: `db/changelog/` da yangi SQL fayl, `db.changelog-master.yaml` ga qator. Qo'llangan changeset tahrirlanmaydi. `ddl-auto=validate`.
 - Chet kalit, `NOT NULL`, `CHECK` va `UNIQUE` cheklovlari bazada ham bo'ladi.
 - Geografik ustunlarga GiST indeks qo'yiladi. Masofa metrda, `geography` turida hisoblanadi.
 - N+1 so'rovga yo'l qo'yma. `open-in-view=false`. Ro'yxatlar doim sahifalanadi.

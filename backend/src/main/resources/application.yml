@@ -9,6 +9,8 @@ spring:
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
+  # Aks holda har ishga tushishda Liquibase serveriga foydalanish statistikasi yuboriladi
+  liquibase.analytics-enabled: false
   servlet.multipart:
     max-file-size: 5MB
     max-request-size: 11MB
