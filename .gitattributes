@@ -1,0 +1,4 @@
+# Windows CRLF bilan yozsa, Docker ichida skript ishga tushmaydi
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
