@@ -622,4 +622,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorTelegramNotOpened => 'Не удалось открыть Telegram';
+
+  @override
+  String get myLocation => 'Моё местоположение';
+
+  @override
+  String get myLocationNotAllowed =>
+      'Включите GPS и разрешите доступ к местоположению';
+
+  @override
+  String get myLocationNotFound =>
+      'Не удалось определить местоположение, попробуйте ещё раз';
 }

@@ -8,6 +8,7 @@ import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/geo_point.dart';
 import 'package:bytheway/core/share/share_sheet.dart';
+import 'package:bytheway/core/map/map_camera.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
@@ -43,13 +44,16 @@ class FakePhotoPicker implements PhotoPicker {
 class FakeMapService implements MapService {
   GeoPoint next = const GeoPoint(lat: 0, lon: 0);
   GeoPoint? openedAt;
+  MapCamera? camera;
 
   @override
   Widget centerPicker({
     required GeoPoint initial,
+    required MapCamera camera,
     required ValueChanged<GeoPoint> onCenterChanged,
   }) {
     openedAt = initial;
+    this.camera = camera;
     return Align(
       alignment: Alignment.topCenter,
       child: TextButton(
@@ -91,6 +95,9 @@ class FakeShareSheet implements ShareSheet {
 
 class FakeLocationSource implements LocationSource {
   bool allowed = true;
+
+  /// Test joyni keyinroq beradi: qidiruv vaqt oladi.
+  Completer<GeoPoint?>? search;
   StreamController<GeoPoint>? _open;
 
   bool get isWatching => _open?.hasListener ?? false;
@@ -104,6 +111,9 @@ class FakeLocationSource implements LocationSource {
 
   @override
   Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<GeoPoint?> current() async => search?.future;
 
   @override
   Stream<GeoPoint> watch({

@@ -69,7 +69,7 @@
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Safar paytida yo'lovchilar qachon yetib borishingizni bilishi uchun kerak</string>
+	<string>Xaritada turgan joyingizni topish va safar paytida yo'lovchilar qachon yetib borishingizni bilishi uchun kerak</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

@@ -193,5 +193,8 @@
   "errorLoginCode": "Kod noto'g'ri",
   "errorLoginExpired": "Kod eskirgan, qaytadan kod oling",
   "errorBotUnavailable": "Telegram bot hozir ishlamayapti, keyinroq urinib ko'ring",
-  "errorTelegramNotOpened": "Telegram ochilmadi"
+  "errorTelegramNotOpened": "Telegram ochilmadi",
+  "myLocation": "Turgan joyim",
+  "myLocationNotAllowed": "GPS'ni yoqing va joylashuvga ruxsat bering",
+  "myLocationNotFound": "Turgan joyingiz aniqlanmadi, qayta urinib ko'ring"
 }

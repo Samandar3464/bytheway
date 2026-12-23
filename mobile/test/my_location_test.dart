@@ -1,0 +1,98 @@
+import 'dart:async';
+
+import 'package:bytheway/core/map/geo_point.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/app_harness.dart';
+
+const _here = GeoPoint(lat: 41.3512, lon: 69.2101);
+
+void main() {
+  late AppHarness app;
+
+  setUp(() {
+    app = AppHarness();
+    app.store.token = 'refresh-1';
+  });
+
+  late Completer<GeoPoint?> search;
+
+  Future<void> openMap(WidgetTester tester, String field) async {
+    app.location.search = search = Completer();
+    await app.open(tester);
+    await tapText(tester, 'Haydovchi topish');
+    await tapText(tester, field);
+  }
+
+  Future<void> tapMyLocation(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Turgan joyim'));
+    await tester.pump();
+  }
+
+  testWidgets('button moves the map to the current place', (tester) async {
+    await openMap(tester, 'Qayerga');
+    expect(app.map.camera!.target, isNull);
+
+    await tapMyLocation(tester);
+    search.complete(_here);
+    await tester.pumpAndSettle();
+    expect(app.map.camera!.target, _here);
+    await tapText(tester, 'Shu joyni tanlash');
+
+    expect(find.text('41.3512, 69.2101'), findsOneWidget);
+  });
+
+  testWidgets('pickup map opens at the current place', (tester) async {
+    await openMap(tester, 'Qayerdan');
+    search.complete(_here);
+    await tester.pumpAndSettle();
+
+    expect(app.map.camera!.target, _here);
+  });
+
+  testWidgets('does not pull the map away from the user', (tester) async {
+    app.map.next = const GeoPoint(lat: 41.30, lon: 69.20);
+    await openMap(tester, 'Qayerdan');
+    await tapText(tester, 'xaritani surish');
+    search.complete(_here);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Shu joyni tanlash');
+
+    expect(find.text('41.3000, 69.2000'), findsOneWidget);
+  });
+
+  testWidgets('asks for access only when the button is pressed', (
+    tester,
+  ) async {
+    app.location.allowed = false;
+    await openMap(tester, 'Qayerdan');
+    expect(find.textContaining('ruxsat bering'), findsNothing);
+
+    await tapMyLocation(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('ruxsat bering'), findsOneWidget);
+  });
+
+  testWidgets('says when the place is not found', (tester) async {
+    await openMap(tester, 'Qayerga');
+    await tapMyLocation(tester);
+    search.complete(null);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('aniqlanmadi'), findsOneWidget);
+    expect(find.byTooltip('Turgan joyim'), findsOneWidget);
+  });
+
+  testWidgets('closing the map during the search is safe', (tester) async {
+    await openMap(tester, 'Qayerga');
+    await tapMyLocation(tester);
+    await tester.tap(find.byType(BackButton));
+    await tester.pump(const Duration(seconds: 1));
+    search.complete(_here);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+}

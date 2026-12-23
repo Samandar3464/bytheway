@@ -11,6 +11,7 @@ class PointField extends StatelessWidget {
     required this.value,
     required this.mapCenter,
     required this.onChanged,
+    this.startsAtMyLocation = false,
     super.key,
   });
 
@@ -20,6 +21,10 @@ class PointField extends StatelessWidget {
   /// Nuqta hali tanlanmagan bo'lsa, xarita shu joydan ochiladi.
   final GeoPoint mapCenter;
   final ValueChanged<GeoPoint> onChanged;
+
+  /// Nuqta tanlanmagan va joylashuvga ruxsat bor bo'lsa, xarita turgan joyga
+  /// o'zi suriladi.
+  final bool startsAtMyLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +58,7 @@ class PointField extends StatelessWidget {
       context,
       title: label,
       initial: value ?? mapCenter,
+      startsAtMyLocation: startsAtMyLocation && value == null,
     );
     if (point != null) onChanged(point);
   }

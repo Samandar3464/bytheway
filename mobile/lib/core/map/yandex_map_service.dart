@@ -6,6 +6,7 @@ import 'package:yandex_maps_mapkit/yandex_map.dart' as yandex;
 
 import '../../app/config.dart';
 import 'geo_point.dart';
+import 'map_camera.dart';
 import 'map_service.dart';
 
 class YandexMapService implements MapService {
@@ -14,17 +15,24 @@ class YandexMapService implements MapService {
   @override
   Widget centerPicker({
     required GeoPoint initial,
+    required MapCamera camera,
     required ValueChanged<GeoPoint> onCenterChanged,
-  }) => _YandexCenterPicker(initial: initial, onCenterChanged: onCenterChanged);
+  }) => _YandexCenterPicker(
+    initial: initial,
+    camera: camera,
+    onCenterChanged: onCenterChanged,
+  );
 }
 
 class _YandexCenterPicker extends StatefulWidget {
   const _YandexCenterPicker({
     required this.initial,
+    required this.camera,
     required this.onCenterChanged,
   });
 
   final GeoPoint initial;
+  final MapCamera camera;
   final ValueChanged<GeoPoint> onCenterChanged;
 
   @override
@@ -34,6 +42,13 @@ class _YandexCenterPicker extends StatefulWidget {
 class _YandexCenterPickerState extends State<_YandexCenterPicker>
     implements yandex.MapCameraListener {
   static const _streetZoom = 15.0;
+
+  /// Bino va ko'cha burchagi ko'rinadigan daraja.
+  static const _myLocationZoom = 17.0;
+  static const _flight = yandex.Animation(
+    type: yandex.AnimationType.Smooth,
+    duration: 0.5,
+  );
 
   /// Kalit faqat xarita ochilganda ishlatiladi: bepul kunlik chegara xaritani
   /// ochgan foydalanuvchilar bo'yicha hisoblanadi.
@@ -48,10 +63,12 @@ class _YandexCenterPickerState extends State<_YandexCenterPicker>
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _start, onInactive: _stop);
+    widget.camera.addListener(_flyToTarget);
   }
 
   @override
   void dispose() {
+    widget.camera.removeListener(_flyToTarget);
     _lifecycle.dispose();
     _map?.removeCameraListener(this);
     _stop();
@@ -73,22 +90,30 @@ class _YandexCenterPickerState extends State<_YandexCenterPicker>
   void _onMapCreated(yandex.MapWindow window) {
     if (!mounted) return;
     final map = _map = window.map;
+    final target = widget.camera.target;
     _start();
     map
       ..nightModeEnabled = Theme.of(context).brightness == Brightness.dark
       ..move(
-        yandex.CameraPosition(
-          yandex.Point(
-            latitude: widget.initial.lat,
-            longitude: widget.initial.lon,
-          ),
-          zoom: _streetZoom,
-          azimuth: 0,
-          tilt: 0,
-        ),
+        target == null
+            ? _positionAt(widget.initial, _streetZoom)
+            : _positionAt(target, _myLocationZoom),
       )
       ..addCameraListener(this);
   }
+
+  void _flyToTarget() => _map?.move(
+    _positionAt(widget.camera.target!, _myLocationZoom),
+    animation: _flight,
+  );
+
+  static yandex.CameraPosition _positionAt(GeoPoint point, double zoom) =>
+      yandex.CameraPosition(
+        yandex.Point(latitude: point.lat, longitude: point.lon),
+        zoom: zoom,
+        azimuth: 0,
+        tilt: 0,
+      );
 
   @override
   void onCameraPositionChanged(

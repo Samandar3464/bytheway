@@ -1150,6 +1150,24 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Telegram ochilmadi'**
   String get errorTelegramNotOpened;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In uz, this message translates to:
+  /// **'Turgan joyim'**
+  String get myLocation;
+
+  /// No description provided for @myLocationNotAllowed.
+  ///
+  /// In uz, this message translates to:
+  /// **'GPS\'ni yoqing va joylashuvga ruxsat bering'**
+  String get myLocationNotAllowed;
+
+  /// No description provided for @myLocationNotFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'Turgan joyingiz aniqlanmadi, qayta urinib ko\'ring'**
+  String get myLocationNotFound;
 }
 
 class _AppLocalizationsDelegate

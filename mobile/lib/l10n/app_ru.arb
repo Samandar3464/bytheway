@@ -175,5 +175,8 @@
   "errorLoginCode": "Неверный код",
   "errorLoginExpired": "Код устарел, получите новый",
   "errorBotUnavailable": "Telegram-бот сейчас не работает, попробуйте позже",
-  "errorTelegramNotOpened": "Не удалось открыть Telegram"
+  "errorTelegramNotOpened": "Не удалось открыть Telegram",
+  "myLocation": "Моё местоположение",
+  "myLocationNotAllowed": "Включите GPS и разрешите доступ к местоположению",
+  "myLocationNotFound": "Не удалось определить местоположение, попробуйте ещё раз"
 }

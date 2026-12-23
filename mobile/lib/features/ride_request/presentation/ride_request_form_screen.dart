@@ -81,6 +81,7 @@ class _RideRequestFormScreenState extends ConsumerState<RideRequestFormScreen> {
                   label: l10n.pickupPoint,
                   value: _pickup,
                   mapCenter: _dropoff ?? AppConfig.defaultMapCenter,
+                  startsAtMyLocation: true,
                   onChanged: (point) => setState(() => _pickup = point),
                 ),
                 PointField(
