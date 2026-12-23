@@ -14,6 +14,7 @@ import '../../../core/widgets/state_message.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/offer.dart';
+import 'negotiations_tab.dart';
 import 'offers_view_model.dart';
 
 class OfferList extends ConsumerWidget {
@@ -130,9 +131,11 @@ class _OfferActionsState extends ConsumerState<_OfferActions> {
   }
 
   Future<void> _accept() async {
-    // Ro'yxat yangilansa bu vidjet yo'qoladi, bo'lim boshqaruvi esa qoladi.
-    final tabs = DefaultTabController.of(context);
-    if (await _run(() => _offers.accept(widget.offer.id))) tabs.animateTo(1);
+    // Ro'yxat yangilansa bu vidjet yo'qoladi, varaq holati esa qoladi.
+    final tab = ref.read(negotiationsTabProvider.notifier);
+    if (await _run(() => _offers.accept(widget.offer.id))) {
+      tab.show(NegotiationsTab.bookings);
+    }
   }
 
   Future<void> _counter() async {

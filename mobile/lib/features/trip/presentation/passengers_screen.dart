@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/map/ride_points_screen.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
@@ -52,6 +53,24 @@ class _PassengerCard extends ConsumerWidget {
   final String tripId;
   final PassengerMatch match;
 
+  Future<void> _offer(BuildContext context, WidgetRef ref) => proposePrice(
+    context,
+    ref,
+    tripId: tripId,
+    rideRequestId: match.rideRequestId,
+    listedPrice: match.pricePerPerson,
+  );
+
+  Future<void> _showPoints(BuildContext context, WidgetRef ref) async {
+    final wantsToOffer = await RidePointsScreen.open(
+      context,
+      title: match.passengerName,
+      pickup: match.pickup,
+      dropoff: match.dropoff,
+    );
+    if (wantsToOffer && context.mounted) await _offer(context, ref);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -59,13 +78,7 @@ class _PassengerCard extends ConsumerWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final extra = match.extraDistanceMeters;
     return AppCard(
-      onTap: () => proposePrice(
-        context,
-        ref,
-        tripId: tripId,
-        rideRequestId: match.rideRequestId,
-        listedPrice: match.pricePerPerson,
-      ),
+      onTap: () => _offer(context, ref),
       children: [
         CardHeader(
           title: match.passengerName,
@@ -92,6 +105,11 @@ class _PassengerCard extends ConsumerWidget {
               : l10n.extraDistance(extra / 1000),
           style: theme.textTheme.bodyMedium!.copyWith(color: muted),
           trailing: Icon(Icons.local_offer_outlined, size: 20, color: muted),
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.map_outlined),
+          label: Text(l10n.showOnMap),
+          onPressed: () => _showPoints(context, ref),
         ),
       ],
     );

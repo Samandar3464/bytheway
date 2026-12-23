@@ -212,5 +212,8 @@
   "nextPassenger": "Keyingi yo'lovchi",
   "call": "Qo'ng'iroq",
   "detailsHint": "Batafsil yozing",
-  "commentHint": "Fikringizni yozing"
+  "commentHint": "Fikringizni yozing",
+  "showOnMap": "Xaritada ko'rish",
+  "passengerPickup": "Yo'lovchi shu yerdan chiqadi",
+  "passengerDropoff": "Yo'lovchi shu yerda tushadi"
 }

@@ -89,4 +89,36 @@ void main() {
 
     expect(find.text('Qabul qilish'), findsOneWidget);
   });
+
+  testWidgets('offer notification opens the offers tab', (tester) async {
+    app.backend.onPage(offersPath, [offerJson()]);
+    await app.open(tester);
+    await tapText(tester, 'Kelishuv');
+    await tapText(tester, 'Kelishilgan');
+    await tapText(tester, 'Profil');
+    expect(find.text('Qabul qilish'), findsNothing);
+
+    app.push.tap(LiveSignal.offerReceived);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Qabul qilish'), findsOneWidget);
+  });
+
+  testWidgets('agreement notification opens the agreements tab every time', (
+    tester,
+  ) async {
+    app.backend.onPage(offersPath, [offerJson()]);
+    await app.open(tester);
+
+    app.push.tap(LiveSignal.offerAccepted);
+    await tester.pumpAndSettle();
+    expect(find.text('Qabul qilish'), findsNothing);
+
+    await tapText(tester, 'Takliflar');
+    expect(find.text('Qabul qilish'), findsOneWidget);
+    app.push.tap(LiveSignal.driverDeparted);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Qabul qilish'), findsNothing);
+  });
 }

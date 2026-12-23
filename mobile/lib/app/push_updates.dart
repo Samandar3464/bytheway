@@ -8,7 +8,6 @@ import '../core/network/api_exception.dart';
 import '../core/push/push_api.dart';
 import '../core/push/push_channel.dart';
 import '../core/session/session_controller.dart';
-import 'router.dart';
 import 'signal_routes.dart';
 
 /// Kirgan foydalanuvchining telefonini push uchun ro'yxatdan o'tkazadi va
@@ -82,9 +81,8 @@ class _PushUpdatesState extends ConsumerState<PushUpdates> {
   }
 
   void _open(LiveSignal signal) {
-    final route = routeOf(signal);
-    if (!mounted || !_signedIn || route == null) return;
-    ref.read(routerProvider).go(route);
+    if (!mounted || !_signedIn) return;
+    openSignal(ref, signal);
   }
 
   @override

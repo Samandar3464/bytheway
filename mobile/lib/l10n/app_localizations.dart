@@ -1258,6 +1258,24 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Fikringizni yozing'**
   String get commentHint;
+
+  /// No description provided for @showOnMap.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xaritada ko\'rish'**
+  String get showOnMap;
+
+  /// No description provided for @passengerPickup.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lovchi shu yerdan chiqadi'**
+  String get passengerPickup;
+
+  /// No description provided for @passengerDropoff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lovchi shu yerda tushadi'**
+  String get passengerDropoff;
 }
 
 class _AppLocalizationsDelegate
