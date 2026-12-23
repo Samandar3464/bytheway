@@ -1,6 +1,6 @@
 # 0007. Admin panel backend ichidagi oddiy veb-sahifa
 
-**Holat:** qabul qilingan, 2026-12-23
+**Holat:** bekor qilingan, o'rniga [0008](0008-react-admin-panel.md), 2026-12-23
 
 **Qaror:** admin panel `backend/src/main/resources/static/admin/` dagi HTML, CSS va JavaScript. Framework va yig'ish bosqichi yo'q. Uni backend `/admin/` manzilida beradi, ma'lumot `/api/v1/admin/**` dan olinadi, kirish Telegram orqali.
 

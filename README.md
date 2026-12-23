@@ -4,6 +4,7 @@ Shahar ichida o'z yo'lida ketayotgan haydovchini yo'nalishi mos yo'lovchi bilan 
 
 - `backend/`: Java 25, Spring Boot
 - `mobile/`: Flutter ilovasi, [ishga tushirish](mobile/README.md)
+- `admin/`: React admin panel, [ishga tushirish](admin/README.md)
 - `infra/`: mahalliy ishga tushirish uchun Docker Compose
 - `docs/adr/`: arxitektura qarorlari
 - `CLAUDE.md`: kod yozish qoidalari
@@ -28,7 +29,7 @@ Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Serv
 
 ## Admin panel
 
-`http://localhost:8080/admin/`: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram orqali, telefon `ADMIN_PHONES` da bo'lishi kerak. @BotFather'dagi Login Widget ro'yxatiga panel manzilini qo'shing.
+Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram orqali, telefon `ADMIN_PHONES` da bo'lishi kerak. @BotFather `localhost` ni qabul qilmaydi, mahalliy kirish tartibi [admin/README.md](admin/README.md) da.
 
 ## Testlar
 
@@ -36,4 +37,5 @@ Docker ishlab turishi kerak, testlar haqiqiy PostgreSQL'da o'tadi.
 
 ```bash
 cd backend && ./gradlew check
+cd admin && npm ci && npm run lint && npm test
 ```

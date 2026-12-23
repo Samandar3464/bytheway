@@ -35,6 +35,13 @@ services:
       # Maxfiy fayllar repozitoriydan tashqarida, uning yonidagi papkada turadi
       - ${SECRETS_DIR:-../../bytheway-secrets}:/run/bytheway:ro
 
+  admin:
+    build: ../admin
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8090:8080"
+
   # Xarita bir marta yuklanadi va tayyorlanadi, keyingi ishga tushirishda qayta ishlanmaydi.
   # OSRM tayyor bo'lguncha backend ishlaydi, faqat safar e'lon qilib bo'lmaydi.
   osrm-download:
