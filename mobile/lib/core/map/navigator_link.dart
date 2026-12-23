@@ -19,6 +19,13 @@ Uri yandexMapsAppLink(GeoPoint target) => Uri(
 Uri yandexMapsWebLink(GeoPoint target) =>
     Uri.https('yandex.ru', '/maps/', _route(target));
 
+/// Ikki nuqta orasidagi yo'l, istalgan qurilmada ochiladi.
+Uri yandexMapsRouteLink(GeoPoint from, GeoPoint to) => Uri.https(
+  'yandex.ru',
+  '/maps/',
+  {'rtext': '${from.lat},${from.lon}~${to.lat},${to.lon}', 'rtt': 'auto'},
+);
+
 /// Yandex Maps ilovasida, u o'rnatilmagan bo'lsa brauzerda ochadi.
 Future<void> openNavigator(GeoPoint target) async {
   if (await _launch(yandexMapsAppLink(target))) return;

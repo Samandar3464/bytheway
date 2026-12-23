@@ -156,5 +156,12 @@
   "reasonRudeBehavior": "Грубо себя вёл",
   "reasonPriceChanged": "Изменил согласованную цену",
   "reasonOther": "Другая причина",
-  "errorAlreadyComplained": "Ваша жалоба на эту поездку уже принята"
+  "errorAlreadyComplained": "Ваша жалоба на эту поездку уже принята",
+  "shareRide": "Поделиться",
+  "shareIntro": "Я в поездке через ByTheWay.",
+  "shareDriver": "Водитель: {name}",
+  "sharePassenger": "Пассажир: {name}",
+  "shareVehicle": "Машина: {vehicle}",
+  "sharePickupTime": "Время посадки: {time}",
+  "shareRoute": "Маршрут: {link}"
 }

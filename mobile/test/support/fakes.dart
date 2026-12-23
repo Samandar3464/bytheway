@@ -7,6 +7,7 @@ import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/location/location_source.dart';
 import 'package:bytheway/core/map/geo_point.dart';
+import 'package:bytheway/core/share/share_sheet.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/session/session_store.dart';
 import 'package:bytheway/features/auth/domain/telegram_sign_in.dart';
@@ -86,6 +87,13 @@ class FakeLiveChannel implements LiveChannel {
     if (expiredTokens.contains(accessToken)) throw const LiveUnauthorized();
     return (_open = StreamController<LiveSignal>()).stream;
   }
+}
+
+class FakeShareSheet implements ShareSheet {
+  final shared = <String>[];
+
+  @override
+  Future<void> shareText(String text) async => shared.add(text);
 }
 
 class FakeLocationSource implements LocationSource {

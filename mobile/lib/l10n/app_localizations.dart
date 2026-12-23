@@ -1036,6 +1036,48 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Bu safar bo\'yicha shikoyatingiz qabul qilingan'**
   String get errorAlreadyComplained;
+
+  /// No description provided for @shareRide.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ulashish'**
+  String get shareRide;
+
+  /// No description provided for @shareIntro.
+  ///
+  /// In uz, this message translates to:
+  /// **'ByTheWay orqali yo\'ldaman.'**
+  String get shareIntro;
+
+  /// No description provided for @shareDriver.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi: {name}'**
+  String shareDriver(String name);
+
+  /// No description provided for @sharePassenger.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'lovchi: {name}'**
+  String sharePassenger(String name);
+
+  /// No description provided for @shareVehicle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mashina: {vehicle}'**
+  String shareVehicle(String vehicle);
+
+  /// No description provided for @sharePickupTime.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiqish vaqti: {time}'**
+  String sharePickupTime(String time);
+
+  /// No description provided for @shareRoute.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'nalish: {link}'**
+  String shareRoute(String link);
 }
 
 class _AppLocalizationsDelegate

@@ -169,5 +169,17 @@
   "reasonRudeBehavior": "Qo'pol muomala qildi",
   "reasonPriceChanged": "Kelishilgan narxni o'zgartirdi",
   "reasonOther": "Boshqa sabab",
-  "errorAlreadyComplained": "Bu safar bo'yicha shikoyatingiz qabul qilingan"
+  "errorAlreadyComplained": "Bu safar bo'yicha shikoyatingiz qabul qilingan",
+  "shareRide": "Ulashish",
+  "shareIntro": "ByTheWay orqali yo'ldaman.",
+  "shareDriver": "Haydovchi: {name}",
+  "@shareDriver": {"placeholders": {"name": {"type": "String"}}},
+  "sharePassenger": "Yo'lovchi: {name}",
+  "@sharePassenger": {"placeholders": {"name": {"type": "String"}}},
+  "shareVehicle": "Mashina: {vehicle}",
+  "@shareVehicle": {"placeholders": {"vehicle": {"type": "String"}}},
+  "sharePickupTime": "Chiqish vaqti: {time}",
+  "@sharePickupTime": {"placeholders": {"time": {"type": "String"}}},
+  "shareRoute": "Yo'nalish: {link}",
+  "@shareRoute": {"placeholders": {"link": {"type": "String"}}}
 }

@@ -554,4 +554,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorAlreadyComplained => 'Ваша жалоба на эту поездку уже принята';
+
+  @override
+  String get shareRide => 'Поделиться';
+
+  @override
+  String get shareIntro => 'Я в поездке через ByTheWay.';
+
+  @override
+  String shareDriver(String name) {
+    return 'Водитель: $name';
+  }
+
+  @override
+  String sharePassenger(String name) {
+    return 'Пассажир: $name';
+  }
+
+  @override
+  String shareVehicle(String vehicle) {
+    return 'Машина: $vehicle';
+  }
+
+  @override
+  String sharePickupTime(String time) {
+    return 'Время посадки: $time';
+  }
+
+  @override
+  String shareRoute(String link) {
+    return 'Маршрут: $link';
+  }
 }
