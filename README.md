@@ -26,6 +26,10 @@ Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi
 
 Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Service accounts**) kalit yuklab, repozitoriy yonidagi `bytheway-secrets/firebase-service-account.json` ga qo'ying. Boshqa papka `SECRETS_DIR` bilan beriladi. Kalit maxfiy, repozitoriyga qo'shilmaydi. Usiz server ishlaydi, push esa o'chiq bo'ladi.
 
+## Admin panel
+
+`http://localhost:8080/admin/`: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram orqali, telefon `ADMIN_PHONES` da bo'lishi kerak. @BotFather'dagi Login Widget ro'yxatiga panel manzilini qo'shing.
+
 ## Testlar
 
 Docker ishlab turishi kerak, testlar haqiqiy PostgreSQL'da o'tadi.
