@@ -6,22 +6,25 @@ import java.time.Instant;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.identity.domain.LoginRequestRepository;
 import uz.bytheway.identity.domain.RefreshTokenRepository;
 
 @Component
 class ExpiredTokenCleanup {
 
-    /** Telegram tokeni bundan ancha oldin eskiradi, shuning uchun xeshini saqlash shart emas. */
-    private static final Duration USED_TOKEN_RETENTION = Duration.ofDays(1);
+    /** Bir kunlik kodlar soni shu yozuvlardan hisoblanadi, shuning uchun ular darrov o'chmaydi. */
+    private static final Duration LOGIN_REQUEST_RETENTION = Duration.ofDays(2);
 
     private final RefreshTokenRepository refreshTokens;
-    private final UsedLoginTokens usedTokens;
+    private final LoginRequestRepository loginRequests;
     private final Clock clock;
 
     ExpiredTokenCleanup(
-            RefreshTokenRepository refreshTokens, UsedLoginTokens usedTokens, Clock clock) {
+            RefreshTokenRepository refreshTokens,
+            LoginRequestRepository loginRequests,
+            Clock clock) {
         this.refreshTokens = refreshTokens;
-        this.usedTokens = usedTokens;
+        this.loginRequests = loginRequests;
         this.clock = clock;
     }
 
@@ -30,6 +33,6 @@ class ExpiredTokenCleanup {
     public void deleteExpired() {
         Instant now = clock.instant();
         refreshTokens.deleteExpired(now);
-        usedTokens.deleteUsedBefore(now.minus(USED_TOKEN_RETENTION));
+        loginRequests.deleteCreatedBefore(now.minus(LOGIN_REQUEST_RETENTION));
     }
 }

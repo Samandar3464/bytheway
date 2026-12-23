@@ -1,9 +1,14 @@
 package uz.bytheway.identity.application;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import uz.bytheway.identity.domain.LoginRequest;
+import uz.bytheway.identity.domain.LoginRequestRepository;
 import uz.bytheway.identity.domain.TelegramAccount;
 import uz.bytheway.identity.domain.User;
 import uz.bytheway.identity.domain.UserRepository;
@@ -12,8 +17,11 @@ import uz.bytheway.shared.BusinessException;
 @Service
 public class LoginService {
 
-    private final TelegramTokenVerifier verifier;
-    private final UsedLoginTokens usedTokens;
+    private static final Duration DIRECT_CODE_WINDOW = Duration.ofDays(1);
+
+    private final LoginBot bot;
+    private final LoginMessages messages;
+    private final LoginRequestRepository requests;
     private final UserRepository users;
     private final SessionService sessions;
     private final AuthProperties properties;
@@ -21,15 +29,17 @@ public class LoginService {
     private final Clock clock;
 
     LoginService(
-            TelegramTokenVerifier verifier,
-            UsedLoginTokens usedTokens,
+            LoginBot bot,
+            LoginMessages messages,
+            LoginRequestRepository requests,
             UserRepository users,
             SessionService sessions,
             AuthProperties properties,
             TransactionTemplate transaction,
             Clock clock) {
-        this.verifier = verifier;
-        this.usedTokens = usedTokens;
+        this.bot = bot;
+        this.messages = messages;
+        this.requests = requests;
         this.users = users;
         this.sessions = sessions;
         this.properties = properties;
@@ -37,23 +47,74 @@ public class LoginService {
         this.clock = clock;
     }
 
-    /**
-     * Token tranzaksiyadan tashqarida tekshiriladi, chunki u Telegram kalitlarini tarmoqdan olishi
-     * mumkin.
-     */
-    public TokenPair login(String idToken) {
-        TelegramAccount account = verifier.verify(idToken);
-        return transaction.execute(status -> openSession(idToken, account));
+    /** Xabar tranzaksiyadan keyin yuboriladi, chunki u Telegram'ga tarmoq so'rovi. */
+    public StartedLogin start(String phone) {
+        String botName = bot.username().orElseThrow(LoginService::botUnavailable);
+        OpenedRequest opened = transaction.execute(status -> open(phone));
+        LoginRequest request = opened.request();
+        boolean codeSent =
+                opened.message()
+                        .map(message -> bot.send(message.chatId(), message.text()))
+                        .orElse(false);
+        return new StartedLogin(
+                request.id(),
+                "https://t.me/" + botName + "?start=" + request.id(),
+                codeSent,
+                request.expiresAt());
     }
 
-    private TokenPair openSession(String idToken, TelegramAccount account) {
+    /**
+     * Noto'g'ri urinish ham saqlanishi kerak, shuning uchun xato tranzaksiyadan keyin tashlanadi.
+     */
+    public TokenPair confirm(UUID requestId, String code) {
+        Optional<TokenPair> tokens = transaction.execute(status -> tryCode(requestId, code));
+        return tokens.orElseThrow(() ->
+                new BusinessException(
+                        BusinessException.Kind.INVALID, "LOGIN_CODE_INVALID", "Kod noto'g'ri"));
+    }
+
+    private OpenedRequest open(String phone) {
         Instant now = clock.instant();
-        if (!usedTokens.markUsed(TokenHasher.sha256(idToken), now)) {
-            throw new BusinessException(
-                    BusinessException.Kind.UNAUTHENTICATED,
-                    "TELEGRAM_TOKEN_USED",
-                    "Telegram tokeni allaqachon ishlatilgan");
+        LoginRequest request =
+                requests.save(LoginRequest.open(phone, now, properties.loginRequestTtl()));
+        Optional<User> known =
+                users.findFirstByPhoneOrderByCreatedAtDesc(phone)
+                        .filter(user -> directCodeAllowed(user, now));
+        return new OpenedRequest(request, known.map(user -> issueDirectCode(request, user)));
+    }
+
+    /**
+     * Raqamni kim yozgani hali noma'lum: cheklov begona odam raqam egasiga xabar yog'dirishini va
+     * kodni taxmin qilishini to'xtatadi. Cheklovdan keyin ham bot orqali kirsa bo'ladi.
+     */
+    private boolean directCodeAllowed(User user, Instant now) {
+        users.lock(user.id());
+        int sent =
+                requests.countByPhoneAndSentDirectlyTrueAndCreatedAtAfter(
+                        user.phone(), now.minus(DIRECT_CODE_WINDOW));
+        return sent < properties.directCodesPerDay();
+    }
+
+    private BotMessage issueDirectCode(LoginRequest request, User user) {
+        String code = LoginCodes.next();
+        request.issueDirectCode(user.telegramAccount(), LoginCodes.hash(request.id(), code));
+        return new BotMessage(
+                user.telegramAccount().subject(), messages.code(code, user.language().locale()));
+    }
+
+    private Optional<TokenPair> tryCode(UUID requestId, String code) {
+        Instant now = clock.instant();
+        LoginRequest request =
+                requests.lock(requestId)
+                        .filter(found -> found.isOpen(now, properties.maxCodeAttempts()))
+                        .orElseThrow(LoginService::requestExpired);
+        if (!request.tryCode(LoginCodes.hash(requestId, code), now)) {
+            return Optional.empty();
         }
+        return Optional.of(openSession(request.account(), now));
+    }
+
+    private TokenPair openSession(TelegramAccount account, Instant now) {
         User user =
                 users.findByTelegramSubject(account.subject())
                         .orElseGet(() -> users.save(User.register(account, now)));
@@ -64,4 +125,22 @@ public class LoginService {
         }
         return sessions.open(user);
     }
+
+    private static BusinessException botUnavailable() {
+        return new BusinessException(
+                BusinessException.Kind.UNAVAILABLE,
+                "TELEGRAM_BOT_UNAVAILABLE",
+                "Telegram bot hozir ishlamayapti");
+    }
+
+    private static BusinessException requestExpired() {
+        return new BusinessException(
+                BusinessException.Kind.CONFLICT,
+                "LOGIN_REQUEST_EXPIRED",
+                "Kirish so'rovi eskirgan, qaytadan boshlang");
+    }
+
+    private record BotMessage(String chatId, String text) {}
+
+    private record OpenedRequest(LoginRequest request, Optional<BotMessage> message) {}
 }

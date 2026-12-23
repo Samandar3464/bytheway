@@ -4,9 +4,10 @@ spring.datasource:
   password: unused
 app:
   auth:
-    telegram-client-id: "12345"
     jwt-secret: dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQh
     admin-phones: "+998900000001"
+  # Testlar Telegram'ga chiqmaydi, botning o'rnini FakeLoginBot bosadi
+  telegram-bot.token: ""
   driver.documents-dir: build/test-documents
   # Tig'iz soat yetib borish vaqtini o'zgartiradi, testlar esa istalgan soatda ishga tushadi.
   # Tig'iz soat hisobining o'zini TrafficTest tekshiradi.

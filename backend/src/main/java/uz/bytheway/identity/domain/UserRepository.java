@@ -13,6 +13,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByTelegramSubject(String telegramSubject);
 
+    /** Raqam boshqa odamga o'tgan bo'lishi mumkin, shuning uchun eng yangi hisob olinadi. */
+    Optional<User> findFirstByPhoneOrderByCreatedAtDesc(String phone);
+
     boolean existsByIdAndStatus(UUID id, UserStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
