@@ -9,7 +9,8 @@ public enum Signal {
     BOOKING_UPDATED(false),
     DRIVER_DEPARTED(true),
     PASSENGER_FOUND(true),
-    MATCH_FOUND(true);
+    MATCH_FOUND(true),
+    DRIVER_REVIEWED(false);
 
     private final boolean pushed;
 
