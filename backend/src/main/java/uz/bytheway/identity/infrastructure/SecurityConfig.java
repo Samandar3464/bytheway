@@ -3,6 +3,7 @@ package uz.bytheway.identity.infrastructure;
 import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,6 +20,26 @@ import uz.bytheway.identity.domain.UserStatus;
 
 @Configuration
 class SecurityConfig {
+
+    /** Skript faqat o'zimizdan va Telegram'dan, hujjat rasmlari esa blob orqali ochiladi. */
+    private static final String ADMIN_PANEL_POLICY =
+            "default-src 'none'; script-src 'self' https://oauth.telegram.org; style-src 'self';"
+                    + " connect-src 'self'; img-src 'self' blob:; base-uri 'none';"
+                    + " form-action 'none'; frame-ancestors 'none'";
+
+    /** Sahifaning o'zi ochiq, undagi ma'lumot /api/v1/admin/** orqali himoyalangan. */
+    @Bean
+    @Order(1)
+    SecurityFilterChain adminPanelSecurity(HttpSecurity http) throws Exception {
+        return http.securityMatcher("/admin", "/admin/**")
+                .sessionManagement(
+                        session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+                .headers(headers ->
+                        headers.contentSecurityPolicy(
+                                policy -> policy.policyDirectives(ADMIN_PANEL_POLICY)))
+                .build();
+    }
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, UserRepository users) throws Exception {

@@ -22,6 +22,10 @@ Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bi
 `TELEGRAM_CLIENT_ID` @BotFather'da bot yaratib, Login Widget sozlamalaridan olinadi.
 Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida administrator huquqini oladi.
 
+## Admin panel
+
+`http://localhost:8080/admin/`: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram orqali, telefon `ADMIN_PHONES` da bo'lishi kerak. @BotFather'dagi Login Widget ro'yxatiga panel manzilini qo'shing.
+
 ## Testlar
 
 Docker ishlab turishi kerak, testlar haqiqiy PostgreSQL'da o'tadi.
