@@ -633,4 +633,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get myLocationNotFound =>
       'Не удалось определить местоположение, попробуйте ещё раз';
+
+  @override
+  String get openInMaps => 'Открыть в Картах';
 }

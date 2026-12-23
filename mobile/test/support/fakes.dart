@@ -55,7 +55,7 @@ class FakeMapService implements MapService {
     openedAt = initial;
     this.camera = camera;
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: Alignment.bottomCenter,
       child: TextButton(
         onPressed: () => onCenterChanged(next),
         child: const Text('xaritani surish'),
