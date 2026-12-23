@@ -98,11 +98,11 @@ void main() {
       });
     await openOffers(tester);
     expect(find.textContaining('Javobingiz kutilmoqda'), findsOneWidget);
-    expect(find.text('+998907654321'), findsNothing);
+    expect(find.text('+998 90 765 43 21'), findsNothing);
 
     await tapText(tester, 'Qabul qilish');
 
-    expect(find.text('+998907654321'), findsOneWidget);
+    expect(find.text('+998 90 765 43 21'), findsOneWidget);
     expect(find.textContaining('01A123BC'), findsOneWidget);
   });
 
@@ -174,6 +174,6 @@ void main() {
     await tapText(tester, 'Bekor qilish');
     await tapText(tester, 'Ha, bekor qilish');
     expect(find.textContaining('Bekor qilingan'), findsOneWidget);
-    expect(find.text('+998907654321'), findsNothing);
+    expect(find.text('+998 90 765 43 21'), findsNothing);
   });
 }

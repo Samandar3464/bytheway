@@ -3,10 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/state_message.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/ride_request.dart';
 import 'ride_request_view_models.dart';
@@ -18,19 +24,39 @@ class RideRequestsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final requests = ref.watch(rideRequestsProvider);
+    void findDriver() => context.push(Routes.newRideRequest);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myRequests)),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null, // bo'limlar birga ochiq turadi, teglar to'qnashadi
-        icon: const Icon(Icons.search),
-        label: Text(l10n.findDriver),
-        onPressed: () => context.push(Routes.newRideRequest),
+      appBar: AppBar(
+        title: Text(
+          l10n.myRequests,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
       ),
+      // Bo'sh ro'yxatda shu tugma ekran o'rtasida turadi.
+      floatingActionButton: requests.value?.isEmpty ?? false
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: null, // bo'limlar birga ochiq turadi, teglar to'qnashadi
+              icon: const Icon(Icons.search),
+              label: Text(l10n.findDriver),
+              onPressed: findDriver,
+            ),
       body: AsyncView(
-        value: ref.watch(rideRequestsProvider),
+        value: requests,
         onRetry: () => ref.invalidate(rideRequestsProvider),
         builder: (requests) => RefreshableList(
-          emptyText: l10n.noRequests,
+          empty: StateMessage(
+            icon: Icons.alt_route,
+            title: l10n.noRequests,
+            hint: l10n.noRequestsHint,
+            action: FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+              icon: const Icon(Icons.search),
+              label: Text(l10n.findDriver),
+              onPressed: findDriver,
+            ),
+          ),
           onRefresh: () => ref.refresh(rideRequestsProvider.future),
           children: [
             for (final request in requests) _RequestCard(request: request),
@@ -58,27 +84,42 @@ class _RequestCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final open = request.status == RideRequestStatus.open;
-    final status = switch (request.status) {
-      RideRequestStatus.open => l10n.requestOpen,
-      RideRequestStatus.matched => l10n.requestMatched,
-      RideRequestStatus.expired => l10n.requestExpired,
-      RideRequestStatus.cancelled => l10n.cancelled,
+    final (status, tone) = switch (request.status) {
+      RideRequestStatus.open => (l10n.requestOpen, StatusTone.waiting),
+      RideRequestStatus.matched => (l10n.requestMatched, StatusTone.success),
+      RideRequestStatus.expired => (l10n.requestExpired, StatusTone.neutral),
+      RideRequestStatus.cancelled => (l10n.cancelled, StatusTone.error),
     };
-    return Card(
-      child: ListTile(
-        title: Text(
-          '${formatTime(request.departAt)} · '
-          '${formatPrice(l10n, request.pricePerPerson)}',
+    return AppCard(
+      onTap: open ? () => context.push(Routes.matches(request.id)) : null,
+      faded: !open && request.status != RideRequestStatus.matched,
+      children: [
+        CardHeader(
+          title: formatTime(request.departAt),
+          price: PriceTag(request.pricePerPerson, active: open),
+          details: [
+            Wrap(
+              spacing: AppSpacing.small,
+              runSpacing: AppSpacing.tiny,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                StatusBadge(status, tone: tone),
+                Text(l10n.peopleCount(request.partySize)),
+              ],
+            ),
+          ],
         ),
-        subtitle: Text('$status · ${l10n.peopleCount(request.partySize)}'),
-        onTap: open ? () => context.push(Routes.matches(request.id)) : null,
-        trailing: open
-            ? TextButton(
+        if (open)
+          CardFooter(
+            children: [
+              OutlinedButton(
+                style: ButtonStyles.danger(context),
                 onPressed: () => _cancel(context, ref),
                 child: Text(l10n.cancel),
-              )
-            : null,
-      ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

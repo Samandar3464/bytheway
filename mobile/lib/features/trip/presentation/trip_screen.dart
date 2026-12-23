@@ -5,16 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../app/theme.dart';
 import '../../../core/location/location_source.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../booking/domain/booking.dart';
 import '../../booking/presentation/bookings_view_model.dart';
 import '../domain/trip.dart';
 import 'ride_card.dart';
-import 'trip_status_text.dart';
+import 'trip_status_badge.dart';
 import 'trip_view_models.dart';
 
 /// Haydovchining bitta safari: boshlash, yo'lovchilarni belgilash, yakunlash.
@@ -52,34 +55,56 @@ class _TripBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Column(
       children: [
-        ListTile(
-          title: Text(
-            '${formatTime(trip.departAt)} · '
-            '${formatPrice(l10n, trip.pricePerPerson)}',
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.medium,
+            AppSpacing.medium,
+            AppSpacing.medium,
+            0,
           ),
-          subtitle: Text(tripStatusText(l10n, trip.status)),
+          child: AppCard(
+            children: [
+              CardHeader(
+                title: formatTime(trip.departAt),
+                price: PriceTag(trip.pricePerPerson, active: trip.isOpen),
+                details: [tripStatusBadge(l10n, trip.status)],
+              ),
+              if (trip.isOpen) _TripActions(trip: trip),
+            ],
+          ),
         ),
-        if (trip.isOpen) _TripActions(trip: trip),
         Expanded(
           child: AsyncView(
             value: ref.watch(bookingsProvider),
             onRetry: () => ref.invalidate(bookingsProvider),
-            builder: (bookings) => RefreshableList(
-              emptyText: l10n.noTripPassengers,
-              onRefresh: () => ref.refresh(bookingsProvider.future),
-              children: [
-                for (final booking in _ridesOf(bookings))
-                  RideCard(
-                    booking: booking,
-                    onTheWay: trip.status == TripStatus.active,
-                  ),
-              ],
-            ),
+            builder: (bookings) {
+              final rides = _ridesOf(bookings);
+              final onTheWay = trip.status == TripStatus.active;
+              final next = onTheWay ? _nextPickup(rides) : null;
+              return RefreshableList(
+                empty: StateMessage(
+                  icon: Icons.hail,
+                  title: l10n.noTripPassengers,
+                ),
+                onRefresh: () => ref.refresh(bookingsProvider.future),
+                children: [
+                  for (final ride in rides)
+                    RideCard(
+                      booking: ride,
+                      onTheWay: onTheWay,
+                      isNext: ride == next,
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ],
     );
   }
+
+  Booking? _nextPickup(List<Booking> rides) =>
+      rides.where((ride) => ride.status == BookingStatus.accepted).firstOrNull;
 
   /// Yo'l bo'yicha tartibda, bekor qilinganlarsiz.
   List<Booking> _ridesOf(List<Booking> bookings) => [
@@ -130,24 +155,22 @@ class _TripActionsState extends ConsumerState<_TripActions> {
     final trips = ref.read(tripsProvider.notifier);
     final id = widget.trip.id;
     final active = widget.trip.status == TripStatus.active;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-      child: Column(
-        spacing: AppSpacing.small,
-        children: [
-          FilledButton(
-            onPressed: _busy
-                ? null
-                : () => _run(active ? () => trips.complete(id) : _start),
-            child: Text(active ? l10n.completeTrip : l10n.startTrip),
-          ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.hail),
-            label: Text(l10n.matchingPassengers),
-            onPressed: () => context.push(Routes.passengers(id)),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.cardGap,
+      children: [
+        FilledButton(
+          onPressed: _busy
+              ? null
+              : () => _run(active ? () => trips.complete(id) : _start),
+          child: Text(active ? l10n.completeTrip : l10n.startTrip),
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.hail),
+          label: Text(l10n.matchingPassengers),
+          onPressed: () => context.push(Routes.passengers(id)),
+        ),
+      ],
     );
   }
 }

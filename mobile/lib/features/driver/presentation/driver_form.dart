@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/widgets/count_field.dart';
+import '../../../core/widgets/labeled_field.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/driver_verification.dart';
@@ -73,24 +75,37 @@ class _DriverFormState extends ConsumerState<DriverForm> {
       child: Column(
         spacing: AppSpacing.medium,
         children: [
-          _textField(_model, l10n.vehicleModel, maxLength: 60),
+          _textField(
+            _model,
+            l10n.vehicleModel,
+            hint: l10n.vehicleModelHint,
+            maxLength: 60,
+          ),
           _textField(
             _plate,
             l10n.vehiclePlate,
+            hint: '01 A 123 BC',
             maxLength: 15,
             capitalization: TextCapitalization.characters,
             validator: (value) =>
                 _platePattern.hasMatch(value) ? null : l10n.plateInvalid,
           ),
-          _textField(_color, l10n.vehicleColor, maxLength: 30),
-          DropdownButtonFormField(
-            initialValue: _seats,
-            decoration: InputDecoration(labelText: l10n.vehicleSeats),
-            items: [
-              for (var seats = 1; seats <= _maxSeats; seats++)
-                DropdownMenuItem(value: seats, child: Text('$seats')),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.small,
+            children: [
+              Expanded(
+                child: _textField(_color, l10n.vehicleColor, maxLength: 30),
+              ),
+              Expanded(
+                child: CountField(
+                  label: l10n.vehicleSeats,
+                  value: _seats,
+                  max: _maxSeats,
+                  onChanged: (seats) => _seats = seats,
+                ),
+              ),
             ],
-            onChanged: (value) => _seats = value!,
           ),
           PhotoField(
             label: l10n.driverLicense,
@@ -113,19 +128,23 @@ class _DriverFormState extends ConsumerState<DriverForm> {
     TextEditingController controller,
     String label, {
     required int maxLength,
+    String? hint,
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String value)? validator,
   }) {
     final l10n = AppLocalizations.of(context);
-    return TextFormField(
-      controller: controller,
-      maxLength: maxLength,
-      textCapitalization: capitalization,
-      decoration: InputDecoration(labelText: label, counterText: ''),
-      validator: (value) {
-        final text = value!.trim();
-        return text.isEmpty ? l10n.fieldRequired : validator?.call(text);
-      },
+    return LabeledField(
+      label: label,
+      child: TextFormField(
+        controller: controller,
+        maxLength: maxLength,
+        textCapitalization: capitalization,
+        decoration: InputDecoration(hintText: hint, counterText: ''),
+        validator: (value) {
+          final text = value!.trim();
+          return text.isEmpty ? l10n.fieldRequired : validator?.call(text);
+        },
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/widgets/labeled_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/phone_number.dart';
 import 'login_view_model.dart';
@@ -36,20 +37,24 @@ class _PhoneFormState extends ConsumerState<PhoneForm> {
       key: _form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.medium,
+        spacing: AppSpacing.section,
         children: [
-          TextFormField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            decoration: InputDecoration(
-              labelText: l10n.loginPhone,
-              hintText: '90 123 45 67',
-              helperText: l10n.loginHint,
+          LabeledField(
+            label: l10n.loginPhone,
+            child: TextFormField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              decoration: InputDecoration(
+                hintText: '+998 90 123 45 67',
+                prefixIcon: const Icon(Icons.phone_outlined),
+                helperText: l10n.loginHint,
+              ),
+              validator: (text) => parsePhone(text ?? '') == null
+                  ? l10n.loginPhoneInvalid
+                  : null,
+              onFieldSubmitted: (_) => _submit(),
             ),
-            validator: (text) =>
-                parsePhone(text ?? '') == null ? l10n.loginPhoneInvalid : null,
-            onFieldSubmitted: (_) => _submit(),
           ),
           ProgressButton(
             text: l10n.loginGetCode,

@@ -3,16 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../app/theme.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../driver/domain/driver_verification.dart';
 import '../../driver/presentation/driver_view_model.dart';
 import '../domain/trip.dart';
-import 'trip_status_text.dart';
+import 'trip_status_badge.dart';
 import 'trip_view_models.dart';
 
 /// Haydovchi bo'limi. Tasdiqlanmagan odamga e'lon o'rniga ariza ko'rinadi.
@@ -25,7 +28,12 @@ class TripsScreen extends ConsumerWidget {
     final verification = ref.watch(driverProvider);
     final approved = verification.value?.status == VerificationStatus.approved;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myTrips)),
+      appBar: AppBar(
+        title: Text(
+          l10n.myTrips,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+      ),
       floatingActionButton: approved
           ? FloatingActionButton.extended(
               heroTag: null, // bo'limlar birga ochiq turadi, teglar to'qnashadi
@@ -37,30 +45,16 @@ class TripsScreen extends ConsumerWidget {
       body: AsyncView(
         value: verification,
         onRetry: () => ref.invalidate(driverProvider),
-        builder: (_) => approved ? const _TripList() : const _BecomeDriver(),
-      ),
-    );
-  }
-}
-
-class _BecomeDriver extends StatelessWidget {
-  const _BecomeDriver();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.large),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: AppSpacing.medium,
-        children: [
-          Text(l10n.driverApprovalNeeded, textAlign: TextAlign.center),
-          FilledButton(
-            onPressed: () => context.push(Routes.driver),
-            child: Text(l10n.driverApplication),
-          ),
-        ],
+        builder: (_) => approved
+            ? const _TripList()
+            : StateMessage(
+                icon: Icons.verified_user_outlined,
+                title: l10n.driverApprovalNeeded,
+                action: FilledButton(
+                  onPressed: () => context.push(Routes.driver),
+                  child: Text(l10n.driverApplication),
+                ),
+              ),
       ),
     );
   }
@@ -74,7 +68,10 @@ class _TripList extends ConsumerWidget {
     value: ref.watch(tripsProvider),
     onRetry: () => ref.invalidate(tripsProvider),
     builder: (trips) => RefreshableList(
-      emptyText: AppLocalizations.of(context).noTrips,
+      empty: StateMessage(
+        icon: Icons.directions_car_outlined,
+        title: AppLocalizations.of(context).noTrips,
+      ),
       onRefresh: () => ref.refresh(tripsProvider.future),
       children: [for (final trip in trips) _TripCard(trip: trip)],
     ),
@@ -97,24 +94,42 @@ class _TripCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        title: Text(
-          '${formatTime(trip.departAt)} · '
-          '${formatPrice(l10n, trip.pricePerPerson)}',
+    final active = trip.status == TripStatus.active;
+    void open() => context.push(Routes.trip(trip.id));
+    return AppCard(
+      onTap: trip.isOpen ? open : null,
+      highlighted: active,
+      faded: trip.status == TripStatus.cancelled,
+      children: [
+        CardHeader(
+          title: formatTime(trip.departAt),
+          price: PriceTag(trip.pricePerPerson, active: trip.isOpen),
+          details: [
+            tripStatusBadge(l10n, trip.status),
+            Text(
+              '${l10n.seatsCount(trip.seats)} · '
+              '${l10n.radiusValue(trip.radiusKm)}',
+            ),
+          ],
         ),
-        subtitle: Text(
-          '${tripStatusText(l10n, trip.status)} · ${l10n.seatsCount(trip.seats)} · '
-          '${l10n.radiusValue(trip.radiusKm)}',
-        ),
-        onTap: trip.isOpen ? () => context.push(Routes.trip(trip.id)) : null,
-        trailing: trip.status == TripStatus.planned
-            ? TextButton(
-                onPressed: () => _cancel(context, ref),
-                child: Text(l10n.cancel),
-              )
-            : null,
-      ),
+        if (trip.isOpen)
+          CardFooter(
+            children: [
+              if (active)
+                FilledButton(
+                  style: ButtonStyles.compact(context),
+                  onPressed: open,
+                  child: Text(l10n.openTrip),
+                )
+              else
+                OutlinedButton(
+                  style: ButtonStyles.danger(context),
+                  onPressed: () => _cancel(context, ref),
+                  child: Text(l10n.cancel),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

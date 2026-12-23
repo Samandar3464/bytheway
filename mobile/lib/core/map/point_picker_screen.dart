@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../link/external_link.dart';
 import '../location/location_source.dart';
+import '../widgets/button_styles.dart';
 import '../widgets/messages.dart';
 import 'geo_point.dart';
 import 'map_camera.dart';
@@ -44,7 +45,6 @@ class PointPickerScreen extends ConsumerStatefulWidget {
 }
 
 class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
-  static const _pinSize = 48.0;
   static const _mapButtonSize = Size(0, 40);
 
   final _camera = MapCamera();
@@ -112,28 +112,24 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
                       onCenterChanged: (point) => _center = point,
                     ),
               ),
-              // Belgining uchi, ya'ni pastki qirrasi xarita markaziga tushadi.
-              IgnorePointer(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: _pinSize),
-                  child: Icon(
-                    Icons.location_on,
-                    size: _pinSize,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                ),
-              ),
+              const IgnorePointer(child: _CenterPin()),
               // Yandex bepul shartlari (4.1.3.3) bu tugmani talab qiladi, MapKit
               // uni o'zi chizmaydi. Ustiga boshqa element qo'yilmaydi.
               Positioned(
                 top: AppSpacing.small,
                 left: AppSpacing.small,
-                child: FilledButton.tonal(
-                  style: FilledButton.styleFrom(minimumSize: _mapButtonSize),
+                child: FilledButton.icon(
+                  style: ButtonStyles.tonal(context).merge(
+                    FilledButton.styleFrom(
+                      minimumSize: _mapButtonSize,
+                      textStyle: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                  icon: const Icon(Icons.open_in_new, size: 18),
                   onPressed: () => ref.read(externalLinkProvider)(
                     yandexMapsViewLink(_center),
                   ),
-                  child: Text(AppLocalizations.of(context).openInMaps),
+                  label: Text(AppLocalizations.of(context).openInMaps),
                 ),
               ),
               // Yon tomonda: pastki burchaklarda Yandex logotipi turadi.
@@ -148,16 +144,61 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
           ),
         ),
         // Tugma xaritadan tashqarida: Yandex logotipi yopilmasligi shart.
-        SafeArea(
-          minimum: const EdgeInsets.all(AppSpacing.medium),
-          child: FilledButton(
-            onPressed: () => Navigator.pop(context, _center),
-            child: Text(AppLocalizations.of(context).choosePoint),
+        ColoredBox(
+          color: Theme.of(context).colorScheme.card,
+          child: SafeArea(
+            minimum: const EdgeInsets.all(AppSpacing.medium),
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, _center),
+              child: Text(AppLocalizations.of(context).choosePoint),
+            ),
           ),
         ),
       ],
     ),
   );
+}
+
+/// Doira tagidagi nuqta aynan xarita markazida, ya'ni tanlanadigan joyda.
+class _CenterPin extends StatelessWidget {
+  const _CenterPin();
+
+  static const _circleSize = 40.0;
+  static const _dotSize = 8.0;
+  static const _gap = AppSpacing.tiny;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: _circleSize + _gap),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: _gap,
+        children: [
+          Container(
+            width: _circleSize,
+            height: _circleSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.primary,
+              border: Border.all(color: colors.card, width: 2),
+            ),
+            child: Icon(Icons.location_on, color: colors.onPrimary),
+          ),
+          Container(
+            width: _dotSize,
+            height: _dotSize,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              // Xarita ikkala mavzuda ham och rangda bo'lishi mumkin.
+              color: Colors.black54,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MyLocationButton extends StatelessWidget {
@@ -168,6 +209,12 @@ class _MyLocationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FloatingActionButton(
+    backgroundColor: Theme.of(context).colorScheme.card,
+    foregroundColor: Theme.of(context).colorScheme.primary,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    ),
     tooltip: AppLocalizations.of(context).myLocation,
     onPressed: isLocating ? null : onPressed,
     child: isLocating

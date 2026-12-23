@@ -5,6 +5,7 @@ import '../../../app/config.dart';
 import '../../../app/theme.dart';
 import '../../../core/map/geo_point.dart';
 import '../../../core/map/point_field.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/count_field.dart';
 import '../../../core/widgets/departure_field.dart';
 import '../../../core/widgets/messages.dart';
@@ -120,18 +121,29 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                 PointField(
                   label: l10n.endPoint,
                   value: _end,
+                  isDestination: true,
                   mapCenter: _start ?? AppConfig.defaultMapCenter,
                   onChanged: (point) => setState(() => _end = point),
                 ),
-                DepartureField(
-                  value: _departAt,
-                  onChanged: (time) => setState(() => _departAt = time),
-                ),
-                CountField(
-                  label: l10n.freeSeats,
-                  value: _seats,
-                  max: vehicleSeats,
-                  onChanged: (seats) => _seats = seats,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSpacing.small,
+                  children: [
+                    Expanded(
+                      child: DepartureField(
+                        value: _departAt,
+                        onChanged: (time) => setState(() => _departAt = time),
+                      ),
+                    ),
+                    Expanded(
+                      child: CountField(
+                        label: l10n.freeSeats,
+                        value: _seats,
+                        max: vehicleSeats,
+                        onChanged: (seats) => _seats = seats,
+                      ),
+                    ),
+                  ],
                 ),
                 _RadiusField(
                   value: _radiusKm,
@@ -198,10 +210,21 @@ class _RadiusField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final theme = Theme.of(context);
+    return AppCard(
       children: [
-        Text(l10n.radiusValue(value)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(l10n.radius, style: theme.textTheme.labelMedium),
+            Text(
+              l10n.kilometers(value),
+              style: theme.textTheme.titleMedium!.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
         Slider(
           value: value,
           min: _min,
@@ -210,7 +233,12 @@ class _RadiusField extends StatelessWidget {
           label: l10n.radiusValue(value),
           onChanged: onChanged,
         ),
-        Text(l10n.radiusHint, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          l10n.radiusHint,
+          style: theme.textTheme.bodyMedium!.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }

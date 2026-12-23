@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme.dart';
+import '../../../core/widgets/dialog_buttons.dart';
+import '../../../core/widgets/labeled_field.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/api_feedback_repository.dart';
@@ -63,48 +66,51 @@ class _ComplaintDialogState extends State<_ComplaintDialog> {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(l10n.complain),
-      content: Form(
-        key: _form,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<ComplaintReason>(
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.complaintReason),
-                items: [
-                  for (final reason in ComplaintReason.values)
-                    DropdownMenuItem(
-                      value: reason,
-                      child: Text(_reasonText(l10n, reason)),
-                    ),
-                ],
-                onChanged: (reason) => _reason = reason,
-                validator: (reason) =>
-                    reason == null ? l10n.fieldRequired : null,
-              ),
-              TextFormField(
-                controller: _comment,
-                maxLength: _maxCommentLength,
-                minLines: 1,
-                maxLines: 4,
-                decoration: InputDecoration(labelText: l10n.whatHappened),
-                validator: (text) =>
-                    _reason == ComplaintReason.other && text!.trim().isEmpty
-                    ? l10n.fieldRequired
-                    : null,
-              ),
-            ],
+      content: DialogContent(
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.medium,
+              children: [
+                LabeledField(
+                  label: l10n.complaintReason,
+                  child: DropdownButtonFormField<ComplaintReason>(
+                    isExpanded: true,
+                    icon: const Icon(Icons.expand_more),
+                    items: [
+                      for (final reason in ComplaintReason.values)
+                        DropdownMenuItem(
+                          value: reason,
+                          child: Text(_reasonText(l10n, reason)),
+                        ),
+                    ],
+                    onChanged: (reason) => _reason = reason,
+                    validator: (reason) =>
+                        reason == null ? l10n.fieldRequired : null,
+                  ),
+                ),
+                LabeledField(
+                  label: l10n.whatHappened,
+                  child: TextFormField(
+                    controller: _comment,
+                    maxLength: _maxCommentLength,
+                    minLines: 3,
+                    maxLines: 4,
+                    decoration: InputDecoration(hintText: l10n.detailsHint),
+                    validator: (text) =>
+                        _reason == ComplaintReason.other && text!.trim().isEmpty
+                        ? l10n.fieldRequired
+                        : null,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.back),
-        ),
-        FilledButton(onPressed: _submit, child: Text(l10n.submit)),
-      ],
+      actions: [DialogButtons(submitText: l10n.submit, onSubmit: _submit)],
     );
   }
 }

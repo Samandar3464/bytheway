@@ -6,11 +6,15 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../app/theme.dart';
 import '../../../core/session/session_controller.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/button_styles.dart';
+import '../../../core/widgets/formats.dart';
+import '../../../core/widgets/labeled_field.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../feedback/presentation/feedback_view_models.dart';
-import '../../feedback/presentation/rating_text.dart';
+import '../../feedback/presentation/rating_line.dart';
 import '../domain/profile.dart';
 import 'profile_view_model.dart';
 
@@ -22,10 +26,14 @@ class ProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.profile),
+        title: Text(
+          l10n.profile,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         actions: [
           IconButton(
             tooltip: l10n.logout,
+            color: Theme.of(context).colorScheme.error,
             icon: const Icon(Icons.logout),
             onPressed: ref.read(sessionProvider.notifier).end,
           ),
@@ -84,61 +92,137 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final photoUrl = widget.profile.photoUrl;
     return Form(
       key: _form,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.medium),
         children: [
-          Center(
-            child: CircleAvatar(
-              radius: 44,
-              foregroundImage: photoUrl == null ? null : NetworkImage(photoUrl),
-              child: const Icon(Icons.person, size: 44),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          ListTile(
-            leading: const Icon(Icons.phone),
-            title: Text(widget.profile.phone),
-            subtitle: Text(l10n.phone),
-          ),
-          const _MyRating(),
-          const SizedBox(height: AppSpacing.small),
-          TextFormField(
-            controller: _name,
-            maxLength: 100,
-            decoration: InputDecoration(labelText: l10n.name),
-            validator: (value) =>
-                value!.trim().isEmpty ? l10n.fieldRequired : null,
-          ),
-          const SizedBox(height: AppSpacing.small),
-          DropdownButtonFormField(
-            initialValue: _language,
-            decoration: InputDecoration(labelText: l10n.language),
-            items: [
-              for (final language in ProfileLanguage.values)
-                DropdownMenuItem(value: language, child: Text(language.title)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.medium,
+            children: [
+              _AccountCard(profile: widget.profile),
+              AppCard(
+                children: [
+                  LabeledField(
+                    label: l10n.name,
+                    child: TextFormField(
+                      controller: _name,
+                      maxLength: 100,
+                      validator: (value) =>
+                          value!.trim().isEmpty ? l10n.fieldRequired : null,
+                    ),
+                  ),
+                  LabeledField(
+                    label: l10n.language,
+                    child: _LanguagePicker(
+                      selected: _language,
+                      onChanged: (language) =>
+                          setState(() => _language = language),
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: _saving ? null : _save,
+                    child: Text(l10n.save),
+                  ),
+                ],
+              ),
+              FilledButton.icon(
+                style: ButtonStyles.tonal(context),
+                icon: const Icon(Icons.directions_car_outlined),
+                label: Text(l10n.becomeDriver),
+                onPressed: () => context.push(Routes.driver),
+              ),
+              AppCard(
+                onTap: () => launchUrl(_mapTerms),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(l10n.mapTerms)),
+                      const Icon(Icons.open_in_new, size: 20),
+                    ],
+                  ),
+                ],
+              ),
             ],
-            onChanged: (value) => _language = value!,
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(l10n.save),
-          ),
-          const SizedBox(height: AppSpacing.large),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.directions_car),
-            label: Text(l10n.becomeDriver),
-            onPressed: () => context.push(Routes.driver),
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          TextButton(
-            onPressed: () => launchUrl(_mapTerms),
-            child: Text(l10n.mapTerms),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Theme.of(context).textTheme;
+    return AppCard(
+      children: [
+        Row(
+          spacing: AppSpacing.cardGap,
+          children: [
+            if (profile.photoUrl case final url?)
+              CircleAvatar(foregroundImage: NetworkImage(url)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.tiny,
+                children: [
+                  Text(
+                    AppLocalizations.of(context).phone,
+                    style: texts.labelSmall,
+                  ),
+                  Text(formatPhone(profile.phone), style: texts.mono),
+                ],
+              ),
+            ),
+            const _MyRating(),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _LanguagePicker extends StatelessWidget {
+  const _LanguagePicker({required this.selected, required this.onChanged});
+
+  final ProfileLanguage selected;
+  final ValueChanged<ProfileLanguage> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: AppSpacing.small,
+    children: [
+      for (final language in ProfileLanguage.values)
+        Expanded(child: _option(context, language)),
+    ],
+  );
+
+  Widget _option(BuildContext context, ProfileLanguage language) {
+    final colors = Theme.of(context).colorScheme;
+    final isSelected = language == selected;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: isSelected,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.badge),
+          ),
+          side: isSelected ? BorderSide(color: colors.primary) : null,
+          backgroundColor: isSelected ? colors.primaryContainer : null,
+          foregroundColor: isSelected
+              ? colors.onPrimaryContainer
+              : colors.onSurfaceVariant,
+        ),
+        icon: isSelected ? const Icon(Icons.check, size: 18) : null,
+        label: Text(language.title),
+        onPressed: () => onChanged(language),
       ),
     );
   }
@@ -151,12 +235,6 @@ class _MyRating extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rating = ref.watch(myRatingProvider);
-    if (!rating.hasValue) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    return ListTile(
-      leading: const Icon(Icons.star),
-      title: Text(ratingText(l10n, rating.value)),
-      subtitle: Text(l10n.rating),
-    );
+    return rating.hasValue ? RatingLine(rating.value) : const SizedBox.shrink();
   }
 }

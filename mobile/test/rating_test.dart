@@ -81,6 +81,6 @@ void main() {
     await app.open(tester);
     await tapText(tester, 'Profil');
 
-    expect(find.text('★ 4,7 (12)'), findsOneWidget);
+    expect(find.textContaining('4,7 (12)'), findsOneWidget);
   });
 }

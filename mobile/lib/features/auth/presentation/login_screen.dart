@@ -24,14 +24,24 @@ class LoginScreen extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.large),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.medium,
+              vertical: AppSpacing.large,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.medium,
               children: [
+                const _Logo(),
+                const SizedBox(height: AppSpacing.small),
                 Text('ByTheWay', style: texts.displaySmall),
-                Text(l10n.loginTitle, style: texts.titleLarge),
-                const SizedBox(height: AppSpacing.medium),
+                const SizedBox(height: AppSpacing.tiny),
+                Text(
+                  l10n.loginTitle,
+                  style: texts.bodyLarge!.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.large),
                 if (started == null)
                   const PhoneForm()
                 else
@@ -40,6 +50,29 @@ class LoginScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  static const _size = 48.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        width: _size,
+        height: _size,
+        decoration: BoxDecoration(
+          color: colors.primaryContainer,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Icon(Icons.directions_car, color: colors.onPrimaryContainer),
       ),
     );
   }

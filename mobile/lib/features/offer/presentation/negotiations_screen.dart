@@ -15,7 +15,10 @@ class NegotiationsScreen extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.negotiations),
+          title: Text(
+            l10n.negotiations,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.offers),

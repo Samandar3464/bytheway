@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/widgets/formats.dart';
+import '../../../core/widgets/icon_line.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/api_booking_repository.dart';
 import '../domain/approach.dart';
@@ -32,9 +34,19 @@ class ApproachLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final approach = ref.watch(_approachProvider(bookingId)).value;
-    return ListTile(
-      leading: const Icon(Icons.directions_car),
-      title: Text(_text(AppLocalizations.of(context), approach)),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.medium,
+        vertical: AppSpacing.small,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.field),
+      ),
+      child: IconLine(
+        icon: Icons.directions_car_outlined,
+        text: _text(AppLocalizations.of(context), approach),
+      ),
     );
   }
 

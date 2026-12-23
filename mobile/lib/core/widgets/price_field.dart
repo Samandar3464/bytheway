@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'labeled_field.dart';
 
 /// Kishi boshiga narx. Tizim narxni cheklamaydi, faqat son ekanini tekshiradi.
 class PriceField extends StatelessWidget {
@@ -15,15 +16,18 @@ class PriceField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextFormField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(_maxDigits),
-      ],
-      decoration: InputDecoration(labelText: l10n.pricePerPerson),
-      validator: (value) => value!.isEmpty ? l10n.fieldRequired : null,
+    return LabeledField(
+      label: l10n.pricePerPerson,
+      child: TextFormField(
+        style: Theme.of(context).textTheme.titleLarge,
+        controller: controller,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(_maxDigits),
+        ],
+        validator: (value) => value!.isEmpty ? l10n.fieldRequired : null,
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'labeled_field.dart';
+
 class CountField extends StatelessWidget {
   const CountField({
     required this.label,
@@ -15,13 +17,16 @@ class CountField extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) => DropdownButtonFormField(
-    initialValue: value,
-    decoration: InputDecoration(labelText: label),
-    items: [
-      for (var count = 1; count <= max; count++)
-        DropdownMenuItem(value: count, child: Text('$count')),
-    ],
-    onChanged: (count) => onChanged(count!),
+  Widget build(BuildContext context) => LabeledField(
+    label: label,
+    child: DropdownButtonFormField(
+      initialValue: value,
+      icon: const Icon(Icons.expand_more),
+      items: [
+        for (var count = 1; count <= max; count++)
+          DropdownMenuItem(value: count, child: Text('$count')),
+      ],
+      onChanged: (count) => onChanged(count!),
+    ),
   );
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'formats.dart';
+import 'labeled_field.dart';
 
 class DepartureField extends StatelessWidget {
   const DepartureField({
@@ -37,12 +38,15 @@ class DepartureField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: () => _pick(context),
-    child: InputDecorator(
-      decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).departAt,
-        prefixIcon: const Icon(Icons.schedule),
+    child: LabeledField(
+      label: AppLocalizations.of(context).departAt,
+      child: InputDecorator(
+        decoration: const InputDecoration(prefixIcon: Icon(Icons.schedule)),
+        child: Text(
+          formatTime(value),
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
       ),
-      child: Text(formatTime(value)),
     ),
   );
 }

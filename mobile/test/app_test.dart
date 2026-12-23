@@ -23,7 +23,7 @@ void main() {
     await enterCode(tester);
     expect(app.backend.sentTo(confirmLoginPath), {'code': '123456'});
     await tapText(tester, 'Profil');
-    expect(find.text('+998901234567'), findsOneWidget);
+    expect(find.text('+998 90 123 45 67'), findsOneWidget);
     expect(app.store.token, 'refresh-1');
 
     await tester.tap(find.byTooltip('Chiqish'));
@@ -109,7 +109,7 @@ void main() {
     app.backend.offline = false;
     await tapText(tester, 'Qayta urinish');
 
-    expect(find.text('+998901234567'), findsOneWidget);
+    expect(find.text('+998 90 123 45 67'), findsOneWidget);
   });
 
   testWidgets('saving Russian language translates the app', (tester) async {
@@ -180,7 +180,8 @@ void main() {
     await tapText(tester, 'Profil');
     await tapText(tester, "Haydovchi bo'lish");
 
-    expect(find.text('Ariza rad etildi: Rasm xira'), findsOneWidget);
+    expect(find.text('Ariza rad etildi'), findsOneWidget);
+    expect(find.text('Sababi: Rasm xira'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Cobalt'), findsOneWidget);
     expect(find.text('Yuborish'), findsOneWidget);
   });

@@ -85,9 +85,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusApproved => 'Вы подтверждены как водитель';
 
   @override
-  String statusRejected(String reason) {
-    return 'Заявка отклонена: $reason';
-  }
+  String get statusRejected => 'Заявка отклонена';
 
   @override
   String get fieldRequired => 'Обязательное поле';
@@ -120,8 +118,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myRequests => 'Мои заявки';
 
   @override
-  String get noRequests =>
-      'Заявок пока нет. Укажите маршрут, и вы увидите подходящих водителей';
+  String get noRequests => 'Заявок пока нет';
+
+  @override
+  String get noRequestsHint =>
+      'Укажите маршрут, и вы увидите подходящих водителей';
 
   @override
   String get findDriver => 'Найти водителя';
@@ -133,8 +134,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get matchingDrivers => 'Подходящие водители';
 
   @override
-  String get noMatches =>
-      'Подходящих водителей пока нет. Потяните вниз, чтобы обновить';
+  String get noMatches => 'Подходящих водителей пока нет';
 
   @override
   String pickupTime(String time) {
@@ -303,7 +303,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bookings => 'Договорённости';
 
   @override
-  String get noOffers => 'Предложений пока нет. Потяните вниз, чтобы обновить';
+  String get noOffers => 'Предложений пока нет';
 
   @override
   String get noBookings => 'Договорённостей пока нет';
@@ -346,8 +346,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bookingNoShow => 'Пассажир не пришёл';
 
   @override
-  String get cancelBookingQuestion =>
-      'Отменить договорённость? Вернуть её нельзя';
+  String get cancelBookingQuestion => 'Отменить договорённость?';
+
+  @override
+  String get cancelBookingHint => 'Вернуть её нельзя';
 
   @override
   String get confirmCancel => 'Да, отменить';
@@ -356,8 +358,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get matchingPassengers => 'Пассажиры по пути';
 
   @override
-  String get noPassengers =>
-      'Подходящих пассажиров пока нет. Потяните вниз, чтобы обновить';
+  String get noPassengers => 'Подходящих пассажиров пока нет';
 
   @override
   String extraDistance(double km) {
@@ -636,4 +637,46 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openInMaps => 'Открыть в Картах';
+
+  @override
+  String get pullToRefresh => 'Потяните вниз, чтобы обновить';
+
+  @override
+  String rejectionReason(String reason) {
+    return 'Причина: $reason';
+  }
+
+  @override
+  String get vehicleModelHint => 'Например: Chevrolet Cobalt';
+
+  @override
+  String get errorNetworkHint => 'Проверьте подключение и попробуйте ещё раз';
+
+  @override
+  String get radius => 'Радиус';
+
+  @override
+  String kilometers(double km) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return '$kmString км';
+  }
+
+  @override
+  String get openTrip => 'Открыть поездку';
+
+  @override
+  String get nextPassenger => 'Следующий пассажир';
+
+  @override
+  String get call => 'Позвонить';
+
+  @override
+  String get detailsHint => 'Опишите подробнее';
+
+  @override
+  String get commentHint => 'Напишите отзыв';
 }
