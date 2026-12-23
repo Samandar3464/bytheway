@@ -269,6 +269,12 @@ abstract class AppLocalizations {
   /// **'Internet aloqasi yo\'q'**
   String get errorNetwork;
 
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In uz, this message translates to:
+  /// **'Juda ko\'p urinish. Birozdan keyin qayta urinib ko\'ring'**
+  String get errorTooManyRequests;
+
   /// No description provided for @errorUnknown.
   ///
   /// In uz, this message translates to:

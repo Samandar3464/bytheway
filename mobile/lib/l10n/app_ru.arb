@@ -29,6 +29,7 @@
   "fieldRequired": "Обязательное поле",
   "plateInvalid": "Неверный номер",
   "errorNetwork": "Нет подключения к интернету",
+  "errorTooManyRequests": "Слишком много попыток. Попробуйте немного позже",
   "errorUnknown": "Произошла ошибка, попробуйте ещё раз",
   "errorBlocked": "Ваш аккаунт заблокирован",
   "errorDocumentFormat": "Отправьте фото в формате JPEG или PNG",

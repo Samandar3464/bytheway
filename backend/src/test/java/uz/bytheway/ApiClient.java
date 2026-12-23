@@ -69,9 +69,15 @@ public class ApiClient {
                 LOGIN_REQUESTS + "/" + requestId + "/confirm", "{\"code\":\"%s\"}".formatted(code));
     }
 
+    /** Har kirish boshqa telefondan: umumiy manzil so'rovlar chegarasiga yetib qolardi. */
     private ResultActions postAnonymously(String path, String body) throws Exception {
+        return postFrom("client-" + UUID.randomUUID(), path, body);
+    }
+
+    public ResultActions postFrom(String address, String path, String body) throws Exception {
         return mvc.perform(
                 MockMvcRequestBuilders.post(path)
+                        .remoteAddress(address)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body));
     }

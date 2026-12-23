@@ -29,6 +29,7 @@
   "fieldRequired": "To'ldirilishi kerak",
   "plateInvalid": "Raqam noto'g'ri",
   "errorNetwork": "Internet aloqasi yo'q",
+  "errorTooManyRequests": "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring",
   "errorUnknown": "Xatolik yuz berdi, qayta urinib ko'ring",
   "errorBlocked": "Hisobingiz bloklangan",
   "errorDocumentFormat": "Faqat JPEG yoki PNG rasm yuboring",

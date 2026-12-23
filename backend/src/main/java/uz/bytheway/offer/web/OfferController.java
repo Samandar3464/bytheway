@@ -21,6 +21,7 @@ import uz.bytheway.offer.application.OfferService;
 import uz.bytheway.offer.application.OfferView;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
+import uz.bytheway.shared.web.RequestLimit;
 
 @RestController
 @RequestMapping("/api/v1/offers")
@@ -42,6 +43,7 @@ class OfferController {
         return PageResponse.from(queries.list(userId, PageRequest.of(page, size)));
     }
 
+    @RequestLimit(RequestLimit.Action.OFFER)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     OfferCreated propose(@CurrentUserId UUID userId, @Valid @RequestBody ProposeRequest request) {
@@ -53,6 +55,7 @@ class OfferController {
                         request.pricePerPerson()));
     }
 
+    @RequestLimit(RequestLimit.Action.OFFER)
     @PostMapping("/{id}/counter")
     @ResponseStatus(HttpStatus.CREATED)
     OfferCreated counter(

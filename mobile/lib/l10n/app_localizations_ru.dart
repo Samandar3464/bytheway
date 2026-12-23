@@ -97,6 +97,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorNetwork => 'Нет подключения к интернету';
 
   @override
+  String get errorTooManyRequests =>
+      'Слишком много попыток. Попробуйте немного позже';
+
+  @override
   String get errorUnknown => 'Произошла ошибка, попробуйте ещё раз';
 
   @override

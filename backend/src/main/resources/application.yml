@@ -18,12 +18,20 @@ spring:
     max-request-size: 11MB
 server:
   shutdown: graceful
+  # Nginx ortida ham odamning o'z manzili ko'rinsin, so'rovlar shu bo'yicha cheklanadi
+  forward-headers-strategy: native
   error.include-message: never
 management.endpoint.health.probes.enabled: true
 springdoc:
   api-docs.enabled: ${SWAGGER_ENABLED:false}
   swagger-ui.enabled: ${SWAGGER_ENABLED:false}
 app:
+  request-limits:
+    # Kirmagan odamlar tarmoq manzili bo'yicha sanaladi. Mobil operator ko'p odamni bitta
+    # manzildan chiqaradi, shuning uchun chegara keng.
+    login: { count: 60, per: 10m }
+    listing: { count: 20, per: 1h }
+    offer: { count: 60, per: 1h }
   auth:
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m

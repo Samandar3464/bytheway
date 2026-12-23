@@ -9,6 +9,7 @@ public class BusinessException extends RuntimeException {
         FORBIDDEN,
         NOT_FOUND,
         CONFLICT,
+        TOO_MANY,
         UNAVAILABLE
     }
 
