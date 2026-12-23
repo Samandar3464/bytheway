@@ -111,6 +111,19 @@ class LiveSignalTest {
         assertThat(next(toPassenger)).isEqualTo("{\"type\":\"DRIVER_DEPARTED\"}");
     }
 
+    @Test
+    void tellsApplicantAboutEachDecision() throws Exception {
+        String application = api.applyAsDriver(passenger);
+        BlockingQueue<String> toApplicant = connect(passenger.authorization());
+
+        api.reviewDriver(application, "reject", "{\"reason\":\"Rasm xira\"}")
+                .andExpect(status().isOk());
+        assertThat(next(toApplicant)).isEqualTo("{\"type\":\"DRIVER_REVIEWED\"}");
+
+        api.reviewDriver(api.applyAsDriver(passenger), "approve", "{}").andExpect(status().isOk());
+        assertThat(next(toApplicant)).isEqualTo("{\"type\":\"DRIVER_REVIEWED\"}");
+    }
+
     private BlockingQueue<String> connect(String authorization) {
         BlockingQueue<String> received = new LinkedBlockingQueue<>();
         http.newWebSocketBuilder()

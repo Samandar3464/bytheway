@@ -4,10 +4,12 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.driver.DriverReviewed;
 import uz.bytheway.driver.domain.DocumentType;
 import uz.bytheway.driver.domain.DriverProfile;
 import uz.bytheway.driver.domain.DriverProfileRepository;
@@ -22,16 +24,19 @@ public class VerificationReviewService {
     private final DriverProfileRepository profiles;
     private final DocumentStorage storage;
     private final IdentityApi identity;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     VerificationReviewService(
             DriverProfileRepository profiles,
             DocumentStorage storage,
             IdentityApi identity,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.profiles = profiles;
         this.storage = storage;
         this.identity = identity;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -49,13 +54,18 @@ public class VerificationReviewService {
     public VerificationView approve(UUID verificationId, UUID adminId) {
         DriverProfile profile = find(verificationId);
         profile.approve(adminId, clock.instant());
-        return VerificationView.from(profile);
+        return announce(profile);
     }
 
     @Transactional
     public VerificationView reject(UUID verificationId, UUID adminId, String reason) {
         DriverProfile profile = find(verificationId);
         profile.reject(adminId, reason, clock.instant());
+        return announce(profile);
+    }
+
+    private VerificationView announce(DriverProfile profile) {
+        events.publishEvent(new DriverReviewed(profile.userId()));
         return VerificationView.from(profile);
     }
 

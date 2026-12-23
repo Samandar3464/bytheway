@@ -6,6 +6,7 @@ import '../core/live/live_connection.dart';
 import '../core/live/live_signal.dart';
 import '../core/session/session_controller.dart';
 import '../features/booking/presentation/bookings_view_model.dart';
+import '../features/driver/presentation/driver_view_model.dart';
 import '../features/offer/presentation/offers_view_model.dart';
 import '../features/ride_request/presentation/ride_request_view_models.dart';
 import '../features/trip/presentation/trip_view_models.dart';
@@ -63,6 +64,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       ..invalidate(requestOffersProvider)
       ..invalidate(bookingsProvider)
       ..invalidate(rideRequestsProvider)
+      ..invalidate(driverProvider)
       ..invalidate(tripsProvider)
       ..invalidate(matchesProvider)
       ..invalidate(passengersProvider);
@@ -79,7 +81,9 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       LiveSignal.matchFound => l10n.liveMatchFound,
       LiveSignal.driverDeparted => l10n.liveDriverDeparted,
       LiveSignal.passengerFound => l10n.livePassengerFound,
-      LiveSignal.offerClosed || LiveSignal.bookingUpdated => null,
+      LiveSignal.offerClosed ||
+      LiveSignal.bookingUpdated ||
+      LiveSignal.driverReviewed => null,
     };
     if (text == null) return;
     ScaffoldMessenger.of(context)

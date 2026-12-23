@@ -7,6 +7,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import uz.bytheway.booking.BookingCancelled;
 import uz.bytheway.booking.BookingProgressed;
 import uz.bytheway.booking.DriverDeparted;
+import uz.bytheway.driver.DriverReviewed;
 import uz.bytheway.matching.MatchFound;
 import uz.bytheway.matching.PassengerFound;
 import uz.bytheway.offer.OfferAccepted;
@@ -62,6 +63,12 @@ class SignalListener {
     @TransactionalEventListener
     void on(DriverDeparted event) {
         sender.send(event.passengerId(), Signal.DRIVER_DEPARTED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(DriverReviewed event) {
+        sender.send(event.driverId(), Signal.DRIVER_REVIEWED);
     }
 
     @Async

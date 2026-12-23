@@ -40,6 +40,30 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
+  testWidgets('approved application changes the open profile by itself', (
+    tester,
+  ) async {
+    app.backend.on(
+      'GET',
+      verificationPath,
+      (_) => (200, verificationJson('PENDING')),
+    );
+    await app.open(tester);
+    await becomeDriver(tester);
+    expect(find.textContaining('Arizangiz tekshirilmoqda'), findsOneWidget);
+    app.backend.on(
+      'GET',
+      verificationPath,
+      (_) => (200, verificationJson('APPROVED')),
+    );
+
+    app.live.send(LiveSignal.driverReviewed);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Arizangiz tekshirilmoqda'), findsNothing);
+    expect(find.text('Cobalt · 01A123BC'), findsOneWidget);
+  });
+
   testWidgets('reconnects and catches up after the connection drops', (
     tester,
   ) async {

@@ -89,6 +89,12 @@ public class ApiClient {
     /** Hujjatlarini yuborib, administrator tasdiqlagan haydovchi. */
     public Session loginApprovedDriver() throws Exception {
         Session driver = loginNewUser();
+        reviewDriver(applyAsDriver(driver), "approve", "{}");
+        return driver;
+    }
+
+    /** Haydovchi arizasini yuborib, uning ID'sini qaytaradi. */
+    public String applyAsDriver(Session driver) throws Exception {
         byte[] image = HexFormat.of().parseHex("ffd8ffe000104a46494600");
         String verification =
                 mvc.perform(
@@ -103,9 +109,13 @@ public class ApiClient {
                         .andReturn()
                         .getResponse()
                         .getContentAsString();
-        String id = JsonPath.read(verification, "$.id");
-        post(loginAdmin(), "/api/v1/admin/driver-verifications/" + id + "/approve", "{}");
-        return driver;
+        return JsonPath.read(verification, "$.id");
+    }
+
+    public ResultActions reviewDriver(String verificationId, String decision, String body)
+            throws Exception {
+        String path = "/api/v1/admin/driver-verifications/" + verificationId + "/" + decision;
+        return post(loginAdmin(), path, body);
     }
 
     /** Profil rasmini qo'yib, uning ID'sini qaytaradi. */

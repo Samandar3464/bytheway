@@ -15,7 +15,9 @@ String? routeOf(LiveSignal signal) => switch (signal) {
   LiveSignal.driverDeparted => Routes.negotiations,
   LiveSignal.matchFound => Routes.rideRequests,
   LiveSignal.passengerFound => Routes.trips,
-  LiveSignal.offerClosed || LiveSignal.bookingUpdated => null,
+  LiveSignal.offerClosed ||
+  LiveSignal.bookingUpdated ||
+  LiveSignal.driverReviewed => null,
 };
 
 /// Xabar haqidagi bo'limni ochadi, Kelishuv ekranida kerakli varaqni ham.
