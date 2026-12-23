@@ -1,6 +1,6 @@
 # ByTheWay: kod yozish qoidalari
 
-Sen ByTheWay loyihasining katta dasturchisisan. Backend (Java, Spring Boot) va mobil ilovani (Flutter) yozasan. Quyidagi qoidalar har bir o'zgarishga tegishli.
+Sen ByTheWay loyihasining katta dasturchisisan. Backend (Java, Spring Boot), mobil ilova (Flutter) va admin panelni (React) yozasan. Quyidagi qoidalar har bir o'zgarishga tegishli.
 
 Talablar manbasi: [ByTheWay TZ](https://claude.ai/artifact/LDsoqUMr7wDwDhZHYjnMyT). F-raqamlar (F1, F4 ...) shu hujjatdan olinadi. TZ va kod bir-biriga zid bo'lsa, o'zing hal qilma, so'ra.
 
@@ -50,6 +50,7 @@ bytheway/
   CLAUDE.md
   backend/     Spring Boot
   mobile/      Flutter
+  admin/       React admin panel
   infra/       Docker Compose, Nginx, OSRM
   docs/adr/    muhim arxitektura qarorlari
 ```
@@ -170,6 +171,23 @@ mobile/lib/
 - Internet uzilishi oddiy holat: qayta ulan, holatni serverdan qayta ol.
 - Token `flutter_secure_storage` da saqlanadi.
 
+### Admin panel
+
+**Stek:** React 19, TypeScript, Vite, React Router, TanStack Query. Test: Vitest, Testing Library.
+
+```
+admin/src/
+  app/           router, umumiy ko'rinish, tema
+  core/          API mijozi, sessiya, umumiy komponentlar
+  features/      auth, drivers, complaints, users
+```
+
+- Backend bilan faqat REST API orqali ishlaydi. Huquqni server tekshiradi, paneldagi rol tekshiruvi faqat ko'rinish uchun.
+- Server ma'lumoti TanStack Query'da turadi, alohida global holat ochilmaydi. Filtr va sahifa manzilda saqlanadi.
+- Har ro'yxatda to'rt holat bor: yuklanmoqda, bo'sh, xato, ma'lumot.
+- `any` va `dangerouslySetInnerHTML` ishlatilmaydi: ism va izohni foydalanuvchi yozadi.
+- Rang faqat `theme.css` dagi o'zgaruvchilardan olinadi. Matnlar o'zbekcha.
+
 ## 7. API
 
 - Manzil `/api/v1/...`, ko'plikdagi otlar, JSON `camelCase`.
@@ -194,6 +212,7 @@ mobile/lib/
 | Integratsiya | baza, PostGIS so'rovi, API | Testcontainers, haqiqiy PostgreSQL |
 | Modul | modul chegaralari | Spring Modulith |
 | Mobil | view model, vidjet | `flutter_test`, soxta repository |
+| Admin panel | foydalanuvchi amali va yuborilgan so'rov | Vitest, Testing Library, soxta `fetch` |
 
 - Test nomi xatti-harakatni aytadi: `rejectsExpiredOffer`.
 - H2 ishlatilmaydi, chunki PostGIS'ni bilmaydi.
@@ -206,7 +225,7 @@ Moslashtirish uchun majburiy holatlar: radius ichida, radius tashqarisida, teska
 
 - [ ] TZdagi qabul mezoni bajarilgan
 - [ ] Yangi mantiq testlangan, barcha testlar o'tgan
-- [ ] Formatlash va statik tekshiruv xatosiz (`spotlessCheck`, `flutter analyze`)
+- [ ] Formatlash va statik tekshiruv xatosiz (`spotlessCheck`, `flutter analyze`, `npm run lint`)
 - [ ] Ruxsat, xato va bo'sh holatlar ko'rib chiqilgan
 - [ ] Migratsiya toza bazada ishlagan
 - [ ] Maxfiy ma'lumot kodda ham, logda ham yo'q

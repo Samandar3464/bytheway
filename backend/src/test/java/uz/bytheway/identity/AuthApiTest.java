@@ -45,6 +45,12 @@ class AuthApiTest {
     }
 
     @Test
+    void givesClientIdToVisitorsButKeepsAdminDataClosed() throws Exception {
+        mvc.perform(get("/api/v1/auth/telegram")).andExpect(jsonPath("$.clientId").isNotEmpty());
+        mvc.perform(get("/api/v1/admin/users")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void rejectsSecondUseOfTelegramToken() throws Exception {
         String token = telegram.tokenFor(UUID.randomUUID().toString(), "+998901234567");
 
