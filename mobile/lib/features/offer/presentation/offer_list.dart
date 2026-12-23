@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/button_row.dart';
 import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
@@ -147,34 +148,39 @@ class _OfferActionsState extends ConsumerState<_OfferActions> {
     final id = widget.offer.id;
     final compact = ButtonStyles.compact(context);
     final danger = ButtonStyles.danger(context).merge(compact);
+    if (widget.offer.proposedByMe) {
+      return CardFooter(
+        children: [
+          OutlinedButton(
+            style: danger,
+            onPressed: _busy ? null : () => _run(() => _offers.withdraw(id)),
+            child: Text(l10n.cancel),
+          ),
+        ],
+      );
+    }
+    // Uchta tugma tor ekranda bir qatorga sig'maydi, asosiysi alohida turadi.
     return CardFooter(
-      children: widget.offer.proposedByMe
-          ? [
-              OutlinedButton(
-                style: danger,
-                onPressed: _busy
-                    ? null
-                    : () => _run(() => _offers.withdraw(id)),
-                child: Text(l10n.cancel),
-              ),
-            ]
-          : [
-              OutlinedButton(
-                style: danger,
-                onPressed: _busy ? null : () => _run(() => _offers.reject(id)),
-                child: Text(l10n.reject),
-              ),
-              FilledButton(
-                style: ButtonStyles.tonal(context).merge(compact),
-                onPressed: _busy ? null : _counter,
-                child: Text(l10n.ownPrice),
-              ),
-              FilledButton(
-                style: compact,
-                onPressed: _busy ? null : _accept,
-                child: Text(l10n.accept),
-              ),
-            ],
+      children: [
+        ButtonRow(
+          children: [
+            OutlinedButton(
+              style: danger,
+              onPressed: _busy ? null : () => _run(() => _offers.reject(id)),
+              child: Text(l10n.reject),
+            ),
+            FilledButton(
+              style: ButtonStyles.tonal(context).merge(compact),
+              onPressed: _busy ? null : _counter,
+              child: Text(l10n.ownPrice),
+            ),
+          ],
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _accept,
+          child: Text(l10n.accept),
+        ),
+      ],
     );
   }
 }

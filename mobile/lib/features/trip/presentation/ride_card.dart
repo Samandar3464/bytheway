@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/theme.dart';
 import '../../../core/map/navigator_link.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/button_row.dart';
 import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
@@ -79,7 +80,7 @@ class _RideCardState extends ConsumerState<RideCard> {
         if (booking.status == BookingStatus.completed)
           RateButton(bookingId: booking.id),
         if (target != null)
-          _ButtonRow(
+          ButtonRow(
             children: [
               FilledButton.icon(
                 style: ButtonStyles.tonal(context).merge(_narrowPadding),
@@ -97,7 +98,7 @@ class _RideCardState extends ConsumerState<RideCard> {
             ],
           ),
         if (target != null && widget.onTheWay)
-          _ButtonRow(children: _marks(l10n, booking.status)),
+          ButtonRow(children: _marks(l10n, booking.status)),
       ],
     );
   }
@@ -135,16 +136,4 @@ class _RideCardState extends ConsumerState<RideCard> {
         ];
 
   VoidCallback? _onMark(RideMark mark) => _busy ? null : () => _mark(mark);
-}
-
-class _ButtonRow extends StatelessWidget {
-  const _ButtonRow({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: AppSpacing.small,
-    children: [for (final child in children) Expanded(child: child)],
-  );
 }
