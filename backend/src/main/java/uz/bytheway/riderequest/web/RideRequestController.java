@@ -22,6 +22,7 @@ import uz.bytheway.riderequest.application.RideRequestView;
 import uz.bytheway.shared.GeoPoint;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
+import uz.bytheway.shared.web.RequestLimit;
 
 @RestController
 @RequestMapping("/api/v1/ride-requests")
@@ -33,6 +34,7 @@ class RideRequestController {
         this.service = service;
     }
 
+    @RequestLimit(RequestLimit.Action.LISTING)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     RideRequestView open(@CurrentUserId UUID passengerId, @Valid @RequestBody OpenRequest request) {

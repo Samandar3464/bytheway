@@ -97,6 +97,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errorNetwork => 'Internet aloqasi yo\'q';
 
   @override
+  String get errorTooManyRequests =>
+      'Juda ko\'p urinish. Birozdan keyin qayta urinib ko\'ring';
+
+  @override
   String get errorUnknown => 'Xatolik yuz berdi, qayta urinib ko\'ring';
 
   @override

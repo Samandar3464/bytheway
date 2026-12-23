@@ -33,6 +33,7 @@ String errorText(AppLocalizations l10n, Object error) {
     'NO_SHOW_TOO_EARLY' => l10n.errorNoShowTooEarly,
     'ALREADY_COMPLAINED' => l10n.errorAlreadyComplained,
     'ALREADY_RATED' => l10n.errorAlreadyRated,
+    'TOO_MANY_REQUESTS' => l10n.errorTooManyRequests,
     _ => l10n.errorUnknown,
   };
 }

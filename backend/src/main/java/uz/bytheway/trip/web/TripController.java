@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.shared.GeoPoint;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
+import uz.bytheway.shared.web.RequestLimit;
 import uz.bytheway.trip.application.PublishTrip;
 import uz.bytheway.trip.application.TripService;
 import uz.bytheway.trip.application.TripView;
@@ -34,6 +35,7 @@ class TripController {
         this.service = service;
     }
 
+    @RequestLimit(RequestLimit.Action.LISTING)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     TripView publish(@CurrentUserId UUID driverId, @Valid @RequestBody PublishRequest request) {

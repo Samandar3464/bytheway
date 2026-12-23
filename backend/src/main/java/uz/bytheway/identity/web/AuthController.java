@@ -17,6 +17,7 @@ import uz.bytheway.identity.application.LoginService;
 import uz.bytheway.identity.application.SessionService;
 import uz.bytheway.identity.application.StartedLogin;
 import uz.bytheway.identity.application.TokenPair;
+import uz.bytheway.shared.web.RequestLimit;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -30,12 +31,14 @@ class AuthController {
         this.sessionService = sessionService;
     }
 
+    @RequestLimit(RequestLimit.Action.LOGIN)
     @PostMapping("/login-requests")
     @ResponseStatus(HttpStatus.CREATED)
     StartedLogin startLogin(@Valid @RequestBody StartLoginRequest request) {
         return loginService.start(request.phone());
     }
 
+    @RequestLimit(RequestLimit.Action.LOGIN)
     @PostMapping("/login-requests/{id}/confirm")
     TokenPair confirmLogin(@PathVariable UUID id, @Valid @RequestBody ConfirmLoginRequest request) {
         return loginService.confirm(id, request.code());
