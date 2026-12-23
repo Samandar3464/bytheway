@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:bytheway/core/map/geo_point.dart';
 import 'package:bytheway/core/map/navigator_link.dart';
+import 'package:bytheway/features/trip/presentation/ride_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_harness.dart';
@@ -122,12 +123,40 @@ void main() {
     expect(find.text("Yo'lni ochish"), findsNothing);
   });
 
+  testWidgets('highlights the earliest passenger still to be picked up', (
+    tester,
+  ) async {
+    Map<String, dynamic> ride(String name, String status, int minute) => {
+      ...bookingJson(iAmDriver: true, status: status),
+      'id': name,
+      'counterpartName': name,
+      'pickupAt': DateTime.utc(2030, 1, 10, 4, minute).toIso8601String(),
+    };
+    app.backend.onPage(bookingsPath, [
+      ride('Later', 'ACCEPTED', 30),
+      ride('Next', 'ACCEPTED', 20),
+      ride('Riding', 'PICKED_UP', 10),
+    ]);
+    await openTrip(tester, "Yo'lda");
+
+    final badge = find.text("Keyingi yo'lovchi");
+    expect(badge, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(of: badge, matching: find.byType(RideCard)),
+        matching: find.text('Next'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('planned trip has no marks yet', (tester) async {
     app.backend.onPage(bookingsPath, [bookingJson(iAmDriver: true)]);
     await openTrip(tester, 'Rejalangan');
 
     expect(find.text("Yo'lni ochish"), findsOneWidget);
     expect(find.text('Chiqdi'), findsNothing);
+    expect(find.text("Keyingi yo'lovchi"), findsNothing);
   });
 
   group('passenger', () {

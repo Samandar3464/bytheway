@@ -2,16 +2,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/share/share_sheet.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/button_styles.dart';
+import '../../../core/widgets/dialog_buttons.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/state_message.dart';
+import '../../../core/widgets/vehicle_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../feedback/presentation/complain.dart';
 import '../../feedback/presentation/rate_button.dart';
 import '../domain/booking.dart';
 import 'approach_line.dart';
+import 'booking_status_badge.dart';
 import 'bookings_view_model.dart';
 import 'ride_summary.dart';
 
@@ -23,7 +31,10 @@ class BookingList extends ConsumerWidget {
     value: ref.watch(bookingsProvider),
     onRetry: () => ref.invalidate(bookingsProvider),
     builder: (bookings) => RefreshableList(
-      emptyText: AppLocalizations.of(context).noBookings,
+      empty: StateMessage(
+        icon: Icons.event_available,
+        title: AppLocalizations.of(context).noBookings,
+      ),
       onRefresh: () => ref.refresh(bookingsProvider.future),
       children: [
         for (final booking in bookings) _BookingCard(booking: booking),
@@ -57,70 +68,87 @@ class _BookingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     final phone = booking.counterpartPhone;
     final vehicle = booking.vehicle;
-    return Card(
-      child: Column(
-        children: [
-          ListTile(
-            isThreeLine: true,
-            title: Text(
-              '${booking.counterpartName} · '
-              '${formatPrice(l10n, booking.pricePerPerson)}',
+    return AppCard(
+      faded: booking.status == BookingStatus.cancelled,
+      children: [
+        CardHeader(
+          title: booking.counterpartName,
+          badge: bookingStatusBadge(l10n, booking.status),
+          price: PriceTag(booking.pricePerPerson, active: _isAhead),
+          details: [
+            Text(
+              '${l10n.peopleCount(booking.partySize)} · '
+              '${formatTime(booking.pickupAt)}',
             ),
-            subtitle: Text(
-              '${bookingStatusText(l10n, booking.status)} · ${l10n.peopleCount(booking.partySize)} · '
-              '${formatTime(booking.pickupAt)}\n'
-              '${booking.iAmDriver ? l10n.passenger : '${vehicle.model}, ${vehicle.color}, ${vehicle.plate}'}',
-            ),
-            trailing: booking.status == BookingStatus.accepted
-                ? TextButton(
-                    onPressed: () => _cancel(context, ref),
-                    child: Text(l10n.cancel),
-                  )
-                : null,
-          ),
-          if (!booking.iAmDriver && booking.status == BookingStatus.accepted)
-            ApproachLine(bookingId: booking.id),
-          if (booking.status == BookingStatus.completed)
-            RateButton(bookingId: booking.id),
-          if (phone != null)
-            ListTile(
-              leading: const Icon(Icons.phone),
-              title: Text(phone),
-              onTap: () => launchUrl(Uri(scheme: 'tel', path: phone)),
-            ),
-          OverflowBar(
-            alignment: MainAxisAlignment.end,
-            children: [
-              if (_isAhead)
-                TextButton.icon(
-                  icon: const Icon(Icons.share),
-                  label: Text(l10n.shareRide),
-                  onPressed: () => ref
-                      .read(shareSheetProvider)
-                      .shareText(rideSummary(l10n, booking)),
-                ),
-              TextButton(
-                onPressed: () => complain(context, ref, bookingId: booking.id),
-                child: Text(l10n.complain),
+            if (booking.iAmDriver)
+              Text(l10n.passenger)
+            else
+              VehicleText(
+                description: '${vehicle.model}, ${vehicle.color}',
+                plate: vehicle.plate,
+                style: TextStyle(color: colors.onSurface),
               ),
-            ],
+          ],
+        ),
+        if (!booking.iAmDriver && booking.status == BookingStatus.accepted)
+          ApproachLine(bookingId: booking.id),
+        if (phone != null && _isAhead)
+          FilledButton.icon(
+            icon: const Icon(Icons.phone_outlined),
+            label: Text(formatPhone(phone)),
+            onPressed: () => _call(phone),
           ),
-        ],
-      ),
+        if (booking.status == BookingStatus.completed)
+          RateButton(bookingId: booking.id),
+        CardFooter(
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            if (_isAhead)
+              TextButton.icon(
+                style: _footerButton,
+                icon: const Icon(Icons.share_outlined),
+                label: Text(l10n.shareRide),
+                onPressed: () => ref
+                    .read(shareSheetProvider)
+                    .shareText(rideSummary(l10n, booking)),
+              )
+            else if (phone != null)
+              TextButton.icon(
+                style: _footerButton.merge(_muted(colors)),
+                icon: const Icon(Icons.phone_outlined),
+                label: Text(formatPhone(phone)),
+                onPressed: () => _call(phone),
+              ),
+            TextButton(
+              style: _footerButton.merge(_muted(colors)),
+              onPressed: () => complain(context, ref, bookingId: booking.id),
+              child: Text(l10n.complain),
+            ),
+            if (booking.status == BookingStatus.accepted)
+              TextButton(
+                style: _footerButton.merge(ButtonStyles.danger(context)),
+                onPressed: () => _cancel(context, ref),
+                child: Text(l10n.cancel),
+              ),
+          ],
+        ),
+      ],
     );
   }
-}
 
-String bookingStatusText(AppLocalizations l10n, BookingStatus status) =>
-    switch (status) {
-      BookingStatus.accepted => l10n.requestMatched,
-      BookingStatus.pickedUp => l10n.tripActive,
-      BookingStatus.completed => l10n.tripCompleted,
-      BookingStatus.cancelled => l10n.cancelled,
-      BookingStatus.noShow => l10n.bookingNoShow,
-    };
+  static final _footerButton = TextButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
+  );
+
+  ButtonStyle _muted(ColorScheme colors) =>
+      TextButton.styleFrom(foregroundColor: colors.onSurfaceVariant);
+
+  Future<void> _call(String phone) =>
+      launchUrl(Uri(scheme: 'tel', path: phone));
+}
 
 class _CancelDialog extends StatelessWidget {
   const _CancelDialog();
@@ -129,15 +157,19 @@ class _CancelDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      content: Text(l10n.cancelBookingQuestion),
+      icon: Icon(
+        Icons.warning_amber,
+        color: Theme.of(context).colorScheme.error,
+      ),
+      title: Text(l10n.cancelBookingQuestion, textAlign: TextAlign.center),
+      content: DialogContent(
+        child: Text(l10n.cancelBookingHint, textAlign: TextAlign.center),
+      ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.back),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.confirmCancel),
+        DialogButtons(
+          submitText: l10n.confirmCancel,
+          isDestructive: true,
+          onSubmit: () => Navigator.pop(context, true),
         ),
       ],
     );

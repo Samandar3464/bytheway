@@ -14,27 +14,40 @@ class HomeShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: shell.goBranch,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.hail),
-            label: l10n.passenger,
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.directions_car),
-            label: l10n.driver,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.handshake),
-            label: l10n.negotiations,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person),
-            label: l10n.profile,
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: shell.goBranch,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.hail),
+              label: l10n.passenger,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.directions_car_outlined),
+              selectedIcon: const Icon(Icons.directions_car),
+              label: l10n.driver,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.handshake_outlined),
+              selectedIcon: const Icon(Icons.handshake),
+              label: l10n.negotiations,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: l10n.profile,
+            ),
+          ],
+        ),
       ),
     );
   }

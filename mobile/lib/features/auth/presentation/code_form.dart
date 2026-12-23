@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/session/started_login.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/labeled_field.dart';
 import '../../../l10n/app_localizations.dart';
 import 'login_view_model.dart';
 import 'progress_button.dart';
@@ -45,24 +47,31 @@ class _CodeFormState extends ConsumerState<CodeForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.medium,
         children: [
-          Text(codeSent ? l10n.loginCodeSent : l10n.loginBotSteps),
-          OutlinedButton.icon(
-            onPressed: login.openBot,
-            icon: const Icon(Icons.send),
-            label: Text(codeSent ? l10n.loginNoCode : l10n.loginOpenBot),
-          ),
-          TextFormField(
-            controller: _code,
-            keyboardType: TextInputType.number,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(_codeLength),
+          AppCard(
+            children: [
+              Text(codeSent ? l10n.loginCodeSent : l10n.loginBotSteps),
+              OutlinedButton.icon(
+                onPressed: login.openBot,
+                icon: const Icon(Icons.send_outlined),
+                label: Text(codeSent ? l10n.loginNoCode : l10n.loginOpenBot),
+              ),
             ],
-            decoration: InputDecoration(labelText: l10n.loginCode),
-            validator: (text) =>
-                text?.length == _codeLength ? null : l10n.loginCodeLength,
-            onFieldSubmitted: (_) => _submit(),
+          ),
+          LabeledField(
+            label: l10n.loginCode,
+            child: TextFormField(
+              controller: _code,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(_codeLength),
+              ],
+              style: Theme.of(context).textTheme.titleLarge,
+              validator: (text) =>
+                  text?.length == _codeLength ? null : l10n.loginCodeLength,
+              onFieldSubmitted: (_) => _submit(),
+            ),
           ),
           ProgressButton(
             text: l10n.loginEnter,

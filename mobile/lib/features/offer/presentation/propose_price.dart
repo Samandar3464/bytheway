@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/messages.dart';
-import '../../../core/widgets/price_dialog.dart';
+import '../../../core/widgets/price_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import 'offers_view_model.dart';
 

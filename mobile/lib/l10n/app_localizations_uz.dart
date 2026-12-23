@@ -85,9 +85,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get statusApproved => 'Siz haydovchi sifatida tasdiqlangansiz';
 
   @override
-  String statusRejected(String reason) {
-    return 'Ariza rad etildi: $reason';
-  }
+  String get statusRejected => 'Ariza rad etildi';
 
   @override
   String get fieldRequired => 'To\'ldirilishi kerak';
@@ -120,8 +118,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get myRequests => 'E\'lonlarim';
 
   @override
-  String get noRequests =>
-      'Hali e\'lon yo\'q. Yo\'nalishingizni kiriting, mos haydovchilarni ko\'rasiz';
+  String get noRequests => 'Hali e\'lon yo\'q';
+
+  @override
+  String get noRequestsHint =>
+      'Yo\'nalishingizni kiriting, mos haydovchilarni ko\'rasiz';
 
   @override
   String get findDriver => 'Haydovchi topish';
@@ -133,8 +134,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get matchingDrivers => 'Mos haydovchilar';
 
   @override
-  String get noMatches =>
-      'Hozircha mos haydovchi yo\'q. Yangilash uchun pastga torting';
+  String get noMatches => 'Hozircha mos haydovchi yo\'q';
 
   @override
   String pickupTime(String time) {
@@ -288,7 +288,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get bookings => 'Kelishilgan';
 
   @override
-  String get noOffers => 'Hali taklif yo\'q. Yangilash uchun pastga torting';
+  String get noOffers => 'Hali taklif yo\'q';
 
   @override
   String get noBookings => 'Hali kelishilgan safar yo\'q';
@@ -331,8 +331,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get bookingNoShow => 'Yo\'lovchi kelmadi';
 
   @override
-  String get cancelBookingQuestion =>
-      'Kelishuv bekor qilinsinmi? Uni qaytarib bo\'lmaydi';
+  String get cancelBookingQuestion => 'Kelishuv bekor qilinsinmi?';
+
+  @override
+  String get cancelBookingHint => 'Uni qaytarib bo\'lmaydi';
 
   @override
   String get confirmCancel => 'Ha, bekor qilish';
@@ -341,8 +343,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get matchingPassengers => 'Yo\'lingizdagi yo\'lovchilar';
 
   @override
-  String get noPassengers =>
-      'Hozircha mos yo\'lovchi yo\'q. Yangilash uchun pastga torting';
+  String get noPassengers => 'Hozircha mos yo\'lovchi yo\'q';
 
   @override
   String extraDistance(double km) {
@@ -624,4 +625,47 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get openInMaps => 'Xaritalarda ochish';
+
+  @override
+  String get pullToRefresh => 'Yangilash uchun pastga torting';
+
+  @override
+  String rejectionReason(String reason) {
+    return 'Sababi: $reason';
+  }
+
+  @override
+  String get vehicleModelHint => 'Masalan: Chevrolet Cobalt';
+
+  @override
+  String get errorNetworkHint =>
+      'Tarmoqqa ulanishni tekshirib, qayta urinib ko\'ring';
+
+  @override
+  String get radius => 'Radius';
+
+  @override
+  String kilometers(double km) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return '$kmString km';
+  }
+
+  @override
+  String get openTrip => 'Safarni ochish';
+
+  @override
+  String get nextPassenger => 'Keyingi yo\'lovchi';
+
+  @override
+  String get call => 'Qo\'ng\'iroq';
+
+  @override
+  String get detailsHint => 'Batafsil yozing';
+
+  @override
+  String get commentHint => 'Fikringizni yozing';
 }

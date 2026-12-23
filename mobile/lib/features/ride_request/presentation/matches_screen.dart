@@ -1,11 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
+import '../../../core/widgets/icon_line.dart';
+import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../feedback/presentation/rating_text.dart';
+import '../../feedback/presentation/rating_line.dart';
 import '../../offer/presentation/propose_price.dart';
 import '../domain/trip_match.dart';
 import 'ride_request_view_models.dart';
@@ -26,7 +30,11 @@ class MatchesScreen extends ConsumerWidget {
         value: ref.watch(matches),
         onRetry: () => ref.invalidate(matches),
         builder: (trips) => RefreshableList(
-          emptyText: l10n.noMatches,
+          empty: StateMessage(
+            icon: Icons.search_off,
+            title: l10n.noMatches,
+            hint: l10n.pullToRefresh,
+          ),
           onRefresh: () => ref.refresh(matches.future),
           children: [
             for (final trip in trips)
@@ -47,28 +55,47 @@ class _MatchCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        isThreeLine: true,
-        title: Text(
-          '${match.driverName} · ${formatPrice(l10n, match.pricePerPerson)}',
-        ),
-        subtitle: Text(
-          '${ratingText(l10n, match.driverRating)} · '
-          '${match.vehicleModel}, ${match.vehicleColor} · '
-          '${l10n.seatsCount(match.seats)}\n'
-          '${l10n.pickupTime(formatTime(match.pickupAt))}\n'
-          '${l10n.walkDistance(match.pickupDistanceMeters, match.dropoffDistanceMeters)}',
-        ),
-        trailing: const Icon(Icons.local_offer),
-        onTap: () => proposePrice(
-          context,
-          ref,
-          tripId: match.tripId,
-          rideRequestId: requestId,
-          listedPrice: match.pricePerPerson,
-        ),
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return AppCard(
+      onTap: () => proposePrice(
+        context,
+        ref,
+        tripId: match.tripId,
+        rideRequestId: requestId,
+        listedPrice: match.pricePerPerson,
       ),
+      children: [
+        CardHeader(
+          title: match.driverName,
+          price: PriceTag(match.pricePerPerson),
+          details: [
+            RatingLine(
+              match.driverRating,
+              details: [
+                '${match.vehicleModel}, ${match.vehicleColor}',
+                l10n.seatsCount(match.seats),
+              ],
+            ),
+          ],
+        ),
+        const Divider(),
+        IconLine(
+          icon: Icons.schedule,
+          text: l10n.pickupTime(formatTime(match.pickupAt)),
+          style: theme.textTheme.labelMedium,
+          trailing: Icon(Icons.local_offer_outlined, size: 20, color: muted),
+        ),
+        IconLine(
+          icon: Icons.directions_walk,
+          iconColor: muted,
+          text: l10n.walkDistance(
+            match.pickupDistanceMeters,
+            match.dropoffDistanceMeters,
+          ),
+          style: theme.textTheme.bodyMedium!.copyWith(color: muted),
+        ),
+      ],
     );
   }
 }

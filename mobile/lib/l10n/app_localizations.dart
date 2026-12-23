@@ -248,8 +248,8 @@ abstract class AppLocalizations {
   /// No description provided for @statusRejected.
   ///
   /// In uz, this message translates to:
-  /// **'Ariza rad etildi: {reason}'**
-  String statusRejected(String reason);
+  /// **'Ariza rad etildi'**
+  String get statusRejected;
 
   /// No description provided for @fieldRequired.
   ///
@@ -314,8 +314,14 @@ abstract class AppLocalizations {
   /// No description provided for @noRequests.
   ///
   /// In uz, this message translates to:
-  /// **'Hali e\'lon yo\'q. Yo\'nalishingizni kiriting, mos haydovchilarni ko\'rasiz'**
+  /// **'Hali e\'lon yo\'q'**
   String get noRequests;
+
+  /// No description provided for @noRequestsHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'nalishingizni kiriting, mos haydovchilarni ko\'rasiz'**
+  String get noRequestsHint;
 
   /// No description provided for @findDriver.
   ///
@@ -338,7 +344,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMatches.
   ///
   /// In uz, this message translates to:
-  /// **'Hozircha mos haydovchi yo\'q. Yangilash uchun pastga torting'**
+  /// **'Hozircha mos haydovchi yo\'q'**
   String get noMatches;
 
   /// No description provided for @pickupTime.
@@ -602,7 +608,7 @@ abstract class AppLocalizations {
   /// No description provided for @noOffers.
   ///
   /// In uz, this message translates to:
-  /// **'Hali taklif yo\'q. Yangilash uchun pastga torting'**
+  /// **'Hali taklif yo\'q'**
   String get noOffers;
 
   /// No description provided for @noBookings.
@@ -680,8 +686,14 @@ abstract class AppLocalizations {
   /// No description provided for @cancelBookingQuestion.
   ///
   /// In uz, this message translates to:
-  /// **'Kelishuv bekor qilinsinmi? Uni qaytarib bo\'lmaydi'**
+  /// **'Kelishuv bekor qilinsinmi?'**
   String get cancelBookingQuestion;
+
+  /// No description provided for @cancelBookingHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Uni qaytarib bo\'lmaydi'**
+  String get cancelBookingHint;
 
   /// No description provided for @confirmCancel.
   ///
@@ -698,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPassengers.
   ///
   /// In uz, this message translates to:
-  /// **'Hozircha mos yo\'lovchi yo\'q. Yangilash uchun pastga torting'**
+  /// **'Hozircha mos yo\'lovchi yo\'q'**
   String get noPassengers;
 
   /// No description provided for @extraDistance.
@@ -1174,6 +1186,72 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Xaritalarda ochish'**
   String get openInMaps;
+
+  /// No description provided for @pullToRefresh.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yangilash uchun pastga torting'**
+  String get pullToRefresh;
+
+  /// No description provided for @rejectionReason.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sababi: {reason}'**
+  String rejectionReason(String reason);
+
+  /// No description provided for @vehicleModelHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Masalan: Chevrolet Cobalt'**
+  String get vehicleModelHint;
+
+  /// No description provided for @errorNetworkHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tarmoqqa ulanishni tekshirib, qayta urinib ko\'ring'**
+  String get errorNetworkHint;
+
+  /// No description provided for @radius.
+  ///
+  /// In uz, this message translates to:
+  /// **'Radius'**
+  String get radius;
+
+  /// No description provided for @kilometers.
+  ///
+  /// In uz, this message translates to:
+  /// **'{km} km'**
+  String kilometers(double km);
+
+  /// No description provided for @openTrip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safarni ochish'**
+  String get openTrip;
+
+  /// No description provided for @nextPassenger.
+  ///
+  /// In uz, this message translates to:
+  /// **'Keyingi yo\'lovchi'**
+  String get nextPassenger;
+
+  /// No description provided for @call.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq'**
+  String get call;
+
+  /// No description provided for @detailsHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Batafsil yozing'**
+  String get detailsHint;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Fikringizni yozing'**
+  String get commentHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import 'feedback_view_models.dart';
@@ -34,11 +35,12 @@ class RateButton extends ConsumerWidget {
     if (given == null) return const SizedBox.shrink();
     final score = given[bookingId];
     return score == null
-        ? TextButton.icon(
+        ? FilledButton.icon(
+            style: ButtonStyles.tonal(context),
             icon: const Icon(Icons.star_outline),
             label: Text(l10n.rate),
             onPressed: () => _rate(context, ref),
           )
-        : Text(l10n.yourRating(score));
+        : Text(l10n.yourRating(score), textAlign: TextAlign.center);
   }
 }

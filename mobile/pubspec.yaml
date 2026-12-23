@@ -38,3 +38,18 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Shriftlar OFL litsenziyasida, uning matni ilova bilan birga tarqatiladi.
+  assets:
+    - assets/fonts/WixMadeforDisplay-OFL.txt
+    - assets/fonts/InstrumentSans-OFL.txt
+    - assets/fonts/SplineSansMono-OFL.txt
+  fonts:
+    - family: Wix Madefor Display
+      fonts:
+        - asset: assets/fonts/WixMadeforDisplay.ttf
+    - family: Instrument Sans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+    - family: Spline Sans Mono
+      fonts:
+        - asset: assets/fonts/SplineSansMono.ttf

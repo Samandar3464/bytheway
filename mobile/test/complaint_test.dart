@@ -1,3 +1,4 @@
+import 'package:bytheway/features/feedback/domain/complaint_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,8 @@ void main() {
   }
 
   Future<void> choose(WidgetTester tester, String reason) async {
-    await tapText(tester, 'Sababi');
+    await tester.tap(find.byType(DropdownButtonFormField<ComplaintReason>));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(reason).last);
     await tester.pumpAndSettle();
   }
