@@ -50,8 +50,14 @@ abstract class Booking with _$Booking {
     required DateTime pickupAt,
   }) = _Booking;
 
+  const Booking._();
+
   factory Booking.fromJson(Map<String, dynamic> json) =>
       _$BookingFromJson(json);
+
+  /// Safar hali tugamagan va bekor bo'lmagan.
+  bool get isAhead =>
+      status == BookingStatus.accepted || status == BookingStatus.pickedUp;
 }
 
 @freezed

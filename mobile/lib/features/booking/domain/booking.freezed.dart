@@ -254,8 +254,8 @@ return $default(_that.id,_that.status,_that.tripId,_that.iAmDriver,_that.counter
 /// @nodoc
 @JsonSerializable()
 
-class _Booking implements Booking {
-  const _Booking({required this.id, required this.status, required this.tripId, required this.iAmDriver, required this.counterpartName, required this.counterpartPhotoId, required this.counterpartPhone, required this.vehicle, required this.pricePerPerson, required this.partySize, required this.pickup, required this.dropoff, required this.pickupAt});
+class _Booking extends Booking {
+  const _Booking({required this.id, required this.status, required this.tripId, required this.iAmDriver, required this.counterpartName, required this.counterpartPhotoId, required this.counterpartPhone, required this.vehicle, required this.pricePerPerson, required this.partySize, required this.pickup, required this.dropoff, required this.pickupAt}): super._();
   factory _Booking.fromJson(Map<String, dynamic> json) => _$BookingFromJson(json);
 
 @override final  String id;

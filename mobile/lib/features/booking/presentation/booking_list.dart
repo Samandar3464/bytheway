@@ -38,20 +38,83 @@ class BookingList extends ConsumerWidget {
       ),
       onRefresh: () => ref.refresh(bookingsProvider.future),
       children: [
-        for (final booking in bookings) _BookingCard(booking: booking),
+        for (final booking in bookings)
+          _BookingItem(key: ValueKey(booking.id), booking: booking),
       ],
     ),
   );
 }
 
-class _BookingCard extends ConsumerWidget {
-  const _BookingCard({required this.booking});
+/// Tugagan safar qisqa turadi, bosilsa to'liq karta ochiladi.
+class _BookingItem extends StatefulWidget {
+  const _BookingItem({required this.booking, super.key});
 
   final Booking booking;
 
-  bool get _isAhead =>
-      booking.status == BookingStatus.accepted ||
-      booking.status == BookingStatus.pickedUp;
+  @override
+  State<_BookingItem> createState() => _BookingItemState();
+}
+
+class _BookingItemState extends State<_BookingItem> {
+  bool _expanded = false;
+
+  void _toggle() => setState(() => _expanded = !_expanded);
+
+  @override
+  Widget build(BuildContext context) {
+    final booking = widget.booking;
+    if (booking.isAhead) return _BookingCard(booking: booking);
+    return _expanded
+        ? _BookingCard(booking: booking, onTap: _toggle)
+        : _FinishedRide(booking: booking, onTap: _toggle);
+  }
+}
+
+class _FinishedRide extends StatelessWidget {
+  const _FinishedRide({required this.booking, required this.onTap});
+
+  final Booking booking;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return AppCard(
+      onTap: onTap,
+      children: [
+        Row(
+          spacing: AppSpacing.small,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    booking.counterpartName,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    formatTime(booking.pickupAt),
+                    style: theme.textTheme.bodySmall!.copyWith(color: muted),
+                  ),
+                ],
+              ),
+            ),
+            bookingStatusBadge(AppLocalizations.of(context), booking.status),
+            Icon(Icons.expand_more, color: muted),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _BookingCard extends ConsumerWidget {
+  const _BookingCard({required this.booking, this.onTap});
+
+  final Booking booking;
+  final VoidCallback? onTap;
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
@@ -73,6 +136,7 @@ class _BookingCard extends ConsumerWidget {
     final phone = booking.counterpartPhone;
     final vehicle = booking.vehicle;
     return AppCard(
+      onTap: onTap,
       faded: booking.status == BookingStatus.cancelled,
       children: [
         CardHeader(
@@ -82,7 +146,7 @@ class _BookingCard extends ConsumerWidget {
           ),
           title: booking.counterpartName,
           badge: bookingStatusBadge(l10n, booking.status),
-          price: PriceTag(booking.pricePerPerson, active: _isAhead),
+          price: PriceTag(booking.pricePerPerson, active: booking.isAhead),
           details: [
             Text(
               '${l10n.peopleCount(booking.partySize)} · '
@@ -100,7 +164,7 @@ class _BookingCard extends ConsumerWidget {
         ),
         if (!booking.iAmDriver && booking.status == BookingStatus.accepted)
           ApproachLine(bookingId: booking.id),
-        if (phone != null && _isAhead)
+        if (phone != null && booking.isAhead)
           FilledButton.icon(
             icon: const Icon(Icons.phone_outlined),
             label: Text(formatPhone(phone)),
@@ -111,7 +175,7 @@ class _BookingCard extends ConsumerWidget {
         CardFooter(
           alignment: WrapAlignment.spaceBetween,
           children: [
-            if (_isAhead)
+            if (booking.isAhead)
               TextButton.icon(
                 style: _footerButton,
                 icon: const Icon(Icons.share_outlined),

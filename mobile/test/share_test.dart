@@ -36,6 +36,7 @@ void main() {
 
   testWidgets('finished ride is not shared', (tester) async {
     await openBooking(tester, bookingJson(status: 'COMPLETED'));
+    await tapText(tester, 'Vali');
 
     expect(find.text('Ulashish'), findsNothing);
   });
