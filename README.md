@@ -15,6 +15,8 @@ cp infra/.env.example infra/.env   # qiymatlarni to'ldiring
 docker compose -f infra/docker-compose.yml up --build
 ```
 
+Backend IDE'dan ishga tushirilsa, Docker'da faqat xarita servisi kerak: `docker compose -f infra/docker-compose.yml up -d osrm`. Fayldan qolgan servislarni o'chirish shart emas. Push kaliti yo'li bu holda `FIREBASE_CREDENTIALS_FILE` o'zgaruvchisida beriladi.
+
 API `http://localhost:8080`, hujjati `http://localhost:8080/swagger-ui.html` (faqat `SWAGGER_ENABLED=true` bo'lsa).
 
 Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bir necha daqiqa oladi. Shu tugaguncha safar e'lon qilish `ROUTING_UNAVAILABLE` xatosini beradi, qolgan API ishlaydi. Xaritani yangilash uchun `osrm-data` volume'ini o'chirib, qayta ishga tushiring.
