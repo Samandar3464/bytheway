@@ -2,6 +2,7 @@ package uz.bytheway;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +14,7 @@ public class FakeLoginBot implements LoginBot {
     private static final Pattern CODE = Pattern.compile("\\b\\d{6}\\b");
 
     private final Map<String, String> lastMessages = new ConcurrentHashMap<>();
+    private final Set<String> chatsWithPhoneButton = ConcurrentHashMap.newKeySet();
     private volatile boolean working = true;
 
     public void breakDown() {
@@ -25,6 +27,10 @@ public class FakeLoginBot implements LoginBot {
 
     public String lastMessage(String chatId) {
         return lastMessages.get(chatId);
+    }
+
+    public boolean showsPhoneButton(String chatId) {
+        return chatsWithPhoneButton.contains(chatId);
     }
 
     public String codeSentTo(String chatId) {
@@ -43,11 +49,14 @@ public class FakeLoginBot implements LoginBot {
     @Override
     public boolean send(String chatId, String text) {
         lastMessages.put(chatId, text);
+        chatsWithPhoneButton.remove(chatId);
         return true;
     }
 
     @Override
     public boolean askPhone(String chatId, String text, String buttonText) {
-        return send(chatId, text);
+        lastMessages.put(chatId, text);
+        chatsWithPhoneButton.add(chatId);
+        return true;
     }
 }

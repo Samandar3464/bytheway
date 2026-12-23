@@ -139,6 +139,7 @@ class LoginApiTest {
         conversation.contactShared(user, "boshqa-odam", phone);
 
         assertThat(bot.lastMessage(subject)).startsWith("Это не ваш номер");
+        assertThat(bot.showsPhoneButton(subject)).isTrue();
     }
 
     @Test

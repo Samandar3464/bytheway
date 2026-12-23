@@ -43,10 +43,7 @@ public class LoginBotConversation {
             anythingElse(user);
             return;
         }
-        bot.askPhone(
-                user.id(),
-                messages.askPhone(user.language()),
-                messages.sharePhoneButton(user.language()));
+        askPhone(user, messages.askPhone(user.language()));
     }
 
     /**
@@ -55,7 +52,7 @@ public class LoginBotConversation {
      */
     public void contactShared(BotUser user, String contactOwnerId, String phone) {
         if (!user.id().equals(contactOwnerId)) {
-            bot.send(user.id(), messages.foreignContact(user.language()));
+            askPhone(user, messages.foreignContact(user.language()));
             return;
         }
         String reply = transaction.execute(status -> replyToPhone(user, phone));
@@ -64,6 +61,10 @@ public class LoginBotConversation {
 
     public void anythingElse(BotUser user) {
         bot.send(user.id(), messages.startInApp(user.language()));
+    }
+
+    private void askPhone(BotUser user, String text) {
+        bot.askPhone(user.id(), text, messages.sharePhoneButton(user.language()));
     }
 
     private boolean openInBot(BotUser user, UUID requestId) {
