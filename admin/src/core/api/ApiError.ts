@@ -1,4 +1,8 @@
 const MESSAGES: Record<string, string> = {
+  LOGIN_CODE_INVALID: "Kod noto'g'ri.",
+  LOGIN_REQUEST_EXPIRED: 'Kod eskirgan, qaytadan kod oling.',
+  TELEGRAM_BOT_UNAVAILABLE: "Telegram bot hozir ishlamayapti, keyinroq urinib ko'ring.",
+  VALIDATION_FAILED: "Yozilgan ma'lumot noto'g'ri.",
   USER_BLOCKED: 'Bu hisob bloklangan.',
   ACCESS_DENIED: 'Bu hisob administrator emas.',
   ADMIN_CANNOT_BE_BLOCKED: "Administratorni bloklab bo'lmaydi.",

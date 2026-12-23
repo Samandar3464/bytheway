@@ -16,5 +16,4 @@ Object.assign(HTMLDialogElement.prototype, {
 afterEach(() => {
   cleanup();
   keepSession(null);
-  delete window.Telegram;
 });

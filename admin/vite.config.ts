@@ -8,8 +8,6 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
-      // Telegram localhost'ni qabul qilmaydi, shuning uchun kirish ngrok manzili orqali sinaladi
-      allowedHosts: ['.ngrok-free.app', '.ngrok-free.dev'],
       proxy: {
         '/api': BACKEND_URL,
         '/ws': { target: BACKEND_URL, ws: true },

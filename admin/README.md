@@ -13,15 +13,9 @@ npm run dev
 
 Panel `http://localhost:5173` da ochiladi, `/api` so'rovlari `http://localhost:8081` dagi backend'ga uzatiladi. Boshqa manzil bo'lsa, `.env.example` ni `.env.local` ga nusxalab, `BACKEND_URL` ni o'zgartiring.
 
-## Telegram orqali kirish
+## Kirish
 
-@BotFather `localhost` manzilini qabul qilmaydi, unga ochiq `https` manzil kerak. Mahalliy sinov uchun:
-
-1. `ngrok http 5173`
-2. @BotFather > Login Widget: **Redirect URI** `https://MANZIL/login`, **Trusted Origin** `https://MANZIL`.
-3. Panelni `https://MANZIL` orqali oching. Telefon backend'dagi `ADMIN_PHONES` da bo'lishi kerak.
-
-ngrok ishlab turganda backend API'si ham internetdan ochiq bo'ladi, sinovdan keyin uni to'xtating.
+Telefon raqamingizni yozing, Telegram bot yuborgan kodni kiriting. Telefon backend'dagi `ADMIN_PHONES` da, bot kaliti `TELEGRAM_BOT_TOKEN` da bo'lishi kerak. Telegram o'rnatilgan kompyuterda botni shu sahifadagi havola ochadi.
 
 ## Tekshirish
 

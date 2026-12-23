@@ -69,13 +69,20 @@ export async function post(path: string, body: object = {}) {
   await request('POST', path, body);
 }
 
-export async function fetchTelegramClientId() {
-  const response = await send('GET', '/api/v1/auth/telegram');
-  return Number(((await response.json()) as { clientId: string }).clientId);
+/** `codeSent` bo'lmasa, odam avval botda raqamini tasdiqlaydi. */
+export interface StartedLogin {
+  id: string;
+  botUrl: string;
+  codeSent: boolean;
 }
 
-export async function signIn(idToken: string) {
-  const response = await send('POST', '/api/v1/auth/telegram', { idToken });
+export async function startLogin(phone: string) {
+  const response = await send('POST', '/api/v1/auth/login-requests', { phone });
+  return (await response.json()) as StartedLogin;
+}
+
+export async function confirmLogin(id: string, code: string) {
+  const response = await send('POST', `/api/v1/auth/login-requests/${id}/confirm`, { code });
   keepSession((await response.json()) as Session);
 }
 

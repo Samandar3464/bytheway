@@ -22,14 +22,15 @@ API `http://localhost:8080`, hujjati `http://localhost:8080/swagger-ui.html` (fa
 
 Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bir necha daqiqa oladi. Shu tugaguncha safar e'lon qilish `ROUTING_UNAVAILABLE` xatosini beradi, qolgan API ishlaydi. Xaritani yangilash uchun `osrm-data` volume'ini o'chirib, qayta ishga tushiring.
 
-`TELEGRAM_CLIENT_ID` @BotFather'da bot yaratib, Login Widget sozlamalaridan olinadi.
+`TELEGRAM_BOT_TOKEN` @BotFather'da bot yaratilganda beriladi (**API Token**). Kalit maxfiy, repozitoriyga qo'shilmaydi. Bitta kalit bilan bir vaqtda faqat bitta server ishlaydi. Usiz server ishlaydi, lekin hech kim kira olmaydi.
+
 Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida administrator huquqini oladi.
 
 Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Service accounts**) kalit yuklab, repozitoriy yonidagi `bytheway-secrets/firebase-service-account.json` ga qo'ying. Boshqa papka `SECRETS_DIR` bilan beriladi. Kalit maxfiy, repozitoriyga qo'shilmaydi. Usiz server ishlaydi, push esa o'chiq bo'ladi.
 
 ## Admin panel
 
-Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram orqali, telefon `ADMIN_PHONES` da bo'lishi kerak. @BotFather `localhost` ni qabul qilmaydi, mahalliy kirish tartibi [admin/README.md](admin/README.md) da.
+Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram bot kodi bilan, telefon `ADMIN_PHONES` da bo'lishi kerak.
 
 ## Testlar
 

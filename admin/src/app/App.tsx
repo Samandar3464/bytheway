@@ -19,7 +19,6 @@ export function App() {
   return (
     <QueryClientProvider client={queries}>
       <Routes>
-        {/* Telegram kirish sahifasining aynan shu manzilini ro'yxatdan tekshiradi */}
         <Route path="/login" element={<LoginPage />} />
         <Route element={<AdminLayout />}>
           <Route path="/drivers" element={<DriversPage />} />

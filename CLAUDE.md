@@ -11,7 +11,7 @@ Bularni hech qachon buzma:
 - Narxni haydovchi va yo'lovchi yozadi. Tizim narx hisoblamaydi, tavsiya qilmaydi va cheklamaydi.
 - Narx farqi e'lonni yashirmaydi. Bog'lanish faqat ikki tomon rozi bo'lganda yuz beradi.
 - Radiusni haydovchi kilometrda kiritadi. Qidiruv shu radiusga tayanadi.
-- Telefon raqami faqat Telegram Login orqali tasdiqlanadi. SMS yo'q.
+- Telefon raqami faqat Telegram botimiz orqali tasdiqlanadi: odam raqamini botda ulashadi, bot kod yuboradi. SMS yo'q.
 - Telefon raqami qarshi tomonga faqat kelishuvdan keyin ko'rinadi.
 - Yandex'ning faqat bepul imkoniyatlari ishlatiladi:
   - harakatdagi mashina xaritada chizilmaydi, masofa va vaqt matn bilan beriladi;
@@ -198,9 +198,9 @@ admin/src/
 ## 8. Xavfsizlik
 
 - Kalit, token va parol repozitoriyga yozilmaydi. Muhit o'zgaruvchisidan olinadi, namunasi `.env.example` da.
-- Telegram ID token'ining imzosi, `iss`, `aud` va `exp` maydonlari serverda tekshiriladi. Token yangi (5 daqiqadan eski emas) bo'lishi va faqat bir marta ishlatilishi kerak: Flutter SDK `nonce` ni hujjatlashtirmagan, qayta ishlatishdan shu himoya qiladi.
+- Botda faqat odamning o'z kontakti qabul qilinadi (`contact.user_id` yuboruvchiga teng) va u ilovada yozilgan raqamga mos bo'lishi kerak. Kirish kodi bitta so'rovga bog'lanadi, qisqa yashaydi, xato urinishlar soni cheklanadi, bir marta ishlaydi va bazada xeshlangan holda turadi.
 - Access token qisqa muddatli, refresh token almashtiriladi va bazada xeshlangan holda turadi.
-- Telefon raqami, hujjat, token va aniq koordinata logga yozilmaydi.
+- Telefon raqami, hujjat, token, kirish kodi va aniq koordinata logga yozilmaydi.
 - Hujjat rasmlari yopiq omborda, vaqtinchalik havola bilan ochiladi. Fayl turi va hajmi tekshiriladi.
 - Kirish, e'lon va taklif so'rovlari soni cheklanadi.
 
