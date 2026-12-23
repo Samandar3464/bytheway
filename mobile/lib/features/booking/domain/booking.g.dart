@@ -9,24 +9,30 @@ part of 'booking.dart';
 _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
   id: json['id'] as String,
   status: $enumDecode(_$BookingStatusEnumMap, json['status']),
+  tripId: json['tripId'] as String,
   iAmDriver: json['iAmDriver'] as bool,
   counterpartName: json['counterpartName'] as String,
   counterpartPhone: json['counterpartPhone'] as String?,
   vehicle: BookedVehicle.fromJson(json['vehicle'] as Map<String, dynamic>),
   pricePerPerson: (json['pricePerPerson'] as num).toInt(),
   partySize: (json['partySize'] as num).toInt(),
+  pickup: GeoPoint.fromJson(json['pickup'] as Map<String, dynamic>),
+  dropoff: GeoPoint.fromJson(json['dropoff'] as Map<String, dynamic>),
   pickupAt: DateTime.parse(json['pickupAt'] as String),
 );
 
 Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'id': instance.id,
   'status': _$BookingStatusEnumMap[instance.status]!,
+  'tripId': instance.tripId,
   'iAmDriver': instance.iAmDriver,
   'counterpartName': instance.counterpartName,
   'counterpartPhone': instance.counterpartPhone,
   'vehicle': instance.vehicle,
   'pricePerPerson': instance.pricePerPerson,
   'partySize': instance.partySize,
+  'pickup': instance.pickup,
+  'dropoff': instance.dropoff,
   'pickupAt': instance.pickupAt.toIso8601String(),
 };
 

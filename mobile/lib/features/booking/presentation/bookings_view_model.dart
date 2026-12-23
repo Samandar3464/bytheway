@@ -12,6 +12,11 @@ class BookingsViewModel extends AsyncNotifier<List<Booking>> {
     await ref.read(bookingRepositoryProvider).cancel(bookingId);
     if (ref.mounted) ref.invalidateSelf();
   }
+
+  Future<void> mark(String bookingId, RideMark mark) async {
+    await ref.read(bookingRepositoryProvider).mark(bookingId, mark);
+    if (ref.mounted) ref.invalidateSelf();
+  }
 }
 
 final bookingsProvider =

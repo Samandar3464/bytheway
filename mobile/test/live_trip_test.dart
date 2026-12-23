@@ -1,0 +1,186 @@
+import 'dart:ui';
+
+import 'package:bytheway/core/map/geo_point.dart';
+import 'package:bytheway/core/map/navigator_link.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/app_harness.dart';
+import 'support/fakes.dart';
+
+void main() {
+  late AppHarness app;
+
+  setUp(() {
+    app = AppHarness();
+    app.store.token = 'refresh-1';
+    app.backend.on(
+      'GET',
+      verificationPath,
+      (_) => (200, verificationJson('APPROVED')),
+    );
+  });
+
+  Future<void> openTrip(WidgetTester tester, String status) async {
+    app.backend.onPage(tripsPath, [
+      tripJson(status: status == 'Rejalangan' ? 'PLANNED' : 'ACTIVE'),
+    ]);
+    await app.open(tester);
+    await tapText(tester, 'Haydovchi');
+    await tester.tap(find.textContaining(status));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('location is shared only while the trip is active', (
+    tester,
+  ) async {
+    app.backend
+      ..on('POST', '$tripsPath/t1/start', (_) {
+        app.backend.onPage(tripsPath, [tripJson(status: 'ACTIVE')]);
+        return (200, tripJson(status: 'ACTIVE'));
+      })
+      ..on('POST', '$tripsPath/t1/location', (_) => (204, {}))
+      ..on('POST', '$tripsPath/t1/complete', (_) {
+        app.backend.onPage(tripsPath, [tripJson(status: 'COMPLETED')]);
+        return (200, tripJson(status: 'COMPLETED'));
+      });
+    await openTrip(tester, 'Rejalangan');
+    expect(app.location.isWatching, isFalse);
+
+    await tapText(tester, 'Safarni boshlash');
+    expect(app.location.isWatching, isTrue);
+    app.location.move(const GeoPoint(lat: 41.3, lon: 69.21));
+    await tester.pumpAndSettle();
+    expect(app.backend.sentTo('$tripsPath/t1/location'), {
+      'lat': 41.3,
+      'lon': 69.21,
+    });
+
+    await tapText(tester, 'Safarni yakunlash');
+    expect(app.location.isWatching, isFalse);
+  });
+
+  testWidgets('trip does not start without location permission', (
+    tester,
+  ) async {
+    app.location.allowed = false;
+    await openTrip(tester, 'Rejalangan');
+    await tapText(tester, 'Safarni boshlash');
+
+    expect(find.textContaining("GPS'ni yoqing"), findsOneWidget);
+    expect(app.backend.count('$tripsPath/t1/start'), 0);
+  });
+
+  testWidgets('continues sharing location after the app is reopened', (
+    tester,
+  ) async {
+    app.backend.onPage(tripsPath, [tripJson(status: 'ACTIVE')]);
+    await app.open(tester);
+
+    expect(app.location.isWatching, isTrue);
+  });
+
+  testWidgets('continues after GPS was turned off and on again', (
+    tester,
+  ) async {
+    app.backend.onPage(tripsPath, [tripJson(status: 'ACTIVE')]);
+    await app.open(tester);
+    app.location.fail();
+    await tester.pumpAndSettle();
+    expect(app.location.isWatching, isFalse);
+    expect(find.textContaining("GPS'ni yoqing"), findsOneWidget);
+
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(app.location.isWatching, isTrue);
+  });
+
+  testWidgets('driver marks the passenger picked up and dropped off', (
+    tester,
+  ) async {
+    app.backend
+      ..onPage(bookingsPath, [bookingJson(iAmDriver: true)])
+      ..on('POST', '$bookingsPath/b1/pickup', (_) {
+        app.backend.onPage(bookingsPath, [
+          bookingJson(iAmDriver: true, status: 'PICKED_UP'),
+        ]);
+        return (204, {});
+      })
+      ..on('POST', '$bookingsPath/b1/dropoff', (_) {
+        app.backend.onPage(bookingsPath, [
+          bookingJson(iAmDriver: true, status: 'COMPLETED'),
+        ]);
+        return (204, {});
+      });
+    await openTrip(tester, "Yo'lda");
+
+    await tapText(tester, 'Chiqdi');
+    expect(find.text('Kelmadi'), findsNothing);
+    await tapText(tester, 'Tushdi');
+    expect(find.textContaining('Yakunlangan'), findsOneWidget);
+    expect(find.text("Yo'lni ochish"), findsNothing);
+  });
+
+  testWidgets('planned trip has no marks yet', (tester) async {
+    app.backend.onPage(bookingsPath, [bookingJson(iAmDriver: true)]);
+    await openTrip(tester, 'Rejalangan');
+
+    expect(find.text("Yo'lni ochish"), findsOneWidget);
+    expect(find.text('Chiqdi'), findsNothing);
+  });
+
+  group('passenger', () {
+    Future<void> openBooking(WidgetTester tester) async {
+      app.backend.onPage(bookingsPath, [bookingJson()]);
+      await app.open(tester);
+      await tapText(tester, 'Kelishuv');
+      await tapText(tester, 'Kelishilgan');
+    }
+
+    testWidgets('sees how far the driver is and gets updates', (tester) async {
+      await openBooking(tester);
+      expect(find.text("Haydovchi hali yo'lga chiqmagan"), findsOneWidget);
+
+      app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (200, approachJson()),
+      );
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Haydovchi 2,2 km uzoqda, taxminan 5 daqiqa'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is told when the driver is silent', (tester) async {
+      app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (
+          200,
+          approachJson(
+            updatedAt: DateTime.now().subtract(const Duration(minutes: 3)),
+          ),
+        ),
+      );
+      await openBooking(tester);
+
+      expect(find.textContaining('aloqa uzilgan'), findsOneWidget);
+    });
+  });
+
+  test('route link leads from the current place to the point by car', () {
+    const target = GeoPoint(lat: 41.3, lon: 69.22);
+    expect(
+      Uri.decodeFull(yandexMapsAppLink(target).toString()),
+      'yandexmaps://maps.yandex.ru/?rtext=~41.3,69.22&rtt=auto',
+    );
+    expect(
+      Uri.decodeFull(yandexMapsWebLink(target).toString()),
+      'https://yandex.ru/maps/?rtext=~41.3,69.22&rtt=auto',
+    );
+  });
+}

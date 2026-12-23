@@ -28,7 +28,12 @@ abstract class Trip with _$Trip {
     required int distanceMeters,
   }) = _Trip;
 
+  const Trip._();
+
   factory Trip.fromJson(Map<String, dynamic> json) => _$TripFromJson(json);
+
+  bool get isOpen =>
+      status == TripStatus.planned || status == TripStatus.active;
 }
 
 /// Haydovchi e'lon qilmoqchi bo'lgan safar.

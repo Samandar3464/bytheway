@@ -220,8 +220,8 @@ return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,
 /// @nodoc
 @JsonSerializable()
 
-class _Trip implements Trip {
-  const _Trip({required this.id, required this.status, required this.departAt, required this.seats, required this.radiusKm, required this.pricePerPerson, required this.distanceMeters});
+class _Trip extends Trip {
+  const _Trip({required this.id, required this.status, required this.departAt, required this.seats, required this.radiusKm, required this.pricePerPerson, required this.distanceMeters}): super._();
   factory _Trip.fromJson(Map<String, dynamic> json) => _$TripFromJson(json);
 
 @override final  String id;

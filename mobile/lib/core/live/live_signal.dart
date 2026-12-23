@@ -4,6 +4,9 @@ enum LiveSignal {
   offerAccepted('OFFER_ACCEPTED'),
   offerClosed('OFFER_CLOSED'),
   bookingCancelled('BOOKING_CANCELLED'),
+  bookingUpdated('BOOKING_UPDATED'),
+  driverDeparted('DRIVER_DEPARTED'),
+  passengerFound('PASSENGER_FOUND'),
   matchFound('MATCH_FOUND');
 
   const LiveSignal(this.code);

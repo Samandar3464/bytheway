@@ -417,4 +417,88 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get liveMatchFound => 'Появился водитель по пути';
+
+  @override
+  String get trip => 'Поездка';
+
+  @override
+  String get startTrip => 'Начать поездку';
+
+  @override
+  String get completeTrip => 'Завершить поездку';
+
+  @override
+  String get noTripPassengers => 'В этой поездке пока нет пассажиров';
+
+  @override
+  String get openRoute => 'Открыть маршрут';
+
+  @override
+  String get markPickedUp => 'Сел';
+
+  @override
+  String get markDroppedOff => 'Вышел';
+
+  @override
+  String get markNoShow => 'Не пришёл';
+
+  @override
+  String get locationRequired =>
+      'Чтобы начать поездку, включите GPS и разрешите доступ к геолокации';
+
+  @override
+  String get trackingTitle => 'Поездка продолжается';
+
+  @override
+  String get trackingText => 'Пассажиры видят, когда вы приедете';
+
+  @override
+  String get driverNotStarted => 'Водитель ещё не выехал';
+
+  @override
+  String driverApproaching(double km, int minutes) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Водитель в $kmString км от вас, примерно $minutes мин';
+  }
+
+  @override
+  String get driverArrived => 'Водитель на месте';
+
+  @override
+  String driverSignalLost(String time) {
+    return 'Нет связи с водителем, последнее сообщение $time';
+  }
+
+  @override
+  String get liveDriverDeparted => 'Ваш водитель выехал';
+
+  @override
+  String get livePassengerFound => 'По пути есть новый пассажир';
+
+  @override
+  String get errorTripNotStarted => 'Сначала начните поездку';
+
+  @override
+  String get errorStatusChanged => 'Статус изменился, обновите список';
+
+  @override
+  String get errorAnotherTripActive => 'Сначала завершите текущую поездку';
+
+  @override
+  String get errorPassengersLeft =>
+      'Отметьте, что все пассажиры вышли или не пришли';
+
+  @override
+  String get errorPassengerOnBoard =>
+      'В машине пассажир, отменить поездку нельзя';
+
+  @override
+  String get errorNoShowTooEarly =>
+      'Подождите ещё немного после назначенного времени';
 }

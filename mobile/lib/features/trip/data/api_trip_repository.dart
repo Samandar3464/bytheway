@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/map/geo_point.dart';
 import '../../../core/network/api_client.dart';
 import '../domain/passenger_match.dart';
 import '../domain/saved_route.dart';
@@ -32,6 +33,16 @@ class ApiTripRepository implements TripRepository {
 
   @override
   Future<void> cancel(String tripId) => _api.post('$_trips/$tripId/cancel');
+
+  @override
+  Future<void> start(String tripId) => _api.post('$_trips/$tripId/start');
+
+  @override
+  Future<void> complete(String tripId) => _api.post('$_trips/$tripId/complete');
+
+  @override
+  Future<void> reportLocation(String tripId, GeoPoint point) =>
+      _api.post('$_trips/$tripId/location', point.toJson());
 
   @override
   Future<List<PassengerMatch>> loadPassengers(String tripId) => _api.getPage(
