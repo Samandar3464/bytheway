@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bytheway/core/live/live_channel.dart';
+import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/map/geo_point.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/session/session_store.dart';
@@ -58,6 +62,28 @@ class FakeMapService implements MapService {
         child: const Text('xaritani surish'),
       ),
     );
+  }
+}
+
+/// WebSocket o'rnida: test signalni o'zi yuboradi yoki ulanishni uzadi.
+class FakeLiveChannel implements LiveChannel {
+  final tokens = <String>[];
+  final expiredTokens = <String>{};
+  bool offline = false;
+  StreamController<LiveSignal>? _open;
+
+  bool get isConnected => _open?.hasListener ?? false;
+
+  void send(LiveSignal signal) => _open!.add(signal);
+
+  Future<void> drop() => _open!.close();
+
+  @override
+  Future<Stream<LiveSignal>> connect(String accessToken) async {
+    tokens.add(accessToken);
+    if (offline) throw const SocketException('offline');
+    if (expiredTokens.contains(accessToken)) throw const LiveUnauthorized();
+    return (_open = StreamController<LiveSignal>()).stream;
   }
 }
 

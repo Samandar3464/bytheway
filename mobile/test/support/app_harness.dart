@@ -1,4 +1,5 @@
 import 'package:bytheway/app/app.dart';
+import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/network/http_client.dart';
 import 'package:bytheway/core/session/session_store.dart';
@@ -38,6 +39,7 @@ class AppHarness {
   final store = FakeSessionStore();
   final telegram = FakeTelegramSignIn();
   final map = FakeMapService();
+  final live = FakeLiveChannel();
 
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2800);
@@ -56,6 +58,7 @@ class AppHarness {
             FakePhotoPicker('test/support/photo.jpg'),
           ),
           mapServiceProvider.overrideWithValue(map),
+          liveChannelProvider.overrideWithValue(live),
           publicHttpClientProvider.overrideWithValue(
             Dio()..httpClientAdapter = backend,
           ),

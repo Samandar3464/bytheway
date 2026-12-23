@@ -388,4 +388,19 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get errorBookingClosed => 'Bu kelishuvni endi bekor qilib bo\'lmaydi';
+
+  @override
+  String get view => 'Ko\'rish';
+
+  @override
+  String get liveOfferReceived => 'Yangi narx taklifi keldi';
+
+  @override
+  String get liveOfferAccepted => 'Taklifingiz qabul qilindi';
+
+  @override
+  String get liveBookingCancelled => 'Kelishilgan safar bekor qilindi';
+
+  @override
+  String get liveMatchFound => 'Yo\'lingizga mos haydovchi chiqdi';
 }

@@ -121,5 +121,10 @@
   "errorOfferAlreadyPending": "Javob kutayotgan taklif bor, uni Kelishuv bo'limida ko'ring",
   "errorRouteMismatch": "Yo'nalish yoki vaqt endi mos emas",
   "errorNoFreeSeats": "Bo'sh o'rin qolmagan",
-  "errorBookingClosed": "Bu kelishuvni endi bekor qilib bo'lmaydi"
+  "errorBookingClosed": "Bu kelishuvni endi bekor qilib bo'lmaydi",
+  "view": "Ko'rish",
+  "liveOfferReceived": "Yangi narx taklifi keldi",
+  "liveOfferAccepted": "Taklifingiz qabul qilindi",
+  "liveBookingCancelled": "Kelishilgan safar bekor qilindi",
+  "liveMatchFound": "Yo'lingizga mos haydovchi chiqdi"
 }
