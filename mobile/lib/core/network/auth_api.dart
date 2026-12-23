@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../language/app_language.dart';
 import '../session/session.dart';
 import '../session/started_login.dart';
 import 'api_exception.dart';
@@ -24,8 +25,11 @@ class AuthApi {
     }
   }
 
-  Future<Session> confirmLogin(String id, String code) =>
-      _openSession('/api/v1/auth/login-requests/$id/confirm', {'code': code});
+  Future<Session> confirmLogin(String id, String code, AppLanguage language) =>
+      _openSession('/api/v1/auth/login-requests/$id/confirm', {
+        'code': code,
+        'language': language.code,
+      });
 
   Future<Session> refresh(String refreshToken) =>
       _openSession('/api/v1/auth/refresh', {'refreshToken': refreshToken});

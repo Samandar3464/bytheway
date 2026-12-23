@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/language/language_controller.dart';
 import '../../../core/link/external_link.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/auth_api.dart';
@@ -27,7 +28,7 @@ class LoginViewModel extends Notifier<LoginState> {
   Future<void> enterCode(String code) => _run(() async {
     final session = await ref
         .read(authApiProvider)
-        .confirmLogin(state.started!.id, code);
+        .confirmLogin(state.started!.id, code, ref.read(languageProvider));
     await ref.read(sessionProvider.notifier).start(session);
     return const LoginState();
   });

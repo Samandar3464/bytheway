@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import uz.bytheway.identity.domain.Language;
 import uz.bytheway.identity.domain.LoginRequest;
 import uz.bytheway.identity.domain.LoginRequestRepository;
 import uz.bytheway.identity.domain.TelegramAccount;
@@ -66,8 +67,9 @@ public class LoginService {
     /**
      * Noto'g'ri urinish ham saqlanishi kerak, shuning uchun xato tranzaksiyadan keyin tashlanadi.
      */
-    public TokenPair confirm(UUID requestId, String code) {
-        Optional<TokenPair> tokens = transaction.execute(status -> tryCode(requestId, code));
+    public TokenPair confirm(UUID requestId, String code, Optional<Language> language) {
+        Optional<TokenPair> tokens =
+                transaction.execute(status -> tryCode(requestId, code, language));
         return tokens.orElseThrow(() ->
                 new BusinessException(
                         BusinessException.Kind.INVALID, "LOGIN_CODE_INVALID", "Kod noto'g'ri"));
@@ -102,7 +104,7 @@ public class LoginService {
                 user.telegramAccount().subject(), messages.code(code, user.language().locale()));
     }
 
-    private Optional<TokenPair> tryCode(UUID requestId, String code) {
+    private Optional<TokenPair> tryCode(UUID requestId, String code, Optional<Language> language) {
         Instant now = clock.instant();
         LoginRequest request =
                 requests.lock(requestId)
@@ -111,15 +113,17 @@ public class LoginService {
         if (!request.tryCode(LoginCodes.hash(requestId, code), now)) {
             return Optional.empty();
         }
-        return Optional.of(openSession(request.account(), now));
+        return Optional.of(openSession(request.account(), language, now));
     }
 
-    private TokenPair openSession(TelegramAccount account, Instant now) {
+    private TokenPair openSession(
+            TelegramAccount account, Optional<Language> language, Instant now) {
         User user =
                 users.findByTelegramSubject(account.subject())
                         .orElseGet(() -> users.save(User.register(account, now)));
         user.requireActive();
         user.refreshFrom(account);
+        language.ifPresent(user::speak);
         if (properties.adminPhones().contains(account.phone())) {
             user.grantAdmin();
         }

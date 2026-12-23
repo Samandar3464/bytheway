@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import uz.bytheway.identity.application.LoginService;
 import uz.bytheway.identity.application.SessionService;
 import uz.bytheway.identity.application.StartedLogin;
 import uz.bytheway.identity.application.TokenPair;
+import uz.bytheway.identity.domain.Language;
 import uz.bytheway.shared.web.RequestLimit;
 
 @RestController
@@ -41,7 +43,7 @@ class AuthController {
     @RequestLimit(RequestLimit.Action.LOGIN)
     @PostMapping("/login-requests/{id}/confirm")
     TokenPair confirmLogin(@PathVariable UUID id, @Valid @RequestBody ConfirmLoginRequest request) {
-        return loginService.confirm(id, request.code());
+        return loginService.confirm(id, request.code(), Optional.ofNullable(request.language()));
     }
 
     @PostMapping("/refresh")
@@ -57,7 +59,11 @@ class AuthController {
 
     record StartLoginRequest(@NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone) {}
 
-    record ConfirmLoginRequest(@NotNull @Pattern(regexp = "\\d{6}") String code) {}
+    /**
+     * @param language kirish sahifasida tanlangan til. Admin panel uni yubormaydi
+     */
+    record ConfirmLoginRequest(
+            @NotNull @Pattern(regexp = "\\d{6}") String code, Language language) {}
 
     record RefreshRequest(@NotBlank @Size(max = 200) String refreshToken) {}
 }

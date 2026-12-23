@@ -103,25 +103,45 @@ class AuthApiTest {
         ApiClient.Session session = api.login(subject, "+998901234567");
 
         mvc.perform(
-                        json(put("/api/v1/me"), "{\"name\":\" Vali \",\"language\":\"RU\"}")
+                        json(
+                                        put("/api/v1/me"),
+                                        """
+                                        {"firstName":" Vali ","lastName":" Aliyev ","birthDate":"1998-03-15",
+                                         "language":"RU"}\
+                                        """)
                                 .header(HttpHeaders.AUTHORIZATION, session.authorization()))
                 .andExpect(status().isOk());
 
         me(api.login(subject, "+998901234567"))
-                .andExpect(jsonPath("$.name").value("Vali"))
+                .andExpect(jsonPath("$.firstName").value("Vali"))
+                .andExpect(jsonPath("$.lastName").value("Aliyev"))
+                .andExpect(jsonPath("$.birthDate").value("1998-03-15"))
                 .andExpect(jsonPath("$.language").value("RU"));
     }
 
     @Test
     void reportsInvalidProfileFields() throws Exception {
         mvc.perform(
-                        json(put("/api/v1/me"), "{\"name\":\" \",\"language\":\"UZ\"}")
+                        json(
+                                        put("/api/v1/me"),
+                                        """
+                                        {"firstName":" ","birthDate":"2999-01-01","language":"UZ"}\
+                                        """)
                                 .header(
                                         HttpHeaders.AUTHORIZATION,
                                         api.loginNewUser().authorization()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.fields.name").exists());
+                .andExpect(jsonPath("$.fields.firstName").exists())
+                .andExpect(jsonPath("$.fields.lastName").exists())
+                .andExpect(jsonPath("$.fields.birthDate").exists());
+    }
+
+    @Test
+    void newPersonHasNoDetailsUntilRegistered() throws Exception {
+        me(api.loginNewUser())
+                .andExpect(jsonPath("$.lastName").isEmpty())
+                .andExpect(jsonPath("$.birthDate").isEmpty());
     }
 
     @Test

@@ -21,7 +21,10 @@ void main() {
     expect(app.openedLinks.single.host, 't.me');
 
     await enterCode(tester);
-    expect(app.backend.sentTo(confirmLoginPath), {'code': '123456'});
+    expect(app.backend.sentTo(confirmLoginPath), {
+      'code': '123456',
+      'language': 'UZ',
+    });
     await tapText(tester, 'Profil');
     expect(find.text('+998 90 123 45 67'), findsOneWidget);
     expect(app.store.token, 'refresh-1');
@@ -126,7 +129,12 @@ void main() {
     await tapText(tester, 'Saqlash');
 
     expect(find.widgetWithText(AppBar, 'Профиль'), findsOneWidget);
-    expect(app.backend.requests.last.data, {'name': 'Ali', 'language': 'RU'});
+    expect(app.backend.requests.last.data, {
+      'firstName': 'Ali',
+      'lastName': 'Valiyev',
+      'birthDate': '1998-03-15',
+      'language': 'RU',
+    });
   });
 
   testWidgets('submits driver application', (tester) async {

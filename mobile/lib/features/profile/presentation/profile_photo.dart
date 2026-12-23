@@ -54,7 +54,7 @@ class _ProfilePhotoState extends ConsumerState<ProfilePhoto> {
       spacing: AppSpacing.medium,
       children: [
         UserAvatar(
-          name: widget.profile.name,
+          name: widget.profile.firstName,
           photoId: widget.profile.photoId,
           size: UserAvatar.largeSize,
         ),

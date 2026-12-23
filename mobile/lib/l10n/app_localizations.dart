@@ -137,12 +137,6 @@ abstract class AppLocalizations {
   /// **'Profil'**
   String get profile;
 
-  /// No description provided for @name.
-  ///
-  /// In uz, this message translates to:
-  /// **'Ism'**
-  String get name;
-
   /// No description provided for @phone.
   ///
   /// In uz, this message translates to:
@@ -1300,6 +1294,54 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Rasm o\'lchami juda katta, boshqasini tanlang'**
   String get errorPhotoTooLarge;
+
+  /// No description provided for @firstName.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ism'**
+  String get firstName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In uz, this message translates to:
+  /// **'Familiya'**
+  String get lastName;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tug\'ilgan sana'**
+  String get birthDate;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sanani tanlang'**
+  String get chooseDate;
+
+  /// No description provided for @ageYears.
+  ///
+  /// In uz, this message translates to:
+  /// **'{age} yosh'**
+  String ageYears(int age);
+
+  /// No description provided for @registrationTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'zingiz haqingizda'**
+  String get registrationTitle;
+
+  /// No description provided for @registrationHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ism va familiyangiz safar kelishayotgan odamga ko\'rinadi. Tug\'ilgan sana ko\'rinmaydi.'**
+  String get registrationHint;
+
+  /// No description provided for @continueText.
+  ///
+  /// In uz, this message translates to:
+  /// **'Davom etish'**
+  String get continueText;
 }
 
 class _AppLocalizationsDelegate

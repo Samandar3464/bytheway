@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 import uz.bytheway.shared.BusinessException;
 
@@ -21,7 +22,15 @@ public class User {
     private String telegramSubject;
 
     private String phone;
+
+    /** Ro'yxatdan o'tib bo'lguncha Telegram'dagi ism turadi. */
     private String name;
+
+    @Column(name = "last_name")
+    private String lastName;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
 
     @Column(name = "photo_id")
     private UUID photoId;
@@ -69,8 +78,14 @@ public class User {
         phone = account.phone();
     }
 
-    public void updateProfile(String newName, Language newLanguage) {
-        name = newName.strip();
+    public void updateDetails(PersonalDetails details) {
+        name = details.firstName().strip();
+        lastName = details.lastName().strip();
+        birthDate = details.birthDate();
+        language = details.language();
+    }
+
+    public void speak(Language newLanguage) {
         language = newLanguage;
     }
 
@@ -129,8 +144,22 @@ public class User {
         return phone;
     }
 
-    public String name() {
+    public String firstName() {
         return name;
+    }
+
+    /** Ro'yxatdan o'tib bo'lmagan bo'lsa, {@code null}. */
+    public String lastName() {
+        return lastName;
+    }
+
+    /** Ro'yxatdan o'tib bo'lmagan bo'lsa, {@code null}. */
+    public LocalDate birthDate() {
+        return birthDate;
+    }
+
+    public String fullName() {
+        return lastName == null ? name : name + " " + lastName;
     }
 
     /** Rasm qo'yilmagan bo'lsa, {@code null}. */

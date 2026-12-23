@@ -61,7 +61,13 @@ class PushApiTest {
     @Test
     void writesPushInProfileLanguage() throws Exception {
         register(user, phone);
-        api.put(user, "/api/v1/me", "{\"name\":\"Ali\",\"language\":\"RU\"}")
+        api.put(
+                        user,
+                        "/api/v1/me",
+                        """
+                        {"firstName":"Ali","lastName":"Valiyev","birthDate":"1998-03-15",
+                         "language":"RU"}\
+                        """)
                 .andExpect(status().isOk());
 
         publish(new OfferReceived(UUID.randomUUID(), idOf(user)));

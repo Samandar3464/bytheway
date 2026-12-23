@@ -28,7 +28,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query(
             """
             select user from User user
-            where locate(lower(:text), lower(user.name)) > 0 or locate(:text, user.phone) > 0
+            where locate(lower(:text), lower(concat(user.name, ' ', coalesce(user.lastName, '')))) > 0
+               or locate(:text, user.phone) > 0
             order by user.createdAt desc, user.id
             """)
     Page<User> search(String text, Pageable pageable);

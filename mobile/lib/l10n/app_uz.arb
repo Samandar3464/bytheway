@@ -7,7 +7,6 @@
   "save": "Saqlash",
   "saved": "Saqlandi",
   "profile": "Profil",
-  "name": "Ism",
   "phone": "Telefon",
   "language": "Til",
   "becomeDriver": "Haydovchi bo'lish",
@@ -219,5 +218,14 @@
   "addPhoto": "Rasm qo'shish",
   "changePhoto": "Almashtirish",
   "removePhoto": "O'chirish",
-  "errorPhotoTooLarge": "Rasm o'lchami juda katta, boshqasini tanlang"
+  "errorPhotoTooLarge": "Rasm o'lchami juda katta, boshqasini tanlang",
+  "firstName": "Ism",
+  "lastName": "Familiya",
+  "birthDate": "Tug'ilgan sana",
+  "chooseDate": "Sanani tanlang",
+  "ageYears": "{age} yosh",
+  "@ageYears": {"placeholders": {"age": {"type": "int"}}},
+  "registrationTitle": "O'zingiz haqingizda",
+  "registrationHint": "Ism va familiyangiz safar kelishayotgan odamga ko'rinadi. Tug'ilgan sana ko'rinmaydi.",
+  "continueText": "Davom etish"
 }

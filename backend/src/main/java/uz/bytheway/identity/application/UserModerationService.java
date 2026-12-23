@@ -79,7 +79,7 @@ public class UserModerationService {
         static ModeratedUser from(User user) {
             return new ModeratedUser(
                     user.id(),
-                    user.name(),
+                    user.fullName(),
                     user.phone(),
                     user.role(),
                     user.status(),
