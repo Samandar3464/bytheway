@@ -9,6 +9,9 @@ part of 'trip_match.dart';
 _TripMatch _$TripMatchFromJson(Map<String, dynamic> json) => _TripMatch(
   tripId: json['tripId'] as String,
   driverName: json['driverName'] as String,
+  driverRating: json['driverRating'] == null
+      ? null
+      : RatingSummary.fromJson(json['driverRating'] as Map<String, dynamic>),
   vehicleModel: json['vehicleModel'] as String,
   vehicleColor: json['vehicleColor'] as String,
   pricePerPerson: (json['pricePerPerson'] as num).toInt(),
@@ -22,6 +25,7 @@ Map<String, dynamic> _$TripMatchToJson(_TripMatch instance) =>
     <String, dynamic>{
       'tripId': instance.tripId,
       'driverName': instance.driverName,
+      'driverRating': instance.driverRating,
       'vehicleModel': instance.vehicleModel,
       'vehicleColor': instance.vehicleColor,
       'pricePerPerson': instance.pricePerPerson,

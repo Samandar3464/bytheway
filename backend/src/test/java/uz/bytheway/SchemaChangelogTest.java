@@ -21,7 +21,8 @@ class SchemaChangelogTest {
                 .param(vehicleId)
                 .update();
         // Liquibase'dan oldingi bazada faqat dastlabki uch fayl jadvallari bor edi
-        jdbc.sql("drop table trip_positions, bookings, offers, databasechangelog").update();
+        jdbc.sql("drop table ratings, trip_positions, bookings, offers, databasechangelog")
+                .update();
         jdbc.sql("drop index trips_one_active_idx").update();
 
         liquibase.afterPropertiesSet();
@@ -30,7 +31,8 @@ class SchemaChangelogTest {
                         jdbc.sql("select exectype from databasechangelog order by orderexecuted")
                                 .query(String.class)
                                 .list())
-                .containsExactly("MARK_RAN", "MARK_RAN", "MARK_RAN", "EXECUTED", "EXECUTED");
+                .containsExactly(
+                        "MARK_RAN", "MARK_RAN", "MARK_RAN", "EXECUTED", "EXECUTED", "EXECUTED");
         assertThat(
                         jdbc.sql("select count(*) from vehicles where id = ?")
                                 .param(vehicleId)

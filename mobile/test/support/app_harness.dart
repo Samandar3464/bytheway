@@ -18,6 +18,7 @@ const rideRequestsPath = '/api/v1/ride-requests';
 const tripsPath = '/api/v1/trips';
 const offersPath = '/api/v1/offers';
 const bookingsPath = '/api/v1/bookings';
+const givenRatingsPath = '/api/v1/ratings/given?bookingIds=b1';
 const savedRoutesPath = '/api/v1/saved-routes';
 
 /// Butun ilovani soxta tarmoq, Telegram, kamera va xarita bilan ochadi.
@@ -37,6 +38,8 @@ class AppHarness {
     ..onPage(savedRoutesPath, [])
     ..onPage(offersPath, [])
     ..onPage(bookingsPath, [])
+    ..on('GET', givenRatingsPath, (_) => (200, {'items': []}))
+    ..on('GET', '/api/v1/ratings/mine', (_) => (200, {'rating': null}))
     ..on(
       'GET',
       '$bookingsPath/b1/approach',

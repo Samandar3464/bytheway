@@ -5,6 +5,7 @@ import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feedback/presentation/rating_text.dart';
 import '../../offer/presentation/propose_price.dart';
 import '../domain/trip_match.dart';
 import 'ride_request_view_models.dart';
@@ -53,6 +54,7 @@ class _MatchCard extends ConsumerWidget {
           '${match.driverName} · ${formatPrice(l10n, match.pricePerPerson)}',
         ),
         subtitle: Text(
+          '${ratingText(l10n, match.driverRating)} · '
           '${match.vehicleModel}, ${match.vehicleColor} · '
           '${l10n.seatsCount(match.seats)}\n'
           '${l10n.pickupTime(formatTime(match.pickupAt))}\n'

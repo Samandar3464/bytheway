@@ -139,5 +139,12 @@
   "errorAnotherTripActive": "Сначала завершите текущую поездку",
   "errorPassengersLeft": "Отметьте, что все пассажиры вышли или не пришли",
   "errorPassengerOnBoard": "В машине пассажир, отменить поездку нельзя",
-  "errorNoShowTooEarly": "Подождите ещё немного после назначенного времени"
+  "errorNoShowTooEarly": "Подождите ещё немного после назначенного времени",
+  "rating": "Рейтинг",
+  "noRating": "Пока без оценок",
+  "rate": "Оценить",
+  "rateRide": "Как прошла поездка?",
+  "commentOptional": "Комментарий (необязательно)",
+  "yourRating": "Ваша оценка: {score}",
+  "errorAlreadyRated": "Вы уже оценили эту поездку"
 }

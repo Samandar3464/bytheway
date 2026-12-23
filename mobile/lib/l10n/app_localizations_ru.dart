@@ -501,4 +501,27 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorNoShowTooEarly =>
       'Подождите ещё немного после назначенного времени';
+
+  @override
+  String get rating => 'Рейтинг';
+
+  @override
+  String get noRating => 'Пока без оценок';
+
+  @override
+  String get rate => 'Оценить';
+
+  @override
+  String get rateRide => 'Как прошла поездка?';
+
+  @override
+  String get commentOptional => 'Комментарий (необязательно)';
+
+  @override
+  String yourRating(int score) {
+    return 'Ваша оценка: $score';
+  }
+
+  @override
+  String get errorAlreadyRated => 'Вы уже оценили эту поездку';
 }

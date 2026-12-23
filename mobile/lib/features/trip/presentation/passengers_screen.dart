@@ -5,6 +5,7 @@ import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feedback/presentation/rating_text.dart';
 import '../../offer/presentation/propose_price.dart';
 import '../domain/passenger_match.dart';
 import 'trip_view_models.dart';
@@ -54,6 +55,7 @@ class _PassengerCard extends ConsumerWidget {
           '${match.passengerName} · ${formatPrice(l10n, match.pricePerPerson)}',
         ),
         subtitle: Text(
+          '${ratingText(l10n, match.passengerRating)} · '
           '${l10n.peopleCount(match.partySize)} · '
           '${formatTime(match.pickupAt)}\n'
           '${extra == null ? l10n.extraDistanceUnknown : l10n.extraDistance(extra / 1000)}',

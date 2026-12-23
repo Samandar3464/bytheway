@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../feedback/domain/rating_summary.dart';
+
 part 'passenger_match.freezed.dart';
 part 'passenger_match.g.dart';
 
@@ -9,6 +11,9 @@ abstract class PassengerMatch with _$PassengerMatch {
   const factory PassengerMatch({
     required String rideRequestId,
     required String passengerName,
+
+    /// Hali baholanmagan bo'lsa, kelmaydi.
+    required RatingSummary? passengerRating,
     required int partySize,
     required int pricePerPerson,
     required DateTime pickupAt,

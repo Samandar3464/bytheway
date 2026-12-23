@@ -488,4 +488,27 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get errorNoShowTooEarly =>
       'Kelishilgan vaqtdan keyin yana biroz kuting';
+
+  @override
+  String get rating => 'Reyting';
+
+  @override
+  String get noRating => 'Hali baholanmagan';
+
+  @override
+  String get rate => 'Baholash';
+
+  @override
+  String get rateRide => 'Safar qanday o\'tdi?';
+
+  @override
+  String get commentOptional => 'Izoh (ixtiyoriy)';
+
+  @override
+  String yourRating(int score) {
+    return 'Siz qo\'ygan baho: $score';
+  }
+
+  @override
+  String get errorAlreadyRated => 'Bu safarni allaqachon baholagansiz';
 }

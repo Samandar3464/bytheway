@@ -1,6 +1,9 @@
 package uz.bytheway.matching.application;
 
 import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
+import uz.bytheway.feedback.RatingSummary;
 import uz.bytheway.riderequest.OpenRideRequest;
 import uz.bytheway.trip.TripCandidate;
 
@@ -26,6 +29,15 @@ interface RankingRule {
                 long excess = Math.max(0, trip.pricePerPerson() - request.pricePerPerson());
                 return Math.min(1, (double) excess / Math.max(1, request.pricePerPerson()));
             };
+
+    /** Eng past baho 1, eng yuqorisi 5 ball. */
+    static RankingRule rating(Map<UUID, RatingSummary> ratings, double unratedScore) {
+        return (trip, request) -> {
+            RatingSummary rating = ratings.get(trip.driverId());
+            double score = rating == null ? unratedScore : rating.average();
+            return (5 - score) / 4;
+        };
+    }
 
     double penalty(TripCandidate trip, OpenRideRequest request);
 

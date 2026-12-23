@@ -9,6 +9,8 @@ import '../../../core/session/session_controller.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feedback/presentation/feedback_view_models.dart';
+import '../../feedback/presentation/rating_text.dart';
 import '../domain/profile.dart';
 import 'profile_view_model.dart';
 
@@ -101,6 +103,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             title: Text(widget.profile.phone),
             subtitle: Text(l10n.phone),
           ),
+          const _MyRating(),
           const SizedBox(height: AppSpacing.small),
           TextFormField(
             controller: _name,
@@ -137,6 +140,23 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Reyting yuklanmasa ham profil ishlayveradi.
+class _MyRating extends ConsumerWidget {
+  const _MyRating();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rating = ref.watch(myRatingProvider);
+    if (!rating.hasValue) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: const Icon(Icons.star),
+      title: Text(ratingText(l10n, rating.value)),
+      subtitle: Text(l10n.rating),
     );
   }
 }

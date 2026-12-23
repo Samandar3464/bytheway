@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../feedback/domain/rating_summary.dart';
+
 part 'trip_match.freezed.dart';
 part 'trip_match.g.dart';
 
@@ -9,6 +11,9 @@ abstract class TripMatch with _$TripMatch {
   const factory TripMatch({
     required String tripId,
     required String driverName,
+
+    /// Hali baholanmagan bo'lsa, kelmaydi.
+    required RatingSummary? driverRating,
     required String vehicleModel,
     required String vehicleColor,
     required int pricePerPerson,
