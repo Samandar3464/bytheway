@@ -1,0 +1,50 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'booking.freezed.dart';
+part 'booking.g.dart';
+
+enum BookingStatus {
+  @JsonValue('ACCEPTED')
+  accepted,
+  @JsonValue('PICKED_UP')
+  pickedUp,
+  @JsonValue('COMPLETED')
+  completed,
+  @JsonValue('CANCELLED')
+  cancelled,
+  @JsonValue('NO_SHOW')
+  noShow,
+}
+
+/// Ikki tomon rozi bo'lgan safar.
+@freezed
+abstract class Booking with _$Booking {
+  const factory Booking({
+    required String id,
+    required BookingStatus status,
+    required bool iAmDriver,
+    required String counterpartName,
+
+    /// Bekor qilingan kelishuvda berilmaydi.
+    required String? counterpartPhone,
+    required BookedVehicle vehicle,
+    required int pricePerPerson,
+    required int partySize,
+    required DateTime pickupAt,
+  }) = _Booking;
+
+  factory Booking.fromJson(Map<String, dynamic> json) =>
+      _$BookingFromJson(json);
+}
+
+@freezed
+abstract class BookedVehicle with _$BookedVehicle {
+  const factory BookedVehicle({
+    required String model,
+    required String color,
+    required String plate,
+  }) = _BookedVehicle;
+
+  factory BookedVehicle.fromJson(Map<String, dynamic> json) =>
+      _$BookedVehicleFromJson(json);
+}

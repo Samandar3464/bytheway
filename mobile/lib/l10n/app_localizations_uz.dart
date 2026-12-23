@@ -288,4 +288,104 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get errorListingClosed => 'E\'lon allaqachon yopilgan';
+
+  @override
+  String get negotiations => 'Kelishuv';
+
+  @override
+  String get offers => 'Takliflar';
+
+  @override
+  String get bookings => 'Kelishilgan';
+
+  @override
+  String get noOffers => 'Hali taklif yo\'q. Yangilash uchun pastga torting';
+
+  @override
+  String get noBookings => 'Hali kelishilgan safar yo\'q';
+
+  @override
+  String get offerPrice => 'Narx taklif qilish';
+
+  @override
+  String get offerSent => 'Taklif yuborildi';
+
+  @override
+  String offerAwaitsYou(String time) {
+    return 'Javobingiz kutilmoqda, $time gacha';
+  }
+
+  @override
+  String offerAwaitsThem(String time) {
+    return 'Javob kutilmoqda, $time gacha';
+  }
+
+  @override
+  String get offerAccepted => 'Qabul qilingan';
+
+  @override
+  String get offerRejected => 'Rad etilgan';
+
+  @override
+  String get offerCountered => 'O\'rniga yangi narx yozilgan';
+
+  @override
+  String get accept => 'Qabul qilish';
+
+  @override
+  String get reject => 'Rad etish';
+
+  @override
+  String get ownPrice => 'Boshqa narx';
+
+  @override
+  String get bookingNoShow => 'Yo\'lovchi kelmadi';
+
+  @override
+  String get cancelBookingQuestion =>
+      'Kelishuv bekor qilinsinmi? Uni qaytarib bo\'lmaydi';
+
+  @override
+  String get confirmCancel => 'Ha, bekor qilish';
+
+  @override
+  String get matchingPassengers => 'Yo\'lingizdagi yo\'lovchilar';
+
+  @override
+  String get noPassengers =>
+      'Hozircha mos yo\'lovchi yo\'q. Yangilash uchun pastga torting';
+
+  @override
+  String extraDistance(double km) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return 'Qo\'shimcha yo\'l: $kmString km';
+  }
+
+  @override
+  String get extraDistanceUnknown => 'Qo\'shimcha yo\'l hozircha noma\'lum';
+
+  @override
+  String get errorOfferExpired => 'Taklif muddati tugagan';
+
+  @override
+  String get errorOfferClosed => 'Taklif allaqachon yopilgan';
+
+  @override
+  String get errorOfferAlreadyPending =>
+      'Javob kutayotgan taklif bor, uni Kelishuv bo\'limida ko\'ring';
+
+  @override
+  String get errorRouteMismatch => 'Yo\'nalish yoki vaqt endi mos emas';
+
+  @override
+  String get errorNoFreeSeats => 'Bo\'sh o\'rin qolmagan';
+
+  @override
+  String get errorBookingClosed => 'Bu kelishuvni endi bekor qilib bo\'lmaydi';
 }

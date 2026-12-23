@@ -18,6 +18,12 @@ String errorText(AppLocalizations l10n, Object error) {
     'SAME_POINTS' => l10n.errorSamePoints,
     'DRIVER_NOT_APPROVED' => l10n.driverApprovalNeeded,
     'TRIP_CLOSED' || 'RIDE_REQUEST_CLOSED' => l10n.errorListingClosed,
+    'OFFER_EXPIRED' => l10n.errorOfferExpired,
+    'OFFER_CLOSED' => l10n.errorOfferClosed,
+    'OFFER_ALREADY_PENDING' => l10n.errorOfferAlreadyPending,
+    'ROUTE_MISMATCH' => l10n.errorRouteMismatch,
+    'NO_FREE_SEATS' => l10n.errorNoFreeSeats,
+    'BOOKING_CLOSED' => l10n.errorBookingClosed,
     _ => l10n.errorUnknown,
   };
 }

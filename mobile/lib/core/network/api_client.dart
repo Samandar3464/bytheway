@@ -20,9 +20,10 @@ class ApiClient {
   /// Ro'yxatning birinchi sahifasi: eng yangi yoki eng mos yozuvlar.
   Future<List<T>> getPage<T>(
     String path,
-    T Function(Map<String, dynamic> json) parse,
-  ) async {
-    final page = await get('$path?size=$_pageSize');
+    T Function(Map<String, dynamic> json) parse, {
+    int size = _pageSize,
+  }) async {
+    final page = await get('$path?size=$size');
     return [
       for (final item in page['items'] as List)
         parse(item as Map<String, dynamic>),
@@ -81,7 +82,7 @@ class ApiClient {
           headers: {'Authorization': 'Bearer $token'},
         ),
       );
-      return response.data!;
+      return response.data ?? const {}; // 204 javobida tana yo'q
     } on DioException catch (error) {
       throw ApiException.from(error);
     }
