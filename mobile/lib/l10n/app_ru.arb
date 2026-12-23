@@ -196,5 +196,9 @@
   "commentHint": "Напишите отзыв",
   "showOnMap": "Показать на карте",
   "passengerPickup": "Здесь пассажир садится",
-  "passengerDropoff": "Здесь пассажир выходит"
+  "passengerDropoff": "Здесь пассажир выходит",
+  "addPhoto": "Добавить фото",
+  "changePhoto": "Заменить",
+  "removePhoto": "Удалить",
+  "errorPhotoTooLarge": "Фото слишком большое, выберите другое"
 }

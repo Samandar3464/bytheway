@@ -56,6 +56,7 @@ class CardHeader extends StatelessWidget {
   const CardHeader({
     required this.title,
     required this.price,
+    this.leading,
     this.badge,
     this.details = const [],
     super.key,
@@ -63,6 +64,7 @@ class CardHeader extends StatelessWidget {
 
   final String title;
   final Widget price;
+  final Widget? leading;
   final Widget? badge;
   final List<Widget> details;
 
@@ -73,6 +75,7 @@ class CardHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.small,
       children: [
+        ?leading,
         Expanded(
           child: DefaultTextStyle.merge(
             style: theme.textTheme.bodyMedium!.copyWith(

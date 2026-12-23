@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import uz.bytheway.driver.application.ImageFormat;
 import uz.bytheway.driver.application.VerificationReviewService;
 import uz.bytheway.driver.application.VerificationReviewService.ReviewItem;
 import uz.bytheway.driver.application.VerificationView;
 import uz.bytheway.driver.domain.DocumentType;
 import uz.bytheway.driver.domain.VerificationStatus;
+import uz.bytheway.shared.ImageFormat;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
 

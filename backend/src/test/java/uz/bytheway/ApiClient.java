@@ -1,10 +1,14 @@
 package uz.bytheway;
 
 import com.jayway.jsonpath.JsonPath;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Component;
@@ -102,6 +106,21 @@ public class ApiClient {
         String id = JsonPath.read(verification, "$.id");
         post(loginAdmin(), "/api/v1/admin/driver-verifications/" + id + "/approve", "{}");
         return driver;
+    }
+
+    /** Profil rasmini qo'yib, uning ID'sini qaytaradi. */
+    public String uploadPhoto(Session session) throws Exception {
+        ByteArrayOutputStream photo = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(10, 10, BufferedImage.TYPE_INT_RGB), "jpg", photo);
+        String profile =
+                mvc.perform(
+                                MockMvcRequestBuilders.multipart(HttpMethod.PUT, "/api/v1/me/photo")
+                                        .file(new MockMultipartFile("photo", photo.toByteArray()))
+                                        .header(HttpHeaders.AUTHORIZATION, session.authorization()))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+        return JsonPath.read(profile, "$.photoId");
     }
 
     public ResultActions post(Session session, String path, String body) throws Exception {

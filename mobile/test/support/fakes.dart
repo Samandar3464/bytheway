@@ -12,7 +12,7 @@ import 'package:bytheway/core/map/map_camera.dart';
 import 'package:bytheway/core/map/map_service.dart';
 import 'package:bytheway/core/push/push_channel.dart';
 import 'package:bytheway/core/session/session_store.dart';
-import 'package:bytheway/features/driver/presentation/photo_picker.dart';
+import 'package:bytheway/core/photo/photo_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,7 +37,10 @@ class FakePhotoPicker implements PhotoPicker {
   final String path;
 
   @override
-  Future<String?> pick({required bool fromCamera}) async => path;
+  Future<String?> pick({
+    required bool fromCamera,
+    required double maxSide,
+  }) async => path;
 }
 
 /// Xarita o'rnida tugma: bosilsa, markaz [next] nuqtasiga suriladi.
@@ -208,6 +211,7 @@ class FakeBackend implements HttpClientAdapter {
     final (status, body) = _replies['${options.method} ${options.path}']!(
       options,
     );
+    if (body is Uint8List) return ResponseBody.fromBytes(body, status);
     return ResponseBody.fromString(
       status == 204 ? '' : jsonEncode(body),
       status,
@@ -236,12 +240,13 @@ Map<String, Object?> sessionJson(int number) => {
 Map<String, Object?> profileJson({
   String name = 'Ali',
   String language = 'UZ',
+  String? photoId,
 }) => {
   'id': '1',
   'name': name,
   'phone': '+998901234567',
   'language': language,
-  'photoUrl': null,
+  'photoId': photoId,
   'role': 'USER',
 };
 

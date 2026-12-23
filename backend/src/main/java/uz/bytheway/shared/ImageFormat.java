@@ -1,4 +1,4 @@
-package uz.bytheway.driver.application;
+package uz.bytheway.shared;
 
 import java.util.Arrays;
 import java.util.HexFormat;

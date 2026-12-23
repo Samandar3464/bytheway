@@ -25,11 +25,15 @@ class SchemaChangelogTest {
                         "drop table map_openings, map_usage_alerts, app_settings, request_counts, login_requests, push_devices, complaints, ratings, trip_positions, bookings,"
                                 + " offers, databasechangelog")
                 .update();
+        // users jadvali photos ga bog'langan, shuning uchun u oxirida o'chadi
         jdbc.sql("drop index trips_one_active_idx, users_phone_idx").update();
         jdbc.sql(
                         "alter table users drop column block_reason, drop column blocked_by,"
-                                + " drop column blocked_at")
+                                + " drop column blocked_at, drop column photo_id,"
+                                + " add column photo_url text")
                 .update();
+
+        jdbc.sql("drop table photos").update();
 
         liquibase.afterPropertiesSet();
 
@@ -41,6 +45,7 @@ class SchemaChangelogTest {
                         "MARK_RAN",
                         "MARK_RAN",
                         "MARK_RAN",
+                        "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",

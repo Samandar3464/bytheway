@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../feedback/presentation/feedback_view_models.dart';
 import '../../feedback/presentation/rating_line.dart';
 import '../domain/profile.dart';
+import 'profile_photo.dart';
 import 'profile_view_model.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -162,11 +163,11 @@ class _AccountCard extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     return AppCard(
       children: [
+        ProfilePhoto(profile: profile),
+        const Divider(),
         Row(
           spacing: AppSpacing.cardGap,
           children: [
-            if (profile.photoUrl case final url?)
-              CircleAvatar(foregroundImage: NetworkImage(url)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

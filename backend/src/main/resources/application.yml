@@ -32,6 +32,7 @@ app:
     login: { count: 60, per: 10m }
     listing: { count: 20, per: 1h }
     offer: { count: 60, per: 1h }
+    photo: { count: 20, per: 1h }
   auth:
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m

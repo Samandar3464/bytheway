@@ -3,19 +3,22 @@ import 'package:image_picker/image_picker.dart';
 
 abstract interface class PhotoPicker {
   /// Rasm fayli yo'li, foydalanuvchi bekor qilsa `null`.
-  Future<String?> pick({required bool fromCamera});
+  /// Uzun tomoni [maxSide] pikseldan oshsa, rasm kichraytiriladi.
+  Future<String?> pick({required bool fromCamera, required double maxSide});
 }
 
 class DevicePhotoPicker implements PhotoPicker {
   final _picker = ImagePicker();
 
-  /// Rasm kichraytiriladi: server 5 MB dan katta faylni qabul qilmaydi.
   @override
-  Future<String?> pick({required bool fromCamera}) async {
+  Future<String?> pick({
+    required bool fromCamera,
+    required double maxSide,
+  }) async {
     final photo = await _picker.pickImage(
       source: fromCamera ? ImageSource.camera : ImageSource.gallery,
-      maxWidth: 2000,
-      maxHeight: 2000,
+      maxWidth: maxSide,
+      maxHeight: maxSide,
       imageQuality: 85,
     );
     return photo?.path;

@@ -14,6 +14,7 @@ import uz.bytheway.driver.domain.DriverProfile;
 import uz.bytheway.driver.domain.DriverProfileRepository;
 import uz.bytheway.driver.domain.VehicleDetails;
 import uz.bytheway.shared.BusinessException;
+import uz.bytheway.shared.ImageFormat;
 
 /** Haydovchining o'z arizasi ustidagi amallari. */
 @Service

@@ -10,7 +10,9 @@ String errorText(AppLocalizations l10n, Object error) {
     'LOGIN_REQUEST_EXPIRED' => l10n.errorLoginExpired,
     'TELEGRAM_BOT_UNAVAILABLE' => l10n.errorBotUnavailable,
     'TELEGRAM_NOT_OPENED' => l10n.errorTelegramNotOpened,
-    'DOCUMENT_FORMAT_UNSUPPORTED' => l10n.errorDocumentFormat,
+    'DOCUMENT_FORMAT_UNSUPPORTED' ||
+    'PHOTO_FORMAT_UNSUPPORTED' => l10n.errorDocumentFormat,
+    'PHOTO_TOO_LARGE' => l10n.errorPhotoTooLarge,
     'VERIFICATION_ALREADY_SUBMITTED' => l10n.errorAlreadySubmitted,
     'DEPARTURE_IN_PAST' => l10n.errorDepartureInPast,
     'ROUTE_NOT_FOUND' => l10n.errorRouteNotFound,

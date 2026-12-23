@@ -12,10 +12,12 @@ import uz.bytheway.trip.TripCandidate;
  *
  * @param driverRating haydovchi hali baholanmagan bo'lsa, {@code null}
  * @param seats yo'lovchi o'tadigan bo'lakdagi bo'sh o'rinlar
+ * @param driverPhotoId rasm qo'yilmagan bo'lsa, {@code null}
  */
 public record MatchView(
         UUID tripId,
         String driverName,
+        UUID driverPhotoId,
         RatingSummary driverRating,
         String vehicleModel,
         String vehicleColor,
@@ -35,6 +37,7 @@ public record MatchView(
         return new MatchView(
                 trip.tripId(),
                 driver.name(),
+                driver.photoId(),
                 rating,
                 vehicle.model(),
                 vehicle.color(),

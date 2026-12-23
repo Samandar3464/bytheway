@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -8,6 +9,7 @@ class ApiProfileRepository implements ProfileRepository {
   const ApiProfileRepository(this._api);
 
   static const _path = '/api/v1/me';
+  static const _photoPath = '$_path/photo';
 
   final ApiClient _api;
 
@@ -21,6 +23,18 @@ class ApiProfileRepository implements ProfileRepository {
   }) async => Profile.fromJson(
     await _api.put(_path, {'name': name, 'language': language.code}),
   );
+
+  @override
+  Future<Profile> changePhoto(String path) async => Profile.fromJson(
+    await _api.putForm(
+      _photoPath,
+      () => FormData.fromMap({'photo': MultipartFile.fromFileSync(path)}),
+    ),
+  );
+
+  @override
+  Future<Profile> removePhoto() async =>
+      Profile.fromJson(await _api.delete(_photoPath));
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(

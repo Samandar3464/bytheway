@@ -12,6 +12,7 @@ abstract class PassengerMatch with _$PassengerMatch {
   const factory PassengerMatch({
     required String rideRequestId,
     required String passengerName,
+    required String? passengerPhotoId,
 
     /// Hali baholanmagan bo'lsa, kelmaydi.
     required RatingSummary? passengerRating,

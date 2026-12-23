@@ -12,10 +12,12 @@ import uz.bytheway.shared.GeoPoint;
  *
  * @param passengerRating yo'lovchi hali baholanmagan bo'lsa, {@code null}
  * @param extraDistanceMeters marshrut servisi ishlamasa, {@code null}
+ * @param passengerPhotoId rasm qo'yilmagan bo'lsa, {@code null}
  */
 public record PassengerMatchView(
         UUID rideRequestId,
         String passengerName,
+        UUID passengerPhotoId,
         RatingSummary passengerRating,
         GeoPoint pickup,
         GeoPoint dropoff,
@@ -32,6 +34,7 @@ public record PassengerMatchView(
         return new PassengerMatchView(
                 candidate.requestId(),
                 passenger.name(),
+                passenger.photoId(),
                 rating,
                 candidate.pickup(),
                 candidate.dropoff(),

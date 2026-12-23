@@ -1276,6 +1276,30 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Yo\'lovchi shu yerda tushadi'**
   String get passengerDropoff;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rasm qo\'shish'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In uz, this message translates to:
+  /// **'Almashtirish'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'chirish'**
+  String get removePhoto;
+
+  /// No description provided for @errorPhotoTooLarge.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rasm o\'lchami juda katta, boshqasini tanlang'**
+  String get errorPhotoTooLarge;
 }
 
 class _AppLocalizationsDelegate

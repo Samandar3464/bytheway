@@ -6,4 +6,6 @@ abstract interface class ProfileRepository {
     required String name,
     required ProfileLanguage language,
   });
+  Future<Profile> changePhoto(String path);
+  Future<Profile> removePhoto();
 }

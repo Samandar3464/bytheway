@@ -681,4 +681,17 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get passengerDropoff => 'Yo\'lovchi shu yerda tushadi';
+
+  @override
+  String get addPhoto => 'Rasm qo\'shish';
+
+  @override
+  String get changePhoto => 'Almashtirish';
+
+  @override
+  String get removePhoto => 'O\'chirish';
+
+  @override
+  String get errorPhotoTooLarge =>
+      'Rasm o\'lchami juda katta, boshqasini tanlang';
 }

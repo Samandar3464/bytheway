@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/map/ride_points_screen.dart';
+import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
@@ -81,6 +82,10 @@ class _PassengerCard extends ConsumerWidget {
       onTap: () => _offer(context, ref),
       children: [
         CardHeader(
+          leading: UserAvatar(
+            name: match.passengerName,
+            photoId: match.passengerPhotoId,
+          ),
           title: match.passengerName,
           price: PriceTag(match.pricePerPerson),
           details: [

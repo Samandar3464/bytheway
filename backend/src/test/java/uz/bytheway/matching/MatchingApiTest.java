@@ -54,6 +54,17 @@ class MatchingApiTest {
     }
 
     @Test
+    void showsPhotoOfDriver() throws Exception {
+        publish(1, 15_000, departure);
+        String request = request(ROAD, 69.22, ROAD, 69.27);
+        matches(request).andExpect(jsonPath("$.items[0].driverPhotoId").isEmpty());
+
+        String photoId = api.uploadPhoto(driver);
+
+        matches(request).andExpect(jsonPath("$.items[0].driverPhotoId").value(photoId));
+    }
+
+    @Test
     void hidesTripWhenPickupOrDropoffIsOutsideRadius() throws Exception {
         publish(1, 15_000, departure);
 

@@ -22,7 +22,7 @@ abstract class Profile with _$Profile {
     required String name,
     required String phone,
     required ProfileLanguage language,
-    String? photoUrl,
+    required String? photoId,
   }) = _Profile;
 
   factory Profile.fromJson(Map<String, dynamic> json) =>
