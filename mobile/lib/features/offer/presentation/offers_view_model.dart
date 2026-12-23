@@ -45,7 +45,11 @@ class OffersViewModel extends AsyncNotifier<List<Offer>> {
     try {
       await request;
     } finally {
-      if (ref.mounted) ref.invalidateSelf();
+      if (ref.mounted) {
+        ref
+          ..invalidateSelf()
+          ..invalidate(requestOffersProvider);
+      }
     }
   }
 }
@@ -54,3 +58,10 @@ final offersProvider =
     AsyncNotifierProvider.autoDispose<OffersViewModel, List<Offer>>(
       OffersViewModel.new,
     );
+
+final requestOffersProvider = FutureProvider.autoDispose
+    .family<List<Offer>, String>((ref, rideRequestId) {
+      // Taklifga javob beradigan view model so'rov tugaguncha yo'qolmasin.
+      ref.listen(offersProvider.notifier, (_, _) {});
+      return ref.watch(offerRepositoryProvider).loadOffersOf(rideRequestId);
+    });

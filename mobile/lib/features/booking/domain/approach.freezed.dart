@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Approach {
 
- ApproachState get state; int? get distanceMeters; int? get minutes; DateTime? get updatedAt;
+ ApproachState get state; int? get distanceMeters; int? get minutes; GeoPoint? get location; DateTime? get updatedAt;
 /// Create a copy of Approach
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $ApproachCopyWith<Approach> get copyWith => _$ApproachCopyWithImpl<Approach>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Approach;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Approach&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&(identical(other.minutes, _this.minutes) || other.minutes == _this.minutes)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Approach&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters)&&(identical(other.minutes, _this.minutes) || other.minutes == _this.minutes)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Approach;
-  return Object.hash(runtimeType,_this.state,_this.distanceMeters,_this.minutes,_this.updatedAt);
+  return Object.hash(runtimeType,_this.state,_this.distanceMeters,_this.minutes,_this.location,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Approach;
-  return 'Approach(state: ${_this.state}, distanceMeters: ${_this.distanceMeters}, minutes: ${_this.minutes}, updatedAt: ${_this.updatedAt})';
+  return 'Approach(state: ${_this.state}, distanceMeters: ${_this.distanceMeters}, minutes: ${_this.minutes}, location: ${_this.location}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -54,11 +54,11 @@ abstract mixin class $ApproachCopyWith<$Res>  {
   factory $ApproachCopyWith(Approach value, $Res Function(Approach) _then) = _$ApproachCopyWithImpl;
 @useResult
 $Res call({
- ApproachState state, int? distanceMeters, int? minutes, DateTime? updatedAt
+ ApproachState state, int? distanceMeters, int? minutes, GeoPoint? location, DateTime? updatedAt
 });
 
 
-
+$GeoPointCopyWith<$Res>? get location;
 
 }
 /// @nodoc
@@ -71,16 +71,29 @@ class _$ApproachCopyWithImpl<$Res>
 
 /// Create a copy of Approach
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? distanceMeters = freezed,Object? minutes = freezed,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? distanceMeters = freezed,Object? minutes = freezed,Object? location = freezed,Object? updatedAt = freezed,}) {
   return _then(Approach(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as ApproachState,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
 as int?,minutes: freezed == minutes ? _self.minutes : minutes // ignore: cast_nullable_to_non_nullable
-as int?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as int?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
+as GeoPoint?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
+/// Create a copy of Approach
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeoPointCopyWith<$Res>? get location {
+    if (_self.location == null) {
+    return null;
+  }
 
+  return $GeoPointCopyWith<$Res>(_self.location!, (value) {
+    return _then(_self.copyWith(location: value));
+  });
+}
 }
 
 
@@ -162,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ApproachState state,  int? distanceMeters,  int? minutes,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ApproachState state,  int? distanceMeters,  int? minutes,  GeoPoint? location,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Approach() when $default != null:
-return $default(_that.state,_that.distanceMeters,_that.minutes,_that.updatedAt);case _:
+return $default(_that.state,_that.distanceMeters,_that.minutes,_that.location,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -183,10 +196,10 @@ return $default(_that.state,_that.distanceMeters,_that.minutes,_that.updatedAt);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ApproachState state,  int? distanceMeters,  int? minutes,  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ApproachState state,  int? distanceMeters,  int? minutes,  GeoPoint? location,  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Approach():
-return $default(_that.state,_that.distanceMeters,_that.minutes,_that.updatedAt);case _:
+return $default(_that.state,_that.distanceMeters,_that.minutes,_that.location,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +216,10 @@ return $default(_that.state,_that.distanceMeters,_that.minutes,_that.updatedAt);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ApproachState state,  int? distanceMeters,  int? minutes,  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ApproachState state,  int? distanceMeters,  int? minutes,  GeoPoint? location,  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Approach() when $default != null:
-return $default(_that.state,_that.distanceMeters,_that.minutes,_that.updatedAt);case _:
+return $default(_that.state,_that.distanceMeters,_that.minutes,_that.location,_that.updatedAt);case _:
   return null;
 
 }
@@ -218,12 +231,13 @@ return $default(_that.state,_that.distanceMeters,_that.minutes,_that.updatedAt);
 @JsonSerializable()
 
 class _Approach implements Approach {
-  const _Approach({required this.state, required this.distanceMeters, required this.minutes, required this.updatedAt});
+  const _Approach({required this.state, required this.distanceMeters, required this.minutes, required this.location, required this.updatedAt});
   factory _Approach.fromJson(Map<String, dynamic> json) => _$ApproachFromJson(json);
 
 @override final  ApproachState state;
 @override final  int? distanceMeters;
 @override final  int? minutes;
+@override final  GeoPoint? location;
 @override final  DateTime? updatedAt;
 
 /// Create a copy of Approach
@@ -239,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Approach&&(identical(other.state, state) || other.state == state)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Approach&&(identical(other.state, state) || other.state == state)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.location, location) || other.location == location)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,state,distanceMeters,minutes,updatedAt);
+    return Object.hash(runtimeType,state,distanceMeters,minutes,location,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Approach(state: $state, distanceMeters: $distanceMeters, minutes: $minutes, updatedAt: $updatedAt)';
+    return 'Approach(state: $state, distanceMeters: $distanceMeters, minutes: $minutes, location: $location, updatedAt: $updatedAt)';
 }
 
 
@@ -261,11 +275,11 @@ abstract mixin class _$ApproachCopyWith<$Res> implements $ApproachCopyWith<$Res>
   factory _$ApproachCopyWith(_Approach value, $Res Function(_Approach) _then) = __$ApproachCopyWithImpl;
 @override @useResult
 $Res call({
- ApproachState state, int? distanceMeters, int? minutes, DateTime? updatedAt
+ ApproachState state, int? distanceMeters, int? minutes, GeoPoint? location, DateTime? updatedAt
 });
 
 
-
+@override $GeoPointCopyWith<$Res>? get location;
 
 }
 /// @nodoc
@@ -278,17 +292,30 @@ class __$ApproachCopyWithImpl<$Res>
 
 /// Create a copy of Approach
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? distanceMeters = freezed,Object? minutes = freezed,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? distanceMeters = freezed,Object? minutes = freezed,Object? location = freezed,Object? updatedAt = freezed,}) {
   return _then(_Approach(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as ApproachState,distanceMeters: freezed == distanceMeters ? _self.distanceMeters : distanceMeters // ignore: cast_nullable_to_non_nullable
 as int?,minutes: freezed == minutes ? _self.minutes : minutes // ignore: cast_nullable_to_non_nullable
-as int?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as int?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
+as GeoPoint?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
 
+/// Create a copy of Approach
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeoPointCopyWith<$Res>? get location {
+    if (_self.location == null) {
+    return null;
+  }
 
+  return $GeoPointCopyWith<$Res>(_self.location!, (value) {
+    return _then(_self.copyWith(location: value));
+  });
+}
 }
 
 // dart format on

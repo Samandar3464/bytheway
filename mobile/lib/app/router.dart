@@ -13,7 +13,7 @@ import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/profile_view_model.dart';
 import '../features/profile/presentation/registration_screen.dart';
-import '../features/ride_request/presentation/matches_screen.dart';
+import '../features/ride_request/presentation/ride_request_screen.dart';
 import '../features/ride_request/presentation/ride_request_form_screen.dart';
 import '../features/ride_request/presentation/ride_requests_screen.dart';
 import '../features/trip/presentation/passengers_screen.dart';
@@ -38,8 +38,7 @@ abstract final class Routes {
 
   static String passengers(String tripId) => '/trips/$tripId/passengers';
 
-  static String matches(String requestId) =>
-      '/ride-requests/$requestId/matches';
+  static String rideRequest(String requestId) => '/ride-requests/$requestId';
 }
 
 /// Kirilmagan paytda profil so'ralmaydi.
@@ -91,9 +90,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RideRequestFormScreen(),
       ),
       GoRoute(
-        path: Routes.matches(':requestId'),
+        path: Routes.rideRequest(':requestId'),
         builder: (_, state) =>
-            MatchesScreen(requestId: state.pathParameters['requestId']!),
+            RideRequestScreen(requestId: state.pathParameters['requestId']!),
       ),
       GoRoute(
         path: Routes.newTrip,

@@ -21,5 +21,8 @@ public interface TripPositions {
 
     void remove(UUID tripId);
 
-    record Position(double routePosition, Instant updatedAt) {}
+    /**
+     * @param location marshrutdagi nuqta, haydovchi yuborgan koordinata saqlanmaydi
+     */
+    record Position(double routePosition, GeoPoint location, Instant updatedAt) {}
 }

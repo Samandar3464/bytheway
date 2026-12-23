@@ -127,6 +127,7 @@ class TripGateway implements TripApi {
                                 .map(trip ->
                                         new TripProgress(
                                                 position.routePosition(),
+                                                position.location(),
                                                 position.updatedAt(),
                                                 trip.distanceMeters(),
                                                 trip.duration())));

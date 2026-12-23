@@ -230,5 +230,9 @@
   "continueText": "Davom etish",
   "edit": "O'zgartirish",
   "personalDetails": "Shaxsiy ma'lumotlar",
-  "roleQuestion": "Ilovadan kim sifatida foydalanasiz?"
+  "roleQuestion": "Ilovadan kim sifatida foydalanasiz?",
+  "myRequest": "E'lonim",
+  "openBooking": "Kelishilgan safarni ochish",
+  "showDriverOnMap": "Haydovchini xaritada ko'rish",
+  "yourPickup": "Siz chiqadigan joy"
 }

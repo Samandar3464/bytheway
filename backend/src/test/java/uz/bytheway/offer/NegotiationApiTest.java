@@ -167,6 +167,33 @@ class NegotiationApiTest {
     }
 
     @Test
+    void fullCarClosesOffersSentByEitherSide() throws Exception {
+        String trip = publish(driver, 1);
+        Session invited = api.loginNewUser();
+        Session asking = api.loginNewUser();
+        String fromPassenger = propose(passenger, trip, request(passenger, 69.22, 69.27, 1), 9_000);
+        String toOther = propose(driver, trip, request(invited, 69.22, 69.27, 1), 15_000);
+        String fromOther = propose(asking, trip, request(asking, 69.22, 69.27, 1), 9_000);
+
+        accept(driver, fromPassenger).andExpect(status().isOk());
+
+        assertThat(statusOf("offers", toOther)).isEqualTo("CANCELLED");
+        assertThat(statusOf("offers", fromOther)).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void listsOffersOfOneRequestOnlyToItsOwner() throws Exception {
+        String trip = publish(driver, 3);
+        String request = request(passenger, 69.22, 69.27, 1);
+        String offer = propose(driver, trip, request, 15_000);
+        propose(driver, trip, request(passenger, 69.21, 69.26, 1), 15_000);
+        String list = "/api/v1/offers?rideRequestId=" + request;
+
+        api.get(passenger, list).andExpect(jsonPath("$.items[*].id", contains(offer)));
+        api.get(api.loginNewUser(), list).andExpect(jsonPath("$.items", empty()));
+    }
+
+    @Test
     void searchHidesOccupiedSegment() throws Exception {
         String trip = publish(driver, 1);
         String chosen = propose(driver, trip, request(passenger, 69.21, 69.25, 1), 15_000);

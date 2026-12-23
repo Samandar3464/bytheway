@@ -36,8 +36,20 @@ public class OfferQueryService {
 
     @Transactional(readOnly = true)
     public Page<OfferView> list(UUID userId, Pageable pageable) {
+        return viewsOf(offers.findByParticipant(userId, pageable), userId);
+    }
+
+    /** Bitta e'lonning takliflari. Birovning e'loni so'ralsa, ro'yxat bo'sh chiqadi. */
+    @Transactional(readOnly = true)
+    public Page<OfferView> listForRequest(UUID passengerId, UUID requestId, Pageable pageable) {
+        return viewsOf(
+                offers.findByPassengerIdAndRideRequestIdOrderByCreatedAtDescIdAsc(
+                        passengerId, requestId, pageable),
+                passengerId);
+    }
+
+    private Page<OfferView> viewsOf(Page<Offer> page, UUID userId) {
         Instant now = clock.instant();
-        Page<Offer> page = offers.findByParticipant(userId, pageable);
         Map<UUID, UserSummary> users =
                 identity.findUsers(
                         page.stream()

@@ -56,7 +56,7 @@ class _RideRequestFormScreenState extends ConsumerState<RideRequestFormScreen> {
               pricePerPerson: int.parse(_price.text),
             ),
           );
-      if (mounted) context.pushReplacement(Routes.matches(request.id));
+      if (mounted) context.pushReplacement(Routes.rideRequest(request.id));
     } on Exception catch (error) {
       if (mounted) showError(context, error);
     } finally {

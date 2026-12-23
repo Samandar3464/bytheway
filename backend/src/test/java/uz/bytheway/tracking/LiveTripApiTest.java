@@ -2,6 +2,7 @@ package uz.bytheway.tracking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.greaterThan;
@@ -106,7 +107,9 @@ class LiveTripApiTest {
         String booking = agree(trip, passenger, 69.25, 69.28);
         String approach = "/api/v1/bookings/" + booking + "/approach";
 
-        api.get(passenger, approach).andExpect(jsonPath("$.state").value("NOT_STARTED"));
+        api.get(passenger, approach)
+                .andExpect(jsonPath("$.state").value("NOT_STARTED"))
+                .andExpect(jsonPath("$.location").isEmpty());
         act(trip, "start");
         elapse(trip);
         report(trip, 69.23).andExpect(status().isNoContent());
@@ -114,7 +117,9 @@ class LiveTripApiTest {
         api.get(passenger, approach)
                 .andExpect(jsonPath("$.state").value("ON_THE_WAY"))
                 .andExpect(jsonPath("$.distanceMeters", allOf(greaterThan(2_100), lessThan(2_300))))
-                .andExpect(jsonPath("$.minutes", allOf(greaterThan(3), lessThan(8))));
+                .andExpect(jsonPath("$.minutes", allOf(greaterThan(3), lessThan(8))))
+                .andExpect(jsonPath("$.location.lat", closeTo(41.30, 0.001)))
+                .andExpect(jsonPath("$.location.lon", closeTo(69.23, 0.001)));
         elapse(trip);
         report(trip, 69.251);
         api.get(passenger, approach).andExpect(jsonPath("$.state").value("ARRIVED"));

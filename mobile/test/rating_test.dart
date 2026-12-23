@@ -36,6 +36,8 @@ void main() {
       return (204, {});
     });
     await openBookings(tester);
+    expect(find.text('Baholash'), findsNothing);
+    await tapText(tester, 'Vali');
 
     await tapText(tester, 'Baholash');
     await tester.tap(find.byTooltip('4'));
@@ -53,11 +55,25 @@ void main() {
 
   testWidgets('rating is not sent without stars', (tester) async {
     await openBookings(tester);
+    await tapText(tester, 'Vali');
     await tapText(tester, 'Baholash');
     await tapText(tester, 'Yuborish');
 
     expect(find.text("Safar qanday o'tdi?"), findsOneWidget);
     expect(app.backend.count('$bookingsPath/b1/rating'), 0);
+  });
+
+  testWidgets('finished ride collapses again on the second tap', (
+    tester,
+  ) async {
+    await openBookings(tester);
+    expect(find.text('Shikoyat qilish'), findsNothing);
+
+    await tapText(tester, 'Vali');
+    expect(find.text('Shikoyat qilish'), findsOneWidget);
+
+    await tapText(tester, 'Vali');
+    expect(find.text('Shikoyat qilish'), findsNothing);
   });
 
   testWidgets('unfinished ride cannot be rated', (tester) async {

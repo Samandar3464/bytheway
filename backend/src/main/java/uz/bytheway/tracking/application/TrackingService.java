@@ -37,13 +37,15 @@ public class TrackingService {
 
     private ApproachView describe(TripProgress progress, double pickup) {
         if (progress.hasPassed(pickup)) {
-            return new ApproachView(ApproachView.State.ARRIVED, 0, 0, progress.updatedAt());
+            return new ApproachView(
+                    ApproachView.State.ARRIVED, 0, 0, progress.location(), progress.updatedAt());
         }
         Duration left = Duration.between(clock.instant(), progress.arrivalAt(pickup));
         return new ApproachView(
                 ApproachView.State.ON_THE_WAY,
                 progress.metersTo(pickup),
                 minutesUp(left),
+                progress.location(),
                 progress.updatedAt());
     }
 

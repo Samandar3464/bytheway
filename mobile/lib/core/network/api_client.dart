@@ -35,8 +35,10 @@ class ApiClient {
     String path,
     T Function(Map<String, dynamic> json) parse, {
     int size = _pageSize,
+    Map<String, String> filter = const {},
   }) async {
-    final page = await get('$path?size=$size');
+    final query = Uri(queryParameters: {'size': '$size', ...filter}).query;
+    final page = await get('$path?$query');
     return [
       for (final item in page['items'] as List)
         parse(item as Map<String, dynamic>),
