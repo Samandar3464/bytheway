@@ -668,4 +668,13 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get commentHint => 'Fikringizni yozing';
+
+  @override
+  String get showOnMap => 'Xaritada ko\'rish';
+
+  @override
+  String get passengerPickup => 'Yo\'lovchi shu yerdan chiqadi';
+
+  @override
+  String get passengerDropoff => 'Yo\'lovchi shu yerda tushadi';
 }

@@ -62,6 +62,14 @@ class FakeMapService implements MapService {
       ),
     );
   }
+
+  (GeoPoint, GeoPoint)? shownRide;
+
+  @override
+  Widget ridePoints({required GeoPoint pickup, required GeoPoint dropoff}) {
+    shownRide = (pickup, dropoff);
+    return const SizedBox.shrink();
+  }
 }
 
 /// WebSocket o'rnida: test signalni o'zi yuboradi yoki ulanishni uzadi.

@@ -679,4 +679,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commentHint => 'Напишите отзыв';
+
+  @override
+  String get showOnMap => 'Показать на карте';
+
+  @override
+  String get passengerPickup => 'Здесь пассажир садится';
+
+  @override
+  String get passengerDropoff => 'Здесь пассажир выходит';
 }
