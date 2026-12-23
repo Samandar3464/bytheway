@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:bytheway/app/app.dart';
 import 'package:bytheway/core/network/http_client.dart';
 import 'package:bytheway/core/session/session_store.dart';
@@ -15,11 +13,13 @@ import 'support/fakes.dart';
 const _login = 'Telegram orqali kirish';
 const _verificationPath = '/api/v1/driver/verification';
 
+// Doimiy fayl: Windows ekranda ochiq turgan vaqtinchalik faylni o'chirtirmaydi.
+const _photo = 'test/support/photo.jpg';
+
 void main() {
   late FakeBackend backend;
   late FakeSessionStore store;
   late FakeTelegramSignIn telegram;
-  late File photo;
 
   setUp(() {
     backend = FakeBackend()
@@ -34,9 +34,6 @@ void main() {
       );
     store = FakeSessionStore();
     telegram = FakeTelegramSignIn();
-    final directory = Directory.systemTemp.createTempSync();
-    addTearDown(() => directory.deleteSync(recursive: true));
-    photo = File('${directory.path}/photo.jpg')..writeAsBytesSync([1, 2, 3]);
   });
 
   Future<void> openApp(WidgetTester tester) async {
@@ -51,7 +48,7 @@ void main() {
         overrides: [
           sessionStoreProvider.overrideWithValue(store),
           telegramSignInProvider.overrideWithValue(telegram),
-          photoPickerProvider.overrideWithValue(FakePhotoPicker(photo.path)),
+          photoPickerProvider.overrideWithValue(FakePhotoPicker(_photo)),
           publicHttpClientProvider.overrideWithValue(
             Dio()..httpClientAdapter = backend,
           ),
