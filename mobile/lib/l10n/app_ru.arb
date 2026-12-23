@@ -146,5 +146,15 @@
   "rateRide": "Как прошла поездка?",
   "commentOptional": "Комментарий (необязательно)",
   "yourRating": "Ваша оценка: {score}",
-  "errorAlreadyRated": "Вы уже оценили эту поездку"
+  "errorAlreadyRated": "Вы уже оценили эту поездку",
+  "complain": "Пожаловаться",
+  "complaintReason": "Причина",
+  "whatHappened": "Что случилось?",
+  "complaintSent": "Жалоба отправлена, её рассмотрит администратор",
+  "reasonNoShow": "Не пришёл",
+  "reasonUnsafeDriving": "Опасно водил",
+  "reasonRudeBehavior": "Грубо себя вёл",
+  "reasonPriceChanged": "Изменил согласованную цену",
+  "reasonOther": "Другая причина",
+  "errorAlreadyComplained": "Ваша жалоба на эту поездку уже принята"
 }

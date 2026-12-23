@@ -31,6 +31,7 @@ String errorText(AppLocalizations l10n, Object error) {
     'PASSENGERS_LEFT' => l10n.errorPassengersLeft,
     'PASSENGER_ON_BOARD' => l10n.errorPassengerOnBoard,
     'NO_SHOW_TOO_EARLY' => l10n.errorNoShowTooEarly,
+    'ALREADY_COMPLAINED' => l10n.errorAlreadyComplained,
     'ALREADY_RATED' => l10n.errorAlreadyRated,
     _ => l10n.errorUnknown,
   };

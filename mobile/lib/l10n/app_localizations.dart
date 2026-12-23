@@ -976,6 +976,66 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Bu safarni allaqachon baholagansiz'**
   String get errorAlreadyRated;
+
+  /// No description provided for @complain.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shikoyat qilish'**
+  String get complain;
+
+  /// No description provided for @complaintReason.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sababi'**
+  String get complaintReason;
+
+  /// No description provided for @whatHappened.
+  ///
+  /// In uz, this message translates to:
+  /// **'Nima bo\'ldi?'**
+  String get whatHappened;
+
+  /// No description provided for @complaintSent.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shikoyatingiz yuborildi, administrator ko\'rib chiqadi'**
+  String get complaintSent;
+
+  /// No description provided for @reasonNoShow.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelmadi'**
+  String get reasonNoShow;
+
+  /// No description provided for @reasonUnsafeDriving.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xavfli haydadi'**
+  String get reasonUnsafeDriving;
+
+  /// No description provided for @reasonRudeBehavior.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'pol muomala qildi'**
+  String get reasonRudeBehavior;
+
+  /// No description provided for @reasonPriceChanged.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan narxni o\'zgartirdi'**
+  String get reasonPriceChanged;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In uz, this message translates to:
+  /// **'Boshqa sabab'**
+  String get reasonOther;
+
+  /// No description provided for @errorAlreadyComplained.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu safar bo\'yicha shikoyatingiz qabul qilingan'**
+  String get errorAlreadyComplained;
 }
 
 class _AppLocalizationsDelegate

@@ -524,4 +524,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorAlreadyRated => 'Вы уже оценили эту поездку';
+
+  @override
+  String get complain => 'Пожаловаться';
+
+  @override
+  String get complaintReason => 'Причина';
+
+  @override
+  String get whatHappened => 'Что случилось?';
+
+  @override
+  String get complaintSent => 'Жалоба отправлена, её рассмотрит администратор';
+
+  @override
+  String get reasonNoShow => 'Не пришёл';
+
+  @override
+  String get reasonUnsafeDriving => 'Опасно водил';
+
+  @override
+  String get reasonRudeBehavior => 'Грубо себя вёл';
+
+  @override
+  String get reasonPriceChanged => 'Изменил согласованную цену';
+
+  @override
+  String get reasonOther => 'Другая причина';
+
+  @override
+  String get errorAlreadyComplained => 'Ваша жалоба на эту поездку уже принята';
 }
