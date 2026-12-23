@@ -26,7 +26,7 @@ void main() {
       tripJson(status: status == 'Rejalangan' ? 'PLANNED' : 'ACTIVE'),
     ]);
     await app.open(tester);
-    await tapText(tester, 'Haydovchi');
+    await openDriverHome(tester);
     await tester.tap(find.textContaining(status));
     await tester.pumpAndSettle();
   }

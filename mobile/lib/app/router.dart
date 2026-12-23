@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/role/role_controller.dart';
 import '../core/session/session_controller.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/driver/presentation/driver_screen.dart';
 import '../features/home/presentation/home_shell.dart';
 import '../features/offer/presentation/negotiations_screen.dart';
 import '../features/profile/domain/profile.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/profile_view_model.dart';
 import '../features/profile/presentation/registration_screen.dart';
@@ -29,6 +31,7 @@ abstract final class Routes {
   static const newTrip = '/trips/new';
   static const negotiations = '/negotiations';
   static const profile = '/profile';
+  static const editProfile = '/profile/edit';
   static const driver = '/driver';
 
   static String trip(String tripId) => '/trips/$tripId';
@@ -51,7 +54,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   final accountChanged = ValueNotifier(0);
   ref
     ..listen(sessionProvider, (_, _) => accountChanged.value++)
-    ..listen(_accountProvider, (_, _) => accountChanged.value++);
+    ..listen(_accountProvider, (_, _) => accountChanged.value++)
+    ..listen(roleProvider, (_, _) => accountChanged.value++);
 
   final router = GoRouter(
     initialLocation: Routes.splash,
@@ -59,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (_, state) => _redirect(
       ref.read(sessionProvider),
       ref.read(_accountProvider),
+      ref.read(roleProvider),
       state.matchedLocation,
     ),
     routes: [
@@ -104,6 +109,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             PassengersScreen(tripId: state.pathParameters['tripId']!),
       ),
+      GoRoute(
+        path: Routes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
       GoRoute(path: Routes.driver, builder: (_, _) => const DriverScreen()),
     ],
   );
@@ -121,6 +130,7 @@ StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
 String? _redirect(
   AsyncValue<Object?> session,
   AsyncValue<Profile> profile,
+  Role role,
   String location,
 ) {
   if (session.isLoading) return Routes.splash;
@@ -134,5 +144,12 @@ String? _redirect(
       location == Routes.splash ||
       location == Routes.login ||
       location == Routes.registration;
-  return atEntry ? Routes.rideRequests : null;
+  // Boshqa rolning bosh sahifasi ochiq qolmasin.
+  final isHome = location == Routes.rideRequests || location == Routes.trips;
+  if (!atEntry && !isHome) return null;
+  final home = switch (role) {
+    Role.passenger => Routes.rideRequests,
+    Role.driver => Routes.trips,
+  };
+  return location == home ? null : home;
 }

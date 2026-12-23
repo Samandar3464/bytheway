@@ -1342,6 +1342,24 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Davom etish'**
   String get continueText;
+
+  /// No description provided for @edit.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'zgartirish'**
+  String get edit;
+
+  /// No description provided for @personalDetails.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shaxsiy ma\'lumotlar'**
+  String get personalDetails;
+
+  /// No description provided for @roleQuestion.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilovadan kim sifatida foydalanasiz?'**
+  String get roleQuestion;
 }
 
 class _AppLocalizationsDelegate

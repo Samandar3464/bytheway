@@ -20,7 +20,8 @@ class UserAvatar extends ConsumerWidget {
   });
 
   static const smallSize = 40.0;
-  static const largeSize = 72.0;
+  static const _initialScale = 0.45;
+  static const largeSize = 96.0;
 
   final String name;
   final String? photoId;
@@ -58,6 +59,7 @@ class UserAvatar extends ConsumerWidget {
           name.characters.take(1).toString().toUpperCase(),
           textScaler: TextScaler.noScaling,
           style: theme.textTheme.titleLarge!.copyWith(
+            fontSize: size * _initialScale,
             color: theme.colorScheme.onPrimaryContainer,
           ),
         ),

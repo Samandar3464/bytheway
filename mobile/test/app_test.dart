@@ -124,12 +124,14 @@ void main() {
     );
     await app.open(tester);
     await tapText(tester, 'Profil');
+    await tapText(tester, "O'zgartirish");
     await tapText(tester, "O'zbekcha");
     await tapText(tester, 'Русский');
     await tapText(tester, 'Saqlash');
 
     expect(find.widgetWithText(AppBar, 'Профиль'), findsOneWidget);
-    expect(app.backend.requests.last.data, {
+    final sent = app.backend.requests.lastWhere((r) => r.method == 'PUT');
+    expect(sent.data, {
       'firstName': 'Ali',
       'lastName': 'Valiyev',
       'birthDate': '1998-03-15',
@@ -145,7 +147,7 @@ void main() {
       (_) => (201, verificationJson('PENDING')),
     );
     await app.open(tester);
-    await tapText(tester, 'Profil');
+    await becomeDriver(tester);
     await tapText(tester, "Haydovchi bo'lish");
 
     await tapText(tester, 'Yuborish');
@@ -185,8 +187,8 @@ void main() {
       (_) => (200, verificationJson('REJECTED', reason: 'Rasm xira')),
     );
     await app.open(tester);
-    await tapText(tester, 'Profil');
-    await tapText(tester, "Haydovchi bo'lish");
+    await becomeDriver(tester);
+    await tapText(tester, 'Ariza rad etildi\nCobalt · 01A123BC');
 
     expect(find.text('Ariza rad etildi'), findsOneWidget);
     expect(find.text('Sababi: Rasm xira'), findsOneWidget);

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:bytheway/core/language/language_store.dart';
+import 'package:bytheway/core/preferences/preference_store.dart';
 import 'package:bytheway/core/live/live_channel.dart';
 import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/location/location_source.dart';
@@ -32,14 +32,15 @@ class FakeSessionStore implements SessionStore {
   Future<void> clear() async => token = null;
 }
 
-class FakeLanguageStore implements LanguageStore {
-  String? code;
+class FakePreferenceStore implements PreferenceStore {
+  final values = <Preference, String>{Preference.language: 'UZ'};
 
   @override
-  Future<String?> read() async => code;
+  Future<String?> read(Preference preference) async => values[preference];
 
   @override
-  Future<void> write(String value) async => code = value;
+  Future<void> write(Preference preference, String value) async =>
+      values[preference] = value;
 }
 
 class FakePhotoPicker implements PhotoPicker {

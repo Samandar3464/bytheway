@@ -207,5 +207,8 @@
   "ageYears": "{age, plural, one{{age} год} few{{age} года} other{{age} лет}}",
   "registrationTitle": "О себе",
   "registrationHint": "Имя и фамилию увидит тот, с кем вы договариваетесь о поездке. Дату рождения не увидит никто.",
-  "continueText": "Продолжить"
+  "continueText": "Продолжить",
+  "edit": "Изменить",
+  "personalDetails": "Личные данные",
+  "roleQuestion": "Кто вы в приложении сейчас?"
 }

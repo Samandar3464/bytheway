@@ -53,7 +53,7 @@ void main() {
       ..onPage('$tripsPath/t1/matches', [passengerJson()], size: 20)
       ..on('POST', offersPath, (_) => (201, {'id': 'o1'}));
     await app.open(tester);
-    await tapText(tester, 'Haydovchi');
+    await openDriverHome(tester);
     await tester.tap(find.textContaining('Rejalangan'));
     await tester.pumpAndSettle();
     await tapText(tester, "Yo'lingizdagi yo'lovchilar");
@@ -78,7 +78,7 @@ void main() {
       ..onPage('$tripsPath/t1/matches', [passengerJson()], size: 20)
       ..on('POST', offersPath, (_) => (201, {'id': 'o1'}));
     await app.open(tester);
-    await tapText(tester, 'Haydovchi');
+    await openDriverHome(tester);
     await tester.tap(find.textContaining('Rejalangan'));
     await tester.pumpAndSettle();
     await tapText(tester, "Yo'lingizdagi yo'lovchilar");
@@ -108,7 +108,7 @@ void main() {
         passengerJson(extraDistanceMeters: null),
       ], size: 20);
     await app.open(tester);
-    await tapText(tester, 'Haydovchi');
+    await openDriverHome(tester);
     await tester.tap(find.textContaining('Rejalangan'));
     await tester.pumpAndSettle();
     await tapText(tester, "Yo'lingizdagi yo'lovchilar");
