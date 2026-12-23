@@ -1,6 +1,6 @@
 # 0006. Yo'ldagi safarning o'rni bazada, koordinatasiz saqlanadi
 
-**Holat:** taklif qilingan, 2026-12-23. TZda bu ma'lumot Redis'da deb yozilgan.
+**Holat:** qabul qilingan, 2026-12-23
 
 **Qaror:** haydovchi joylashuvi kelganda koordinata saqlanmaydi. U marshrutga tushiriladi va `trip_positions` jadvaliga faqat marshrutning o'tilgan ulushi yoziladi. Safar yopilganda qator o'chadi.
 
