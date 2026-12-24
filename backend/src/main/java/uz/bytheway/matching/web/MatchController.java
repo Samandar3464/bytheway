@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.matching.application.MatchView;
+import uz.bytheway.matching.application.MatchedDriverPlace;
 import uz.bytheway.matching.application.MatchingService;
 import uz.bytheway.matching.application.PassengerMatchView;
 import uz.bytheway.matching.application.PassengerMatchingService;
@@ -33,6 +34,12 @@ class MatchController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(service.findTrips(passengerId, id, PageRequest.of(page, size)));
+    }
+
+    @GetMapping("/api/v1/ride-requests/{id}/matches/{tripId}/driver-place")
+    MatchedDriverPlace driverPlace(
+            @CurrentUserId UUID passengerId, @PathVariable UUID id, @PathVariable UUID tripId) {
+        return service.findDriverPlace(passengerId, id, tripId);
     }
 
     /** Sahifa kichikroq: har yo'lovchi uchun qo'shimcha yo'l OSRM'da hisoblanadi. */

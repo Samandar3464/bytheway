@@ -1,6 +1,7 @@
 package uz.bytheway.offer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -228,6 +229,31 @@ class NegotiationApiTest {
         assertThat(statusOf("offers", invitation)).isEqualTo("PENDING");
         assertThat(statusOf("offers", stranger)).isEqualTo("PENDING");
         assertCode(accept(otherDriver, otherListing), "OFFER_CLOSED");
+    }
+
+    @Test
+    void showsWhereDriverIsWhileOfferIsOpen() throws Exception {
+        String trip = publish(driver, 3);
+        String offer = propose(driver, trip, request(passenger, 69.22, 69.27, 1), 15_000);
+        String place = "/api/v1/offers/" + offer + "/driver-place";
+
+        api.get(passenger, place)
+                .andExpect(jsonPath("$.onTheWay").value(false))
+                .andExpect(jsonPath("$.location.lon").value(69.20))
+                .andExpect(jsonPath("$.updatedAt").isEmpty());
+        api.post(driver, "/api/v1/trips/" + trip + "/start", "").andExpect(status().isOk());
+        api.post(driver, "/api/v1/trips/" + trip + "/location", "{\"lat\":41.3,\"lon\":69.202}")
+                .andExpect(status().isNoContent());
+        api.get(passenger, place)
+                .andExpect(jsonPath("$.onTheWay").value(true))
+                .andExpect(jsonPath("$.location.lon").value(closeTo(69.202, 0.0001)))
+                .andExpect(jsonPath("$.updatedAt").isNotEmpty());
+
+        api.get(driver, place).andExpect(status().isNotFound());
+        api.get(api.loginNewUser(), place).andExpect(status().isNotFound());
+        api.post(passenger, "/api/v1/offers/" + offer + "/reject", "")
+                .andExpect(status().isNoContent());
+        assertCode(api.get(passenger, place), "OFFER_CLOSED");
     }
 
     @Test

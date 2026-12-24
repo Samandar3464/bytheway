@@ -13,6 +13,7 @@ import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../feedback/presentation/rating_line.dart';
 import '../../offer/presentation/propose_price.dart';
+import '../../offer/presentation/request_buttons.dart';
 import '../domain/passenger_match.dart';
 import 'trip_view_models.dart';
 
@@ -68,6 +69,7 @@ class _PassengerCard extends ConsumerWidget {
       title: match.passengerName,
       pickup: match.pickup,
       dropoff: match.dropoff,
+      canSendRequest: true,
     );
     if (wantsToOffer && context.mounted) await _offer(context, ref);
   }
@@ -79,7 +81,6 @@ class _PassengerCard extends ConsumerWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final extra = match.extraDistanceMeters;
     return AppCard(
-      onTap: () => _offer(context, ref),
       children: [
         CardHeader(
           leading: UserAvatar(
@@ -109,12 +110,10 @@ class _PassengerCard extends ConsumerWidget {
               ? l10n.extraDistanceUnknown
               : l10n.extraDistance(extra / 1000),
           style: theme.textTheme.bodyMedium!.copyWith(color: muted),
-          trailing: Icon(Icons.local_offer_outlined, size: 20, color: muted),
         ),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.map_outlined),
-          label: Text(l10n.showOnMap),
-          onPressed: () => _showPoints(context, ref),
+        RequestButtons(
+          onShowMap: () => _showPoints(context, ref),
+          onSend: () => _offer(context, ref),
         ),
       ],
     );

@@ -244,5 +244,11 @@
   "deleteTemplate": "Shablon o'chirilsinmi?",
   "placeNameLoading": "Joy nomi aniqlanmoqda…",
   "placeWithoutName": "Xaritada belgilangan joy",
-  "streetNamesSource": "Ko'cha nomlari: © OpenStreetMap"
+  "streetNamesSource": "Ko'cha nomlari: © OpenStreetMap",
+  "sendRequest": "So'rov yuborish",
+  "driverIsHere": "Haydovchi hozir shu yerda, xabar vaqti {time}",
+  "@driverIsHere": {"placeholders": {"time": {"type": "String"}}},
+  "driverStartsHere": "Haydovchi {time} da shu yerdan yo'lga chiqadi",
+  "@driverStartsHere": {"placeholders": {"time": {"type": "String"}}},
+  "errorTripNotMatching": "Bu safar endi e'loningizga mos emas"
 }

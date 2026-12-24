@@ -14,24 +14,31 @@ class RidePointsScreen extends StatelessWidget {
     required this.title,
     required this.pickup,
     required this.dropoff,
+    this.canSendRequest = false,
     super.key,
   });
 
   final String title;
   final GeoPoint pickup;
   final GeoPoint dropoff;
+  final bool canSendRequest;
 
-  /// Odam shu yerda narx taklif qilmoqchi bo'lsa, `true`.
+  /// Odam shu yerda so'rov yubormoqchi bo'lsa, `true`.
   static Future<bool> open(
     BuildContext context, {
     required String title,
     required GeoPoint pickup,
     required GeoPoint dropoff,
+    bool canSendRequest = false,
   }) async =>
       await Navigator.of(context, rootNavigator: true).push<bool>(
         MaterialPageRoute(
-          builder: (_) =>
-              RidePointsScreen(title: title, pickup: pickup, dropoff: dropoff),
+          builder: (_) => RidePointsScreen(
+            title: title,
+            pickup: pickup,
+            dropoff: dropoff,
+            canSendRequest: canSendRequest,
+          ),
         ),
       ) ??
       false;
@@ -81,10 +88,11 @@ class RidePointsScreen extends StatelessWidget {
                     iconColor: colors.star,
                     text: l10n.passengerDropoff,
                   ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(l10n.offerPrice),
-                  ),
+                  if (canSendRequest)
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: Text(l10n.sendRequest),
+                    ),
                   const MapTermsLink(),
                 ],
               ),

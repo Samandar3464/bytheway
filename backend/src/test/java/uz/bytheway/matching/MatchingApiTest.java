@@ -54,6 +54,26 @@ class MatchingApiTest {
     }
 
     @Test
+    void showsWhereDriverIsOnlyToMatchingPassenger() throws Exception {
+        String trip = publish(1, 15_000, departure);
+        String matching = place(request(ROAD, 69.22, ROAD, 69.27), trip);
+
+        api.get(passenger, matching)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.driver.onTheWay").value(false))
+                .andExpect(jsonPath("$.driver.location.lon").value(69.20))
+                .andExpect(jsonPath("$.pickup.lon").value(69.22));
+        api.get(api.loginNewUser(), matching).andExpect(status().isNotFound());
+        api.get(passenger, place(request(ROAD, 69.27, ROAD, 69.22), trip))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TRIP_NOT_MATCHING"));
+    }
+
+    private static String place(String request, String trip) {
+        return "/api/v1/ride-requests/" + request + "/matches/" + trip + "/driver-place";
+    }
+
+    @Test
     void showsPhotoOfDriver() throws Exception {
         publish(1, 15_000, departure);
         String request = request(ROAD, 69.22, ROAD, 69.27);

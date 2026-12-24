@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/map/ride_points_screen.dart';
 import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/button_row.dart';
@@ -12,6 +13,7 @@ import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/offer.dart';
+import 'driver_place_screen.dart';
 import 'negotiations_tab.dart';
 import 'offers_view_model.dart';
 
@@ -43,10 +45,30 @@ class OfferCard extends StatelessWidget {
           ],
         ),
         Align(alignment: Alignment.centerLeft, child: _statusBadge(l10n)),
-        if (pending) _OfferActions(offer: offer),
+        if (pending) ...[
+          OutlinedButton.icon(
+            icon: const Icon(Icons.map_outlined),
+            label: Text(l10n.showOnMap),
+            onPressed: () => _showCounterpart(context),
+          ),
+          _OfferActions(offer: offer),
+        ],
       ],
     );
   }
+
+  Future<void> _showCounterpart(BuildContext context) => offer.iAmDriver
+      ? RidePointsScreen.open(
+          context,
+          title: offer.counterpartName,
+          pickup: offer.pickup,
+          dropoff: offer.dropoff,
+        )
+      : DriverPlaceScreen.open(
+          context,
+          driverName: offer.counterpartName,
+          source: offerDriverPlaceProvider(offer),
+        );
 
   StatusBadge _statusBadge(AppLocalizations l10n) {
     final (text, tone, icon) = switch (offer.status) {

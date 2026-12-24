@@ -1,4 +1,5 @@
 import 'package:bytheway/core/map/geo_point.dart';
+import 'package:bytheway/core/map/live_car_map.dart';
 import 'package:bytheway/core/map/navigator_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,8 +30,7 @@ void main() {
     await app.open(tester);
     await tester.tap(find.textContaining('Faol'));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Vali'));
-    await tester.pumpAndSettle();
+    await tapText(tester, "So'rov yuborish");
 
     expect(find.text('15000'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '11000');
@@ -59,8 +59,7 @@ void main() {
     await tapText(tester, "Yo'lingizdagi yo'lovchilar");
 
     expect(find.textContaining("Qo'shimcha yo'l: 1,2 km"), findsOneWidget);
-    await tester.tap(find.textContaining('Olim'));
-    await tester.pumpAndSettle();
+    await tapText(tester, "So'rov yuborish");
     await tapText(tester, 'Yuborish');
 
     expect(
@@ -90,12 +89,92 @@ void main() {
     await tapText(tester, 'Xaritalarda ochish');
     expect(app.openedLinks, [yandexMapsRouteLink(pickup, dropoff)]);
 
-    await tapText(tester, 'Narx taklif qilish');
+    await tapText(tester, "So'rov yuborish");
     await tapText(tester, 'Yuborish');
     expect(
       app.backend.sentTo(offersPath),
       containsPair('pricePerPerson', 9000),
     );
+  });
+
+  testWidgets('passenger sees where a matching driver starts', (tester) async {
+    app.backend
+      ..onPage(rideRequestsPath, [rideRequestJson()])
+      ..onPage('$rideRequestsPath/r1/matches', [matchJson()])
+      ..on(
+        'GET',
+        '$rideRequestsPath/r1/matches/t1/driver-place',
+        (_) => (
+          200,
+          {
+            'driver': driverPlaceJson(),
+            'pickup': {'lat': 41.30, 'lon': 69.22},
+          },
+        ),
+      )
+      ..on('POST', offersPath, (_) => (201, {'id': 'o1'}));
+    await app.open(tester);
+    await tester.tap(find.textContaining('Faol'));
+    await tester.pumpAndSettle();
+    await tapText(tester, "Xaritada ko'rish");
+
+    final map = tester.widget<LiveCarMap>(find.byType(LiveCarMap));
+    expect(map.car, const GeoPoint(lat: 41.31, lon: 69.20));
+    expect(map.pickup, const GeoPoint(lat: 41.30, lon: 69.22));
+    expect(find.text("41.31-ko'cha"), findsOneWidget);
+    expect(find.textContaining("yo'lga chiqadi"), findsOneWidget);
+
+    await tapText(tester, "So'rov yuborish");
+    await tapText(tester, 'Yuborish');
+    expect(app.backend.sentTo(offersPath), containsPair('tripId', 't1'));
+  });
+
+  testWidgets('follows the driver of an offer only while it is open', (
+    tester,
+  ) async {
+    void driverAt(double lon) => app.backend.on(
+      'GET',
+      '$offersPath/o1/driver-place',
+      (_) => (200, driverPlaceJson(lon: lon, onTheWay: true)),
+    );
+    double car() => tester.widget<LiveCarMap>(find.byType(LiveCarMap)).car.lon;
+    app.backend.onPage(offersPath, [offerJson()]);
+    driverAt(69.20);
+    await openOffers(tester);
+    await tapText(tester, "Xaritada ko'rish");
+    expect(car(), 69.20);
+    expect(find.textContaining('hozir shu yerda'), findsOneWidget);
+    expect(find.text("So'rov yuborish"), findsNothing);
+
+    driverAt(69.21);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(car(), 69.21);
+
+    app.backend.on(
+      'GET',
+      '$offersPath/o1/driver-place',
+      (_) => (409, {'code': 'OFFER_CLOSED'}),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveCarMap), findsNothing);
+  });
+
+  testWidgets('driver sees the passenger of a received offer on the map', (
+    tester,
+  ) async {
+    app.backend.onPage(offersPath, [
+      {...offerJson(), 'iAmDriver': true},
+    ]);
+    await openOffers(tester);
+    await tapText(tester, "Xaritada ko'rish");
+
+    expect(app.map.shownRide, (
+      const GeoPoint(lat: 41.30, lon: 69.22),
+      const GeoPoint(lat: 41.30, lon: 69.27),
+    ));
+    expect(find.text("So'rov yuborish"), findsNothing);
   });
 
   testWidgets('shows passenger even when extra distance is unknown', (

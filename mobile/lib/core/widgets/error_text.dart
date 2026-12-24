@@ -24,6 +24,7 @@ String errorText(AppLocalizations l10n, Object error) {
     'OFFER_CLOSED' => l10n.errorOfferClosed,
     'OFFER_ALREADY_PENDING' => l10n.errorOfferAlreadyPending,
     'ROUTE_MISMATCH' => l10n.errorRouteMismatch,
+    'TRIP_NOT_MATCHING' => l10n.errorTripNotMatching,
     'NO_FREE_SEATS' => l10n.errorNoFreeSeats,
     'BOOKING_CLOSED' => l10n.errorBookingClosed,
     'TRIP_NOT_STARTED' => l10n.errorTripNotStarted,

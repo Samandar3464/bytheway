@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../booking/presentation/bookings_view_model.dart';
 import '../../ride_request/presentation/ride_request_view_models.dart';
+import '../../trip/domain/driver_place.dart';
 import '../data/api_offer_repository.dart';
 import '../domain/offer.dart';
 import '../domain/offer_repository.dart';
@@ -70,6 +73,16 @@ final tripOffersProvider = FutureProvider.autoDispose
     .family<List<Offer>, String>((ref, tripId) {
       _keepAnswering(ref);
       return ref.watch(offerRepositoryProvider).loadTripOffers(tripId);
+    });
+
+final offerDriverPlaceProvider = FutureProvider.autoDispose
+    .family<DriverNearPickup, Offer>((ref, offer) async {
+      final timer = Timer(driverPlaceRefresh, ref.invalidateSelf);
+      ref.onDispose(timer.cancel);
+      final driver = await ref
+          .watch(offerRepositoryProvider)
+          .loadDriverPlace(offer.id);
+      return DriverNearPickup(driver: driver, pickup: offer.pickup);
     });
 
 /// Taklifga javob beradigan view model so'rov tugaguncha yo'qolmasin.

@@ -76,6 +76,8 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     Page<Offer> findByPassengerIdAndRideRequestIdOrderByCreatedAtDescIdAsc(
             UUID passengerId, UUID rideRequestId, Pageable pageable);
 
+    Optional<Offer> findByIdAndPassengerId(UUID id, UUID passengerId);
+
     Page<Offer> findByDriverIdAndTripIdOrderByCreatedAtDescIdAsc(
             UUID driverId, UUID tripId, Pageable pageable);
 

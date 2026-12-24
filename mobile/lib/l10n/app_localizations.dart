@@ -1444,6 +1444,30 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Ko\'cha nomlari: © OpenStreetMap'**
   String get streetNamesSource;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In uz, this message translates to:
+  /// **'So\'rov yuborish'**
+  String get sendRequest;
+
+  /// No description provided for @driverIsHere.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi hozir shu yerda, xabar vaqti {time}'**
+  String driverIsHere(String time);
+
+  /// No description provided for @driverStartsHere.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi {time} da shu yerdan yo\'lga chiqadi'**
+  String driverStartsHere(String time);
+
+  /// No description provided for @errorTripNotMatching.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu safar endi e\'loningizga mos emas'**
+  String get errorTripNotMatching;
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,8 @@ _Offer _$OfferFromJson(Map<String, dynamic> json) => _Offer(
   counterpartPhotoId: json['counterpartPhotoId'] as String?,
   pricePerPerson: (json['pricePerPerson'] as num).toInt(),
   partySize: (json['partySize'] as num).toInt(),
+  pickup: GeoPoint.fromJson(json['pickup'] as Map<String, dynamic>),
+  dropoff: GeoPoint.fromJson(json['dropoff'] as Map<String, dynamic>),
   pickupAt: DateTime.parse(json['pickupAt'] as String),
   expiresAt: DateTime.parse(json['expiresAt'] as String),
 );
@@ -28,6 +30,8 @@ Map<String, dynamic> _$OfferToJson(_Offer instance) => <String, dynamic>{
   'counterpartPhotoId': instance.counterpartPhotoId,
   'pricePerPerson': instance.pricePerPerson,
   'partySize': instance.partySize,
+  'pickup': instance.pickup,
+  'dropoff': instance.dropoff,
   'pickupAt': instance.pickupAt.toIso8601String(),
   'expiresAt': instance.expiresAt.toIso8601String(),
 };

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../trip/domain/driver_place.dart';
 import '../domain/ride_request.dart';
 import '../domain/ride_request_repository.dart';
 import '../domain/saved_request.dart';
@@ -37,6 +38,14 @@ class ApiRideRequestRepository implements RideRequestRepository {
   @override
   Future<List<TripMatch>> loadMatches(String requestId) =>
       _api.getPage('$_path/$requestId/matches', TripMatch.fromJson);
+
+  @override
+  Future<DriverNearPickup> loadDriverPlace(
+    String requestId,
+    String tripId,
+  ) async => DriverNearPickup.fromJson(
+    await _api.get('$_path/$requestId/matches/$tripId/driver-place'),
+  );
 
   @override
   Future<List<SavedRequest>> loadSavedRequests() =>

@@ -388,6 +388,16 @@ Map<String, Object?> bookingJson({
   'pickupAt': '2027-01-10T04:35:00Z',
 };
 
+Map<String, Object?> driverPlaceJson({
+  double lon = 69.20,
+  bool onTheWay = false,
+}) => {
+  'onTheWay': onTheWay,
+  'location': {'lat': 41.31, 'lon': lon},
+  'departAt': '2027-01-10T04:30:00Z',
+  'updatedAt': onTheWay ? '2027-01-10T04:31:00Z' : null,
+};
+
 Map<String, Object?> approachJson({
   String state = 'ON_THE_WAY',
   double carLon = 69.20,
