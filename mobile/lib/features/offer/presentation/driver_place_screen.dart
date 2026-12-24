@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/map/live_car.dart';
 import '../../../core/map/live_car_map.dart';
 import '../../../core/map/place_name.dart';
 import '../../../core/widgets/async_view.dart';
@@ -100,9 +101,13 @@ class _Legend extends StatelessWidget {
               ),
             IconLine(
               icon: Icons.directions_car_outlined,
-              text: updatedAt == null
-                  ? l10n.driverStartsHere(formatTime(driver.departAt))
-                  : l10n.driverIsHere(formatTime(updatedAt)),
+              text: switch (updatedAt) {
+                null => l10n.driverStartsHere(formatTime(driver.departAt)),
+                final time when isCarSignalLost(time) => l10n.driverSignalLost(
+                  formatTime(time),
+                ),
+                final time => l10n.driverIsHere(formatTime(time)),
+              },
             ),
             IconLine(icon: Icons.place, text: l10n.yourPickup),
             if (canSendRequest)

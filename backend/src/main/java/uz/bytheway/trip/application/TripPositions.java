@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import uz.bytheway.shared.GeoPoint;
 
-/** Yo'ldagi safarlarning marshrutdagi o'rni. */
+/** Yo'ldagi safarlarning marshrutdagi o'rni va haydovchining oxirgi nuqtasi. */
 public interface TripPositions {
 
     void start(UUID tripId, Instant now);
@@ -22,7 +22,7 @@ public interface TripPositions {
     void remove(UUID tripId);
 
     /**
-     * @param location marshrutdagi nuqta, haydovchi yuborgan koordinata saqlanmaydi
+     * @param location haydovchining oxirgi nuqtasi, birinchi xabargacha marshrut boshi
      */
     record Position(double routePosition, GeoPoint location, Instant updatedAt) {}
 }

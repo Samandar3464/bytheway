@@ -167,16 +167,29 @@ void main() {
     expect(find.text("So'rov yuborish"), findsNothing);
 
     driverAt(69.21);
-    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(car(), 69.21);
 
     app.backend.on(
       'GET',
       '$offersPath/o1/driver-place',
+      (_) => (
+        200,
+        driverPlaceJson(onTheWay: true, updatedAt: '2026-01-10T04:31:00Z'),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('hozir shu yerda'), findsNothing);
+    expect(find.textContaining('aloqa uzilgan'), findsOneWidget);
+
+    app.backend.on(
+      'GET',
+      '$offersPath/o1/driver-place',
       (_) => (409, {'code': 'OFFER_CLOSED'}),
     );
-    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.byType(LiveCarMap), findsNothing);
   });
