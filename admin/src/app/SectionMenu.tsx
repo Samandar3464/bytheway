@@ -1,11 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import { NavLink } from 'react-router';
-import { getJson } from '../core/api/client';
 import { useIsChief } from '../core/api/useProfile';
-import type { Page } from '../core/api/page';
+import { useTotal } from '../core/api/useTotal';
 import { Icon, type IconName } from '../core/ui/Icon';
-
-const REFRESH_MS = 60_000;
 
 interface Section {
   to: string;
@@ -17,6 +13,7 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
+  { to: '/', text: 'Bosh sahifa', icon: 'home' },
   {
     to: '/drivers',
     text: 'Haydovchi arizalari',
@@ -45,7 +42,7 @@ export function SectionMenu() {
     <nav aria-label="Bo'limlar">
       {SECTIONS.filter(({ chiefOnly }) => isChief || !chiefOnly).map(
         ({ to, text, icon, waiting }) => (
-          <NavLink key={to} to={to}>
+          <NavLink key={to} to={to} end={to === '/'}>
             <Icon name={icon} />
             <span>{text}</span> {waiting && <WaitingCount list={waiting} />}
           </NavLink>
@@ -57,10 +54,6 @@ export function SectionMenu() {
 
 /** Son olinmasa, menyu shunchaki sonsiz qoladi: xatoni ro'yxatning o'zi ko'rsatadi. */
 function WaitingCount({ list }: { list: string }) {
-  const { data } = useQuery({
-    queryKey: ['waiting', list],
-    queryFn: () => getJson<Page<unknown>>(`${list}&size=1`),
-    refetchInterval: REFRESH_MS,
-  });
-  return data && data.total > 0 ? <span className="count">{data.total}</span> : null;
+  const { data: total } = useTotal(list);
+  return total ? <span className="count">{total}</span> : null;
 }

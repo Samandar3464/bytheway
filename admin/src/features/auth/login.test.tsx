@@ -34,7 +34,7 @@ describe('login', () => {
 
     await enterPhoneAndCode(user);
 
-    expect(await screen.findByRole('heading', { name: 'Haydovchi arizalari' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Bosh sahifa' })).toBeVisible();
     expect(screen.getByText('Aziza Karimova')).toBeVisible();
     expect(backend.sentTo(START)[0]?.body).toEqual({ phone: '+998900000001' });
     expect(backend.sentTo(CONFIRM)[0]?.body).toEqual({ code: '123456' });

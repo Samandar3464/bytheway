@@ -1,5 +1,6 @@
 package uz.bytheway.trip.application;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,8 @@ import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.shared.OptionalFilter;
+import uz.bytheway.shared.RecentDays;
+import uz.bytheway.shared.RecentDays.Day;
 import uz.bytheway.trip.domain.Trip;
 import uz.bytheway.trip.domain.TripRepository;
 import uz.bytheway.trip.domain.TripStatus;
@@ -26,11 +29,14 @@ public class TripOversightService {
     private final TripRepository trips;
     private final IdentityApi identity;
     private final DriverApi drivers;
+    private final Clock clock;
 
-    TripOversightService(TripRepository trips, IdentityApi identity, DriverApi drivers) {
+    TripOversightService(
+            TripRepository trips, IdentityApi identity, DriverApi drivers, Clock clock) {
         this.trips = trips;
         this.identity = identity;
         this.drivers = drivers;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -48,6 +54,16 @@ public class TripOversightService {
     public OverseenTrip get(UUID tripId) {
         Trip trip = trips.findById(tripId).orElseThrow(TripErrors::notFound);
         return viewsOf(new PageImpl<>(List.of(trip))).getContent().getFirst();
+    }
+
+    /**
+     * Bosh sahifadagi grafik uchun kunlik haydovchi e'lonlari, keyin bekor qilingani ham sanaladi
+     * (F28).
+     */
+    @Transactional(readOnly = true)
+    public List<Day> daily(int days) {
+        RecentDays recent = RecentDays.last(days, clock);
+        return recent.fill(trips.countByDay(RecentDays.ZONE, recent.start()));
     }
 
     private Page<OverseenTrip> viewsOf(Page<Trip> page) {

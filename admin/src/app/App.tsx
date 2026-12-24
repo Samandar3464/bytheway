@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { AdministratorsPage } from '../features/administrators/AdministratorsPage';
 import { BookingsPage } from '../features/bookings/BookingsPage';
 import { ComplaintsPage } from '../features/complaints/ComplaintsPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DriversPage } from '../features/drivers/DriversPage';
 import { JournalPage } from '../features/journal/JournalPage';
 import { RatingsPage } from '../features/ratings/RatingsPage';
@@ -29,6 +30,7 @@ export function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<AdminLayout />}>
+          <Route path="/" element={<DashboardPage />} />
           <Route path="/drivers" element={<DriversPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
           <Route path="/ratings" element={<RatingsPage />} />
@@ -40,7 +42,7 @@ export function App() {
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/administrators" element={<AdministratorsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/drivers" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </QueryClientProvider>

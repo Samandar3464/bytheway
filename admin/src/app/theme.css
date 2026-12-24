@@ -36,6 +36,7 @@
   --surface: #ffffff;
   --hover: #f0f5f0;
   --star: #d97707;
+  --chart: #0b7a5b;
   --text: #181d1a;
   --muted: #3e4944;
   --outline: #6e7a73;
@@ -65,6 +66,7 @@
     --surface: #181d1a;
     --hover: #262b28;
     --star: #ffb77d;
+    --chart: #46b18c;
     --text: #dfe4df;
     --muted: #bdc9c2;
     --outline: #88938d;
@@ -466,6 +468,99 @@ strong {
   border-radius: 50%;
   object-fit: cover;
 }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.tile {
+  display: grid;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+.card.tile:hover {
+  background: var(--hover);
+}
+.figure {
+  font-size: 32px;
+  line-height: 40px;
+  font-variant-numeric: normal;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  /* Ustun ustidagi izoh sarlavhani yopmasligi uchun */
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: -9px 0;
+  text-align: right;
+}
+.bars {
+  display: flex;
+  height: 160px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 50%;
+}
+.bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 0 1px;
+}
+.bar .fill {
+  width: 100%;
+  max-width: 24px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--chart);
+}
+.bar:hover .fill {
+  filter: brightness(1.2);
+}
+.tip {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 6px);
+  display: none;
+  padding: 4px 10px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tip strong {
+  color: var(--text);
+}
+.bar:hover .tip {
+  display: block;
+}
+.ends {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+details table {
+  margin-top: 12px;
+}
+
 dialog table {
   font-size: 14px;
 }
