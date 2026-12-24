@@ -57,6 +57,24 @@ describe('journal', () => {
     expect(details.queryByRole('button', { name: 'Kelishuvni bekor qilish' })).toBeNull();
   });
 
+  it('names the changed setting', async () => {
+    fakeBackend({
+      'GET /api/v1/me': admin,
+      [`GET ${JOURNAL}`]: () =>
+        pageOf([
+          {
+            ...cancelled,
+            action: 'SETTING_CHANGED',
+            targetId: null,
+            change: 'TIME_WINDOW_MINUTES: 10 → 15',
+          },
+        ]),
+    });
+    openPanel('/journal');
+
+    expect(await screen.findByText('Vaqt oynasi: 10 → 15 daqiqa')).toBeVisible();
+  });
+
   it('filters by the kind of action', async () => {
     const backend = backendWithJournal();
     const user = openPanel('/journal');

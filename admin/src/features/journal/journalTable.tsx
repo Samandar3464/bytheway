@@ -2,6 +2,7 @@ import { Badge } from '../../core/ui/Badge';
 import { formatTime } from '../../core/ui/format';
 import type { Column } from '../../core/ui/PagedTable';
 import { PersonLabel } from '../../core/ui/PersonLabel';
+import { describeChange } from '../settings/setting';
 import { ActionDetails } from './ActionDetails';
 import { ACTIONS, type AdminAction } from './adminAction';
 
@@ -18,8 +19,11 @@ const CIRCUMSTANCES: Column<AdminAction>[] = [
 export const JOURNAL_COLUMNS: Column<AdminAction>[] = [
   ACTION,
   {
-    title: 'Kimga nisbatan',
-    render: ({ person }) => (person ? <PersonLabel person={person} /> : 'Ikki tomonga'),
+    title: 'Kim yoki nima',
+    render: ({ person, change }) => {
+      if (change) return describeChange(change);
+      return person ? <PersonLabel person={person} /> : 'Ikki tomonga';
+    },
   },
   ...CIRCUMSTANCES,
 ];

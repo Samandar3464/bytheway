@@ -97,12 +97,32 @@ public class User {
         photoId = null;
     }
 
-    public void grantAdmin() {
-        role = Role.ADMIN;
+    /** Bosh administrator huquqi faqat sozlamadan keladi, undan chiqarilsa, yo'qoladi. */
+    public void syncAdmin(boolean listed) {
+        if (listed) {
+            role = Role.ADMIN;
+        } else if (role == Role.ADMIN) {
+            role = Role.USER;
+        }
+    }
+
+    public void appointModerator() {
+        requireActive();
+        if (role != Role.USER) {
+            throw conflict("ALREADY_ADMINISTRATOR", "Bu odam allaqachon administrator");
+        }
+        role = Role.MODERATOR;
+    }
+
+    public void dismissModerator() {
+        if (role != Role.MODERATOR) {
+            throw conflict("NOT_MODERATOR", "Bu odam moderator emas");
+        }
+        role = Role.USER;
     }
 
     public void block(UUID adminId, String reason, Instant now) {
-        if (role == Role.ADMIN) {
+        if (role != Role.USER) {
             throw conflict("ADMIN_CANNOT_BE_BLOCKED", "Administratorni bloklab bo'lmaydi");
         }
         if (status == UserStatus.BLOCKED) {

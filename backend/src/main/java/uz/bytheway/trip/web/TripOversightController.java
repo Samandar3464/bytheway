@@ -21,7 +21,7 @@ import uz.bytheway.trip.application.TripService;
 import uz.bytheway.trip.application.TripView;
 import uz.bytheway.trip.domain.TripStatus;
 
-/** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
+/** Administrator huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
 @RequestMapping("/api/v1/admin/trips")
 class TripOversightController {

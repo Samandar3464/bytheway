@@ -8,6 +8,7 @@ import type { Booking } from '../bookings/booking';
 import { BookingDetails } from '../bookings/BookingDetails';
 import type { RideRequest } from '../rideRequests/rideRequest';
 import { RideRequestDetails } from '../rideRequests/RideRequestDetails';
+import { describeChange } from '../settings/setting';
 import type { Trip } from '../trips/trip';
 import { TripDetails } from '../trips/TripDetails';
 import { type ActionKind, ACTIONS, type AdminAction } from './adminAction';
@@ -35,7 +36,7 @@ const TARGETS: Partial<Record<ActionKind, (id: string) => ReactNode>> = {
 };
 
 export function ActionDetails({ action: entry }: { action: AdminAction }) {
-  const target = TARGETS[entry.action]?.(entry.targetId);
+  const target = entry.targetId && TARGETS[entry.action]?.(entry.targetId);
   return (
     <>
       <Facts
@@ -43,6 +44,7 @@ export function ActionDetails({ action: entry }: { action: AdminAction }) {
           Amal: <Badge {...ACTIONS[entry.action]} />,
           Administrator: <PersonLink person={entry.admin} />,
           'Kimga nisbatan': entry.person && <PersonLink person={entry.person} />,
+          "O'zgarish": entry.change && describeChange(entry.change),
           Sababi: entry.reason,
           Vaqti: formatTime(entry.createdAt),
         }}

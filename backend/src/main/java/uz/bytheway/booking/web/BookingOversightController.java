@@ -23,7 +23,7 @@ import uz.bytheway.shared.web.NewestFirst;
 import uz.bytheway.shared.web.PageResponse;
 import uz.bytheway.shared.web.ReasonRequest;
 
-/** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
+/** Administrator huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
 @RequestMapping("/api/v1/admin/bookings")
 class BookingOversightController {

@@ -45,6 +45,10 @@ public class MapUsageService {
         }
     }
 
+    public int countUsersToday() {
+        return openings.countUsers(today());
+    }
+
     @Scheduled(cron = "0 45 22 * * *", zone = "UTC")
     void deleteOld() {
         openings.deleteBefore(today().minusDays(RETENTION_DAYS));

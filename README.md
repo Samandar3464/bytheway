@@ -24,13 +24,13 @@ Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bi
 
 `TELEGRAM_BOT_TOKEN` @BotFather'da bot yaratilganda beriladi (**API Token**). Kalit maxfiy, repozitoriyga qo'shilmaydi. Bitta kalit bilan bir vaqtda faqat bitta server ishlaydi. Usiz server ishlaydi, lekin hech kim kira olmaydi.
 
-Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida administrator huquqini oladi.
+Bosh administratorning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida huquqini oladi. Ro'yxatdan chiqarilgan odam server qayta ishga tushishi bilan huquqini yo'qotadi. Moderatorlarni bosh administrator paneldan tayinlaydi.
 
 Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Service accounts**) kalit yuklab, repozitoriy yonidagi `bytheway-secrets/firebase-service-account.json` ga qo'ying. Boshqa papka `SECRETS_DIR` bilan beriladi. Kalit maxfiy, repozitoriyga qo'shilmaydi. Usiz server ishlaydi, push esa o'chiq bo'ladi.
 
 ## Admin panel
 
-Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram bot kodi bilan, telefon `ADMIN_PHONES` da bo'lishi kerak.
+Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram bot kodi bilan, telefon `ADMIN_PHONES` da bo'lishi yoki odam moderator qilib tayinlangan bo'lishi kerak.
 
 ## Testlar
 

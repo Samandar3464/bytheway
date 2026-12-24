@@ -15,7 +15,7 @@ import uz.bytheway.feedback.application.RatingOversightService.OverseenRating;
 import uz.bytheway.feedback.domain.Rating;
 import uz.bytheway.shared.web.PageResponse;
 
-/** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
+/** Administrator huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
 @RequestMapping("/api/v1/admin")
 class RatingOversightController {

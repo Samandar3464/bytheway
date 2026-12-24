@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from '../core/api/ApiError';
 import { LoginPage } from '../features/auth/LoginPage';
+import { AdministratorsPage } from '../features/administrators/AdministratorsPage';
 import { BookingsPage } from '../features/bookings/BookingsPage';
 import { ComplaintsPage } from '../features/complaints/ComplaintsPage';
 import { DriversPage } from '../features/drivers/DriversPage';
 import { JournalPage } from '../features/journal/JournalPage';
 import { RatingsPage } from '../features/ratings/RatingsPage';
 import { RideRequestsPage } from '../features/rideRequests/RideRequestsPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 import { TripsPage } from '../features/trips/TripsPage';
 import { UserPage } from '../features/users/UserPage';
 import { UsersPage } from '../features/users/UsersPage';
@@ -36,6 +38,8 @@ export function App() {
           <Route path="/users" element={<UsersPage />} />
           <Route path="/users/:id" element={<UserPage />} />
           <Route path="/journal" element={<JournalPage />} />
+          <Route path="/administrators" element={<AdministratorsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/drivers" replace />} />
         </Route>
       </Routes>

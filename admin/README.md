@@ -1,6 +1,6 @@
 # ByTheWay admin panel
 
-React 19, TypeScript, Vite. Haydovchi arizalari (F22), shikoyatlar (F23), foydalanuvchilar (F24), safarlar, yo'lovchi e'lonlari va kelishuvlar (F25), aralashuv va jurnal (F26).
+React 19, TypeScript, Vite. Haydovchi arizalari (F22), shikoyatlar (F23), foydalanuvchilar (F24), safarlar, yo'lovchi e'lonlari va kelishuvlar (F25), aralashuv va jurnal (F26), sozlamalar va administratorlar (F27).
 
 ## Ishga tushirish
 
@@ -15,7 +15,7 @@ Panel `http://localhost:5173` da ochiladi, `/api` so'rovlari `http://localhost:8
 
 ## Kirish
 
-Telefon raqamingizni yozing, Telegram bot yuborgan kodni kiriting. Telefon backend'dagi `ADMIN_PHONES` da, bot kaliti `TELEGRAM_BOT_TOKEN` da bo'lishi kerak. Telegram o'rnatilgan kompyuterda botni shu sahifadagi havola ochadi.
+Telefon raqamingizni yozing, Telegram bot yuborgan kodni kiriting. Telefon backend'dagi `ADMIN_PHONES` da yoki odam moderator bo'lishi, bot kaliti `TELEGRAM_BOT_TOKEN` da bo'lishi kerak. Telegram o'rnatilgan kompyuterda botni shu sahifadagi havola ochadi.
 
 ## Ko'rinish
 

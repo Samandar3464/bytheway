@@ -14,7 +14,7 @@ import uz.bytheway.shared.AdminAction;
 import uz.bytheway.shared.web.NewestFirst;
 import uz.bytheway.shared.web.PageResponse;
 
-/** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
+/** Administrator huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
 @RequestMapping("/api/v1/admin/actions")
 class AuditController {

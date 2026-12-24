@@ -11,16 +11,22 @@ export type ActionKind =
   | 'COMPLAINT_RESOLVED'
   | 'TRIP_CANCELLED'
   | 'RIDE_REQUEST_CANCELLED'
-  | 'BOOKING_CANCELLED';
+  | 'BOOKING_CANCELLED'
+  | 'MODERATOR_APPOINTED'
+  | 'MODERATOR_DISMISSED'
+  | 'SETTING_CHANGED';
 
 export interface AdminAction {
   id: string;
   action: ActionKind;
   admin: Person;
-  targetId: string;
-  /** Kelishuv ikki odamga tegishli, unda bo'sh. */
+  /** Sozlama o'zgarganda bo'sh. */
+  targetId: string | null;
+  /** Kelishuv ikki odamga tegishli, sozlama esa hech kimga, ularda bo'sh. */
   person: Person | null;
   reason: string | null;
+  /** Sozlamaning nomi, eski va yangi qiymati. */
+  change: string | null;
   createdAt: string;
 }
 
@@ -35,4 +41,7 @@ export const ACTIONS: Record<ActionKind, Status> = {
   TRIP_CANCELLED: { text: 'Safarni bekor qildi', tone: 'danger' },
   RIDE_REQUEST_CANCELLED: { text: "Yo'lovchi e'lonini yopdi", tone: 'danger' },
   BOOKING_CANCELLED: { text: 'Kelishuvni bekor qildi', tone: 'danger' },
+  MODERATOR_APPOINTED: { text: 'Moderator tayinladi', tone: 'success' },
+  MODERATOR_DISMISSED: { text: 'Moderatorlikdan oldi', tone: 'danger' },
+  SETTING_CHANGED: { text: "Sozlamani o'zgartirdi", tone: 'waiting' },
 };
