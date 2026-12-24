@@ -166,6 +166,22 @@ void main() {
     expect(find.text('Mashina modeli'), findsOneWidget);
   });
 
+  testWidgets('driver sees own route on the card and on the map', (
+    tester,
+  ) async {
+    app.backend
+      ..on('GET', verificationPath, (_) => (200, verificationJson('APPROVED')))
+      ..onPage(tripsPath, [tripJson()]);
+    await app.open(tester);
+    await openDriverHome(tester);
+
+    expect(find.text("41.3-ko'cha"), findsOneWidget);
+    expect(find.text("41.33-ko'cha"), findsOneWidget);
+
+    await tapText(tester, "Xaritada ko'rish");
+    expect(app.map.shownRide, (_home, _work));
+  });
+
   testWidgets('driver publishes trip from a saved route', (tester) async {
     app.backend
       ..onPage(savedRoutesPath, [savedRouteJson()])

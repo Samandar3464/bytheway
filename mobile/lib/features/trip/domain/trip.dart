@@ -21,6 +21,8 @@ abstract class Trip with _$Trip {
   const factory Trip({
     required String id,
     required TripStatus status,
+    required GeoPoint start,
+    required GeoPoint end,
     required DateTime departAt,
     required int seats,
     required double radiusKm,

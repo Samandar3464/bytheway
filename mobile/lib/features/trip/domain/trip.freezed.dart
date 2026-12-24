@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Trip {
 
- String get id; TripStatus get status; DateTime get departAt; int get seats; double get radiusKm; int get pricePerPerson; int get distanceMeters;
+ String get id; TripStatus get status; GeoPoint get start; GeoPoint get end; DateTime get departAt; int get seats; double get radiusKm; int get pricePerPerson; int get distanceMeters;
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $TripCopyWith<Trip> get copyWith => _$TripCopyWithImpl<Trip>(this as Trip, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Trip;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Trip&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.departAt, _this.departAt) || other.departAt == _this.departAt)&&(identical(other.seats, _this.seats) || other.seats == _this.seats)&&(identical(other.radiusKm, _this.radiusKm) || other.radiusKm == _this.radiusKm)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Trip&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.departAt, _this.departAt) || other.departAt == _this.departAt)&&(identical(other.seats, _this.seats) || other.seats == _this.seats)&&(identical(other.radiusKm, _this.radiusKm) || other.radiusKm == _this.radiusKm)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson)&&(identical(other.distanceMeters, _this.distanceMeters) || other.distanceMeters == _this.distanceMeters));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Trip;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.departAt,_this.seats,_this.radiusKm,_this.pricePerPerson,_this.distanceMeters);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.start,_this.end,_this.departAt,_this.seats,_this.radiusKm,_this.pricePerPerson,_this.distanceMeters);
 }
 
 @override
 String toString() {
   final _this = this as Trip;
-  return 'Trip(id: ${_this.id}, status: ${_this.status}, departAt: ${_this.departAt}, seats: ${_this.seats}, radiusKm: ${_this.radiusKm}, pricePerPerson: ${_this.pricePerPerson}, distanceMeters: ${_this.distanceMeters})';
+  return 'Trip(id: ${_this.id}, status: ${_this.status}, start: ${_this.start}, end: ${_this.end}, departAt: ${_this.departAt}, seats: ${_this.seats}, radiusKm: ${_this.radiusKm}, pricePerPerson: ${_this.pricePerPerson}, distanceMeters: ${_this.distanceMeters})';
 }
 
 
@@ -54,11 +54,11 @@ abstract mixin class $TripCopyWith<$Res>  {
   factory $TripCopyWith(Trip value, $Res Function(Trip) _then) = _$TripCopyWithImpl;
 @useResult
 $Res call({
- String id, TripStatus status, DateTime departAt, int seats, double radiusKm, int pricePerPerson, int distanceMeters
+ String id, TripStatus status, GeoPoint start, GeoPoint end, DateTime departAt, int seats, double radiusKm, int pricePerPerson, int distanceMeters
 });
 
 
-
+$GeoPointCopyWith<$Res> get start;$GeoPointCopyWith<$Res> get end;
 
 }
 /// @nodoc
@@ -71,11 +71,13 @@ class _$TripCopyWithImpl<$Res>
 
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? departAt = null,Object? seats = null,Object? radiusKm = null,Object? pricePerPerson = null,Object? distanceMeters = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? start = null,Object? end = null,Object? departAt = null,Object? seats = null,Object? radiusKm = null,Object? pricePerPerson = null,Object? distanceMeters = null,}) {
   return _then(Trip(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as TripStatus,departAt: null == departAt ? _self.departAt : departAt // ignore: cast_nullable_to_non_nullable
+as TripStatus,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
+as GeoPoint,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
+as GeoPoint,departAt: null == departAt ? _self.departAt : departAt // ignore: cast_nullable_to_non_nullable
 as DateTime,seats: null == seats ? _self.seats : seats // ignore: cast_nullable_to_non_nullable
 as int,radiusKm: null == radiusKm ? _self.radiusKm : radiusKm // ignore: cast_nullable_to_non_nullable
 as double,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
@@ -83,7 +85,25 @@ as int,distanceMeters: null == distanceMeters ? _self.distanceMeters : distanceM
 as int,
   ));
 }
-
+/// Create a copy of Trip
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeoPointCopyWith<$Res> get start {
+  
+  return $GeoPointCopyWith<$Res>(_self.start, (value) {
+    return _then(_self.copyWith(start: value));
+  });
+}/// Create a copy of Trip
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeoPointCopyWith<$Res> get end {
+  
+  return $GeoPointCopyWith<$Res>(_self.end, (value) {
+    return _then(_self.copyWith(end: value));
+  });
+}
 }
 
 
@@ -165,10 +185,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  TripStatus status,  DateTime departAt,  int seats,  double radiusKm,  int pricePerPerson,  int distanceMeters)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  TripStatus status,  GeoPoint start,  GeoPoint end,  DateTime departAt,  int seats,  double radiusKm,  int pricePerPerson,  int distanceMeters)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Trip() when $default != null:
-return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,_that.pricePerPerson,_that.distanceMeters);case _:
+return $default(_that.id,_that.status,_that.start,_that.end,_that.departAt,_that.seats,_that.radiusKm,_that.pricePerPerson,_that.distanceMeters);case _:
   return orElse();
 
 }
@@ -186,10 +206,10 @@ return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  TripStatus status,  DateTime departAt,  int seats,  double radiusKm,  int pricePerPerson,  int distanceMeters)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  TripStatus status,  GeoPoint start,  GeoPoint end,  DateTime departAt,  int seats,  double radiusKm,  int pricePerPerson,  int distanceMeters)  $default,) {final _that = this;
 switch (_that) {
 case _Trip():
-return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,_that.pricePerPerson,_that.distanceMeters);case _:
+return $default(_that.id,_that.status,_that.start,_that.end,_that.departAt,_that.seats,_that.radiusKm,_that.pricePerPerson,_that.distanceMeters);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +226,10 @@ return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  TripStatus status,  DateTime departAt,  int seats,  double radiusKm,  int pricePerPerson,  int distanceMeters)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  TripStatus status,  GeoPoint start,  GeoPoint end,  DateTime departAt,  int seats,  double radiusKm,  int pricePerPerson,  int distanceMeters)?  $default,) {final _that = this;
 switch (_that) {
 case _Trip() when $default != null:
-return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,_that.pricePerPerson,_that.distanceMeters);case _:
+return $default(_that.id,_that.status,_that.start,_that.end,_that.departAt,_that.seats,_that.radiusKm,_that.pricePerPerson,_that.distanceMeters);case _:
   return null;
 
 }
@@ -221,11 +241,13 @@ return $default(_that.id,_that.status,_that.departAt,_that.seats,_that.radiusKm,
 @JsonSerializable()
 
 class _Trip extends Trip {
-  const _Trip({required this.id, required this.status, required this.departAt, required this.seats, required this.radiusKm, required this.pricePerPerson, required this.distanceMeters}): super._();
+  const _Trip({required this.id, required this.status, required this.start, required this.end, required this.departAt, required this.seats, required this.radiusKm, required this.pricePerPerson, required this.distanceMeters}): super._();
   factory _Trip.fromJson(Map<String, dynamic> json) => _$TripFromJson(json);
 
 @override final  String id;
 @override final  TripStatus status;
+@override final  GeoPoint start;
+@override final  GeoPoint end;
 @override final  DateTime departAt;
 @override final  int seats;
 @override final  double radiusKm;
@@ -245,18 +267,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.departAt, departAt) || other.departAt == departAt)&&(identical(other.seats, seats) || other.seats == seats)&&(identical(other.radiusKm, radiusKm) || other.radiusKm == radiusKm)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Trip&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.departAt, departAt) || other.departAt == departAt)&&(identical(other.seats, seats) || other.seats == seats)&&(identical(other.radiusKm, radiusKm) || other.radiusKm == radiusKm)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson)&&(identical(other.distanceMeters, distanceMeters) || other.distanceMeters == distanceMeters));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,departAt,seats,radiusKm,pricePerPerson,distanceMeters);
+    return Object.hash(runtimeType,id,status,start,end,departAt,seats,radiusKm,pricePerPerson,distanceMeters);
 }
 
 @override
 String toString() {
-    return 'Trip(id: $id, status: $status, departAt: $departAt, seats: $seats, radiusKm: $radiusKm, pricePerPerson: $pricePerPerson, distanceMeters: $distanceMeters)';
+    return 'Trip(id: $id, status: $status, start: $start, end: $end, departAt: $departAt, seats: $seats, radiusKm: $radiusKm, pricePerPerson: $pricePerPerson, distanceMeters: $distanceMeters)';
 }
 
 
@@ -267,11 +289,11 @@ abstract mixin class _$TripCopyWith<$Res> implements $TripCopyWith<$Res> {
   factory _$TripCopyWith(_Trip value, $Res Function(_Trip) _then) = __$TripCopyWithImpl;
 @override @useResult
 $Res call({
- String id, TripStatus status, DateTime departAt, int seats, double radiusKm, int pricePerPerson, int distanceMeters
+ String id, TripStatus status, GeoPoint start, GeoPoint end, DateTime departAt, int seats, double radiusKm, int pricePerPerson, int distanceMeters
 });
 
 
-
+@override $GeoPointCopyWith<$Res> get start;@override $GeoPointCopyWith<$Res> get end;
 
 }
 /// @nodoc
@@ -284,11 +306,13 @@ class __$TripCopyWithImpl<$Res>
 
 /// Create a copy of Trip
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? departAt = null,Object? seats = null,Object? radiusKm = null,Object? pricePerPerson = null,Object? distanceMeters = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? start = null,Object? end = null,Object? departAt = null,Object? seats = null,Object? radiusKm = null,Object? pricePerPerson = null,Object? distanceMeters = null,}) {
   return _then(_Trip(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as TripStatus,departAt: null == departAt ? _self.departAt : departAt // ignore: cast_nullable_to_non_nullable
+as TripStatus,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
+as GeoPoint,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
+as GeoPoint,departAt: null == departAt ? _self.departAt : departAt // ignore: cast_nullable_to_non_nullable
 as DateTime,seats: null == seats ? _self.seats : seats // ignore: cast_nullable_to_non_nullable
 as int,radiusKm: null == radiusKm ? _self.radiusKm : radiusKm // ignore: cast_nullable_to_non_nullable
 as double,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
@@ -297,7 +321,25 @@ as int,
   ));
 }
 
-
+/// Create a copy of Trip
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeoPointCopyWith<$Res> get start {
+  
+  return $GeoPointCopyWith<$Res>(_self.start, (value) {
+    return _then(_self.copyWith(start: value));
+  });
+}/// Create a copy of Trip
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeoPointCopyWith<$Res> get end {
+  
+  return $GeoPointCopyWith<$Res>(_self.end, (value) {
+    return _then(_self.copyWith(end: value));
+  });
+}
 }
 
 /// @nodoc

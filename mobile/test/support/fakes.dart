@@ -304,6 +304,8 @@ Map<String, Object?> rideRequestJson({
 Map<String, Object?> tripJson({String status = 'PLANNED'}) => {
   'id': 't1',
   'status': status,
+  'start': {'lat': 41.30, 'lon': 69.20},
+  'end': {'lat': 41.33, 'lon': 69.28},
   'departAt': '2027-01-10T04:30:00Z',
   'seats': 3,
   'radiusKm': 1.5,
