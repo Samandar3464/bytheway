@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
-import '../../../core/language/language_controller.dart';
-import '../../../core/language/language_picker.dart';
+import '../../../core/language/language_menu.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../l10n/app_localizations.dart';
 import 'code_form.dart';
@@ -24,38 +23,43 @@ class LoginScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.medium,
-              vertical: AppSpacing.large,
+        child: Column(
+          children: [
+            const Align(
+              alignment: Alignment.centerRight,
+              child: LanguageMenu(),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                LanguagePicker(
-                  selected: ref.watch(languageProvider),
-                  onChanged: ref.read(languageProvider.notifier).choose,
-                ),
-                const SizedBox(height: AppSpacing.large),
-                const _Logo(),
-                const SizedBox(height: AppSpacing.small),
-                Text('ByTheWay', style: texts.displaySmall),
-                const SizedBox(height: AppSpacing.tiny),
-                Text(
-                  l10n.loginTitle,
-                  style: texts.bodyLarge!.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.medium,
+                    vertical: AppSpacing.large,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _Logo(),
+                      const SizedBox(height: AppSpacing.small),
+                      Text('ByTheWay', style: texts.displaySmall),
+                      const SizedBox(height: AppSpacing.tiny),
+                      Text(
+                        l10n.loginTitle,
+                        style: texts.bodyLarge!.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.large),
+                      if (started == null)
+                        const PhoneForm()
+                      else
+                        CodeForm(key: ValueKey(started.id), started: started),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.large),
-                if (started == null)
-                  const PhoneForm()
-                else
-                  CodeForm(key: ValueKey(started.id), started: started),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
