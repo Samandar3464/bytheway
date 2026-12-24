@@ -16,8 +16,8 @@ export function AdministratorsPage() {
       <h1>Administratorlar</h1>
       <p className="muted">
         Moderator sozlamalar va administratorlardan boshqa hamma bo'limda ishlaydi. Uni tayinlash
-        uchun odamni tepadagi qidiruvdan topib, sahifasini oching. Bosh administratorlar ro'yxati
-        serverdagi ADMIN_PHONES sozlamasida turadi.
+        uchun odamni Foydalanuvchilar bo'limidan topib, sahifasini oching. Bosh administratorlar
+        ro'yxati serverdagi ADMIN_PHONES sozlamasida turadi.
       </p>
       <PagedTable<User>
         path="/api/v1/admin/administrators"

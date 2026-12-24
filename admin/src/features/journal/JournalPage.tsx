@@ -8,6 +8,9 @@ export function JournalPage() {
   return (
     <>
       <h1>Jurnal</h1>
+      <p className="muted">
+        Administrator va moderatorlar paneldagi amallari: kim, qachon, kimga nisbatan va nega.
+      </p>
       <select aria-label="Amal" value={filter} onChange={(event) => setFilter(event.target.value)}>
         <option value="">Hamma amal</option>
         {Object.entries(ACTIONS).map(([kind, { text }]) => (

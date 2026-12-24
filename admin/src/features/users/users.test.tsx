@@ -43,17 +43,19 @@ describe('users', () => {
     expect(last?.get('page')).toBe('0');
   });
 
-  it('searches users from any section', async () => {
-    const backend = fakeBackend({
+  it('offers the search only in the users section', async () => {
+    fakeBackend({
       'GET /api/v1/me': admin,
+      'GET /api/v1/admin/complaints': () => pageOf([]),
       [`GET ${LIST}`]: () => pageOf([person({})]),
     });
     const user = openPanel('/complaints');
 
-    await user.type(await screen.findByRole('searchbox'), 'Bobur{Enter}');
+    expect(await screen.findByRole('heading', { name: 'Shikoyatlar' })).toBeVisible();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Foydalanuvchilar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Foydalanuvchilar' })).toBeVisible();
-    expect(backend.sentTo(LIST).at(-1)?.query.get('query')).toBe('Bobur');
+    expect(await screen.findByRole('searchbox')).toBeVisible();
   });
 
   it('unblocks a blocked user on their page', async () => {
