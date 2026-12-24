@@ -5,7 +5,6 @@ import { useProfile } from '../core/api/useProfile';
 import { Brand } from '../core/ui/Brand';
 import { Icon } from '../core/ui/Icon';
 import { SectionMenu } from './SectionMenu';
-import { UserSearch } from './UserSearch';
 
 /** Rol faqat ko'rinish uchun tekshiriladi, ma'lumotni server himoya qiladi. */
 export function AdminLayout() {
@@ -54,7 +53,6 @@ export function AdminLayout() {
         </div>
       </header>
       <main className="content">
-        <UserSearch />
         <Outlet />
       </main>
     </div>
