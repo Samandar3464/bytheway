@@ -22,12 +22,14 @@ const TEXTS: Record<string, SettingText> = {
   DRIVER_RADIUS_MIN_KM: {
     title: 'Eng kichik radius',
     unit: 'km',
-    effect: 'Haydovchi bundan kichik radius yoza olmaydi',
+    effect:
+      "Haydovchi bundan kichik radius yoza olmaydi. Ilovadagi surgich hozircha 0,5–10 km bo'lib qoladi",
   },
   DRIVER_RADIUS_MAX_KM: {
     title: 'Eng katta radius',
     unit: 'km',
-    effect: 'Haydovchi bundan katta radius yoza olmaydi',
+    effect:
+      "Haydovchi bundan katta radius yoza olmaydi. Ilovadagi surgich hozircha 0,5–10 km bo'lib qoladi",
   },
   TIME_WINDOW_MINUTES: {
     title: 'Vaqt oynasi',
