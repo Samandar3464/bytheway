@@ -795,7 +795,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get placeWithoutName => 'Место на карте';
 
   @override
-  String get streetNamesSource => 'Названия улиц: © OpenStreetMap';
+  String get addressSource => 'Адреса: © OpenStreetMap';
 
   @override
   String get sendRequest => 'Отправить запрос';

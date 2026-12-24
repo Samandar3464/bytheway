@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -19,9 +18,6 @@ class OsrmPlaceNames implements PlaceNames {
 
     private static final Logger log = LoggerFactory.getLogger(OsrmPlaceNames.class);
     private static final String NEAREST = "/nearest/v1/driving/{point}?number={roads}";
-
-    private static final Pattern APOSTROPHE = Pattern.compile("[\\u2018\\u2019\\u02BB\\u02BC`]");
-    private static final Pattern INVISIBLE = Pattern.compile("\\p{Cf}");
 
     private final RestClient client;
     private final OsrmProperties.PlaceName limits;
@@ -57,14 +53,9 @@ class OsrmPlaceNames implements PlaceNames {
                 .filter(road -> road.distance() <= limits.maxDistanceMeters())
                 .map(Road::name)
                 .filter(Objects::nonNull)
-                .map(OsrmPlaceNames::tidy)
+                .map(MapText::tidy)
                 .filter(name -> !name.isEmpty())
                 .findFirst();
-    }
-
-    /** Xaritani ko'p odam to'ldirgan: apostrof har xil, orasida ko'rinmas belgilar uchraydi. */
-    private static String tidy(String name) {
-        return INVISIBLE.matcher(APOSTROPHE.matcher(name).replaceAll("'")).replaceAll("").strip();
     }
 
     private record NearestRoads(List<Road> waypoints) {}

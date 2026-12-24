@@ -10,3 +10,6 @@ build/
 mobile/android/app/google-services.json
 mobile/config/*.json
 !mobile/config/*.example.json
+
+# Xaritadan ajratilgan bino raqamlari va nomlari, infra/map-places yaratadi
+infra/map-data/

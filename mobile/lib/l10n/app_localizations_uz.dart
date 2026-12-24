@@ -778,7 +778,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get placeWithoutName => 'Xaritada belgilangan joy';
 
   @override
-  String get streetNamesSource => 'Ko\'cha nomlari: © OpenStreetMap';
+  String get addressSource => 'Manzillar: © OpenStreetMap';
 
   @override
   String get sendRequest => 'So\'rov yuborish';

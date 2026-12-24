@@ -182,7 +182,7 @@ class _ChosenPlace extends StatelessWidget {
         PlaceName(point, style: theme.textTheme.titleMedium),
         // OpenStreetMap litsenziyasi manbani ko'rsatishni so'raydi.
         Text(
-          AppLocalizations.of(context).streetNamesSource,
+          AppLocalizations.of(context).addressSource,
           style: theme.textTheme.labelSmall!.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

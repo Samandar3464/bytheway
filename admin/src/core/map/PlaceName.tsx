@@ -6,7 +6,7 @@ export interface GeoPoint {
   lon: number;
 }
 
-/** Yaqin ko'cha nomi. Koordinata ilovadagi kabi bu yerda ham ko'rsatilmaydi (ADR 0013). */
+/** Ko'cha, bino raqami va nomi. Koordinata ilovadagi kabi bu yerda ham ko'rsatilmaydi (ADR 0013). */
 export function PlaceName({ point }: { point: GeoPoint }) {
   const { data, isPending } = useQuery({
     queryKey: ['place-name', point],

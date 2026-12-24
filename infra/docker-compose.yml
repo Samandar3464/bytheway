@@ -22,6 +22,7 @@ services:
       DB_USER: ${DB_USER:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
       OSRM_URL: http://osrm:5000
+      MAP_PLACES_FILE: /data/map/places.geojsonl
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       JWT_SECRET: ${JWT_SECRET:?}
       ADMIN_PHONES: ${ADMIN_PHONES:-}
@@ -32,6 +33,7 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - documents:/data/documents
+      - ./map-data:/data/map:ro
       # Maxfiy fayllar repozitoriydan tashqarida, uning yonidagi papkada turadi
       - ${SECRETS_DIR:-../../bytheway-secrets}:/run/bytheway:ro
 
@@ -57,6 +59,17 @@ services:
       OSM_URL: ${OSM_URL:-https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf}
     volumes:
       - osrm-data:/data
+
+  # Bino raqamlari va tashkilot nomlari. Backend tayyor faylni o'zi topib, bazaga yuklaydi.
+  map-places:
+    build: ./map-places
+    depends_on:
+      osrm-download:
+        condition: service_completed_successfully
+    command: ["/map/map.osm.pbf", "/out/places.geojsonl"]
+    volumes:
+      - osrm-data:/map:ro
+      - ./map-data:/out
 
   osrm-prepare:
     image: ghcr.io/project-osrm/osrm-backend:26.11.0-debian
