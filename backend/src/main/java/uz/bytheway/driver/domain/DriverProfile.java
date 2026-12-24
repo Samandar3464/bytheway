@@ -16,8 +16,8 @@ import java.util.UUID;
 import uz.bytheway.shared.BusinessException;
 
 /**
- * Haydovchi arizasi. Holat faqat PENDING dan APPROVED yoki REJECTED ga, REJECTED dan PENDING ga
- * o'tadi.
+ * Haydovchi arizasi. Holat PENDING dan APPROVED yoki REJECTED ga, APPROVED dan REJECTED ga (ruxsat
+ * qaytarib olinganda), REJECTED dan PENDING ga o'tadi.
  */
 @Entity
 @Table(name = "driver_profiles")
@@ -88,10 +88,23 @@ public class DriverProfile {
         rejectionReason = reason.strip();
     }
 
+    /** Tasdiqlangan haydovchi ruxsatini yo'qotadi, hujjatlarini yangilab qayta ariza beradi. */
+    public void revoke(UUID adminId, String reason, Instant now) {
+        if (status != VerificationStatus.APPROVED) {
+            throw conflict("DRIVER_NOT_APPROVED", "Bu haydovchining ruxsati yo'q");
+        }
+        decide(VerificationStatus.REJECTED, adminId, now);
+        rejectionReason = reason.strip();
+    }
+
     private void review(VerificationStatus decision, UUID adminId, Instant now) {
         if (status != VerificationStatus.PENDING) {
             throw conflict("VERIFICATION_ALREADY_REVIEWED", "Ariza allaqachon ko'rib chiqilgan");
         }
+        decide(decision, adminId, now);
+    }
+
+    private void decide(VerificationStatus decision, UUID adminId, Instant now) {
         status = decision;
         reviewedBy = adminId;
         reviewedAt = now;

@@ -11,11 +11,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.driver.DriverApi;
+import uz.bytheway.driver.DriverRevoked;
 import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.UserBlocked;
+import uz.bytheway.shared.AdminActed;
+import uz.bytheway.shared.AdminAction;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.DepartureTime;
 import uz.bytheway.trip.TripCancelled;
+import uz.bytheway.trip.TripCancelledByAdmin;
 import uz.bytheway.trip.TripCompleted;
 import uz.bytheway.trip.TripPublished;
 import uz.bytheway.trip.TripStarted;
@@ -103,10 +107,29 @@ public class TripService {
         trips.lockOpen(event.userId()).forEach(trip -> cancel(trip, true));
     }
 
-    private void cancel(Trip trip, boolean driverBlocked) {
+    /** Ruxsatni qaytarib olish bilan bir tranzaksiyada. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void cancelAll(DriverRevoked event) {
+        trips.lockOpen(event.driverId()).forEach(trip -> cancel(trip, true));
+    }
+
+    /** Mashinada yo'lovchi bo'lsa, haydovchining o'zi kabi administrator ham bekor qilolmaydi. */
+    @Transactional
+    public TripView cancelByAdmin(UUID adminId, UUID tripId, String reason) {
+        Trip trip = trips.lock(tripId).orElseThrow(TripErrors::notFound);
+        cancel(trip, false);
+        events.publishEvent(new TripCancelledByAdmin(tripId, trip.driverId()));
+        events.publishEvent(
+                new AdminActed(
+                        adminId, AdminAction.TRIP_CANCELLED, tripId, trip.driverId(), reason));
+        return TripView.from(trip);
+    }
+
+    private void cancel(Trip trip, boolean driverSuspended) {
         trip.cancel();
         positions.remove(trip.id());
-        events.publishEvent(new TripCancelled(trip.id(), driverBlocked));
+        events.publishEvent(new TripCancelled(trip.id(), driverSuspended));
     }
 
     @Transactional

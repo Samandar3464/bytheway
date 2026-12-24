@@ -1,5 +1,6 @@
 import { PlaceName } from '../../core/map/PlaceName';
 import { Badge } from '../../core/ui/Badge';
+import { CancelAction } from '../../core/ui/CancelAction';
 import { Facts } from '../../core/ui/Facts';
 import { formatTime } from '../../core/ui/format';
 import { PersonLink } from '../../core/ui/PersonLink';
@@ -24,6 +25,14 @@ export function RideRequestDetails({ rideRequest }: { rideRequest: RideRequest }
       />
       <h3>Narx takliflari</h3>
       <OfferHistory params={{ rideRequestId: request.id }} />
+      {request.status === 'OPEN' && (
+        <CancelAction
+          text="E'lonni yopish"
+          title={`${passenger.name}: e'lonni yopish`}
+          label="Sababi. Yo'lovchiga xabar boradi, sabab jurnalda qoladi"
+          path={`/api/v1/admin/ride-requests/${request.id}/cancel`}
+        />
+      )}
     </>
   );
 }

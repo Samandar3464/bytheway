@@ -396,6 +396,15 @@ class AppLocalizationsUz extends AppLocalizations {
   String get liveMatchFound => 'Yo\'lingizga mos haydovchi chiqdi';
 
   @override
+  String get liveDriverRevoked => 'Haydovchilik ruxsatingiz to\'xtatildi';
+
+  @override
+  String get liveTripCancelled => 'Safaringizni administrator bekor qildi';
+
+  @override
+  String get liveRideRequestCancelled => 'E\'loningizni administrator yopdi';
+
+  @override
   String get trip => 'Safar';
 
   @override

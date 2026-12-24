@@ -13,8 +13,10 @@ String? routeOf(LiveSignal signal) => switch (signal) {
   LiveSignal.offerAccepted ||
   LiveSignal.bookingCancelled ||
   LiveSignal.driverDeparted => Routes.negotiations,
-  LiveSignal.matchFound => Routes.rideRequests,
-  LiveSignal.passengerFound => Routes.trips,
+  LiveSignal.matchFound ||
+  LiveSignal.rideRequestCancelled => Routes.rideRequests,
+  LiveSignal.passengerFound || LiveSignal.tripCancelled => Routes.trips,
+  LiveSignal.driverRevoked => Routes.driver,
   LiveSignal.offerClosed ||
   LiveSignal.bookingUpdated ||
   LiveSignal.driverReviewed => null,

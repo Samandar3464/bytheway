@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,19 +35,38 @@ public class RatingOversightService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ReceivedRating> listReceived(UUID userId, Pageable pageable) {
-        Page<Rating> page = ratings.findReceived(userId, pageable);
-        Map<UUID, UserSummary> authors =
-                identity.findUsers(page.stream().map(Rating::authorId).distinct().toList());
+    public Page<OverseenRating> listReceived(UUID userId, Pageable pageable) {
+        return viewsOf(ratings.findReceived(userId, pageable));
+    }
+
+    /** Hamma foydalanuvchining past baholari. */
+    @Transactional(readOnly = true)
+    public Page<OverseenRating> listUpTo(int maxScore, Pageable pageable) {
+        return viewsOf(ratings.findUpTo(maxScore, pageable));
+    }
+
+    private Page<OverseenRating> viewsOf(Page<Rating> page) {
+        Map<UUID, UserSummary> users =
+                identity.findUsers(
+                        page.stream()
+                                .flatMap(rating -> Stream.of(rating.authorId(), rating.ratedId()))
+                                .distinct()
+                                .toList());
         return page.map(rating ->
-                new ReceivedRating(
+                new OverseenRating(
                         rating.bookingId(),
-                        authors.get(rating.authorId()),
+                        users.get(rating.authorId()),
+                        users.get(rating.ratedId()),
                         rating.score(),
                         rating.comment(),
                         rating.createdAt()));
     }
 
-    public record ReceivedRating(
-            UUID bookingId, UserSummary author, int score, String comment, Instant createdAt) {}
+    public record OverseenRating(
+            UUID bookingId,
+            UserSummary author,
+            UserSummary rated,
+            int score,
+            String comment,
+            Instant createdAt) {}
 }

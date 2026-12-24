@@ -791,6 +791,24 @@ abstract class AppLocalizations {
   /// **'Yo\'lingizga mos haydovchi chiqdi'**
   String get liveMatchFound;
 
+  /// No description provided for @liveDriverRevoked.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchilik ruxsatingiz to\'xtatildi'**
+  String get liveDriverRevoked;
+
+  /// No description provided for @liveTripCancelled.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safaringizni administrator bekor qildi'**
+  String get liveTripCancelled;
+
+  /// No description provided for @liveRideRequestCancelled.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'loningizni administrator yopdi'**
+  String get liveRideRequestCancelled;
+
   /// No description provided for @trip.
   ///
   /// In uz, this message translates to:

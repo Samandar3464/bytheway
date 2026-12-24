@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,8 @@ import uz.bytheway.feedback.domain.ComplaintRepository;
 import uz.bytheway.feedback.domain.ComplaintStatus;
 import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
+import uz.bytheway.shared.AdminActed;
+import uz.bytheway.shared.AdminAction;
 import uz.bytheway.shared.BusinessException;
 
 /** Kelishgan tomonlarning shikoyatlari (F16). */
@@ -26,16 +29,19 @@ public class ComplaintService {
     private final ComplaintRepository complaints;
     private final BookingApi bookings;
     private final IdentityApi identity;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     ComplaintService(
             ComplaintRepository complaints,
             BookingApi bookings,
             IdentityApi identity,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.complaints = complaints;
         this.bookings = bookings;
         this.identity = identity;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -77,14 +83,22 @@ public class ComplaintService {
 
     @Transactional
     public void resolve(UUID adminId, UUID complaintId, String resolution) {
-        complaints
-                .findById(complaintId)
-                .orElseThrow(() ->
-                        new BusinessException(
-                                BusinessException.Kind.NOT_FOUND,
-                                "COMPLAINT_NOT_FOUND",
-                                "Shikoyat topilmadi"))
-                .resolve(adminId, resolution, clock.instant());
+        Complaint complaint =
+                complaints
+                        .findById(complaintId)
+                        .orElseThrow(() ->
+                                new BusinessException(
+                                        BusinessException.Kind.NOT_FOUND,
+                                        "COMPLAINT_NOT_FOUND",
+                                        "Shikoyat topilmadi"));
+        complaint.resolve(adminId, resolution, clock.instant());
+        events.publishEvent(
+                new AdminActed(
+                        adminId,
+                        AdminAction.COMPLAINT_RESOLVED,
+                        complaintId,
+                        complaint.accusedId(),
+                        resolution));
     }
 
     public record ComplaintView(

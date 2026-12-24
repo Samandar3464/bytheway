@@ -11,12 +11,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.feedback.RatingSummary;
 import uz.bytheway.feedback.application.RatingOversightService;
-import uz.bytheway.feedback.application.RatingOversightService.ReceivedRating;
+import uz.bytheway.feedback.application.RatingOversightService.OverseenRating;
+import uz.bytheway.feedback.domain.Rating;
 import uz.bytheway.shared.web.PageResponse;
 
 /** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
-@RequestMapping("/api/v1/admin/users/{userId}")
+@RequestMapping("/api/v1/admin")
 class RatingOversightController {
 
     private final RatingOversightService service;
@@ -25,17 +26,28 @@ class RatingOversightController {
         this.service = service;
     }
 
-    @GetMapping("/rating")
+    @GetMapping("/users/{userId}/rating")
     UserRating summary(@PathVariable UUID userId) {
         return new UserRating(service.summarize(userId).orElse(null));
     }
 
-    @GetMapping("/ratings")
-    PageResponse<ReceivedRating> list(
+    @GetMapping("/users/{userId}/ratings")
+    PageResponse<OverseenRating> list(
             @PathVariable UUID userId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(service.listReceived(userId, PageRequest.of(page, size)));
+    }
+
+    @GetMapping("/ratings")
+    PageResponse<OverseenRating> listUpTo(
+            @RequestParam(defaultValue = "" + Rating.MAX_SCORE)
+                    @Min(Rating.MIN_SCORE)
+                    @Max(Rating.MAX_SCORE)
+                    int maxScore,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return PageResponse.from(service.listUpTo(maxScore, PageRequest.of(page, size)));
     }
 
     /**

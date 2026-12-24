@@ -16,6 +16,8 @@ import uz.bytheway.identity.domain.Role;
 import uz.bytheway.identity.domain.User;
 import uz.bytheway.identity.domain.UserRepository;
 import uz.bytheway.identity.domain.UserStatus;
+import uz.bytheway.shared.AdminActed;
+import uz.bytheway.shared.AdminAction;
 import uz.bytheway.shared.BusinessException;
 
 /** Administratorning foydalanuvchilar ustidagi amallari (F16). */
@@ -24,16 +26,19 @@ public class UserModerationService {
 
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
+    private final ProfilePhotoService photos;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     UserModerationService(
             UserRepository users,
             RefreshTokenRepository refreshTokens,
+            ProfilePhotoService photos,
             ApplicationEventPublisher events,
             Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
+        this.photos = photos;
         this.events = events;
         this.clock = clock;
     }
@@ -56,14 +61,33 @@ public class UserModerationService {
         user.block(adminId, reason, clock.instant());
         refreshTokens.revokeAll(userId, clock.instant());
         events.publishEvent(new UserBlocked(userId));
+        record(adminId, AdminAction.USER_BLOCKED, userId, reason);
         return ModeratedUser.from(user);
     }
 
     @Transactional
-    public ModeratedUser unblock(UUID userId) {
+    public ModeratedUser unblock(UUID adminId, UUID userId) {
         User user = lock(userId);
-        user.unblock();
+        if (user.status() == UserStatus.BLOCKED) {
+            user.unblock();
+            record(adminId, AdminAction.USER_UNBLOCKED, userId, null);
+        }
         return ModeratedUser.from(user);
+    }
+
+    @Transactional
+    public ModeratedUser removePhoto(UUID adminId, UUID userId, String reason) {
+        if (lock(userId).photoId() == null) {
+            throw new BusinessException(
+                    BusinessException.Kind.NOT_FOUND, "PHOTO_NOT_FOUND", "Rasm topilmadi");
+        }
+        User user = photos.remove(userId);
+        record(adminId, AdminAction.PHOTO_REMOVED, userId, reason);
+        return ModeratedUser.from(user);
+    }
+
+    private void record(UUID adminId, AdminAction action, UUID userId, String reason) {
+        events.publishEvent(new AdminActed(adminId, action, userId, userId, reason));
     }
 
     private User lock(UUID userId) {

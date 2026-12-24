@@ -8,7 +8,10 @@ enum LiveSignal {
   driverDeparted('DRIVER_DEPARTED'),
   passengerFound('PASSENGER_FOUND'),
   matchFound('MATCH_FOUND'),
-  driverReviewed('DRIVER_REVIEWED');
+  driverReviewed('DRIVER_REVIEWED'),
+  driverRevoked('DRIVER_REVOKED'),
+  tripCancelled('TRIP_CANCELLED'),
+  rideRequestCancelled('RIDE_REQUEST_CANCELLED');
 
   const LiveSignal(this.code);
 

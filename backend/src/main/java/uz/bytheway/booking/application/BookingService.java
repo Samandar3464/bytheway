@@ -18,6 +18,8 @@ import uz.bytheway.driver.VehicleSummary;
 import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.identity.UserSummary;
+import uz.bytheway.shared.AdminActed;
+import uz.bytheway.shared.AdminAction;
 import uz.bytheway.trip.TripCancelled;
 
 /** Ikki tomonning o'z kelishuvlari ustidagi amallari. */
@@ -68,11 +70,21 @@ public class BookingService {
         cancel(booking, userId);
     }
 
+    /** Ikki tomon ham bekor qilmagan, shuning uchun ikkalasiga ham aytiladi. */
+    @Transactional
+    public void cancelByAdmin(UUID adminId, UUID bookingId, String reason) {
+        Booking booking = bookings.lock(bookingId).orElseThrow(BookingErrors::notFound);
+        cancel(booking, booking.driverId());
+        events.publishEvent(new BookingCancelled(bookingId, booking.driverId()));
+        events.publishEvent(
+                new AdminActed(adminId, AdminAction.BOOKING_CANCELLED, bookingId, null, reason));
+    }
+
     /** Safar bilan bir tranzaksiyada: bekor qilingan safarda faol kelishuv qolmasligi kerak. */
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void cancelAll(TripCancelled event) {
-        if (event.driverBlocked()) {
+        if (event.driverSuspended()) {
             bookings.lockByTrip(event.tripId(), BookingStatus.PICKED_UP).forEach(Booking::dropOff);
         } else if (bookings.existsByTripIdAndStatus(event.tripId(), BookingStatus.PICKED_UP)) {
             throw BookingErrors.passengerOnBoard();

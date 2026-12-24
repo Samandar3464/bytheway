@@ -3,7 +3,6 @@ package uz.bytheway.identity.web;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -18,6 +17,7 @@ import uz.bytheway.identity.application.UserModerationService;
 import uz.bytheway.identity.application.UserModerationService.ModeratedUser;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
+import uz.bytheway.shared.web.ReasonRequest;
 
 /** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
@@ -48,14 +48,20 @@ class UserModerationController {
     ModeratedUser block(
             @CurrentUserId UUID adminId,
             @PathVariable UUID id,
-            @Valid @RequestBody BlockRequest request) {
+            @Valid @RequestBody ReasonRequest request) {
         return service.block(adminId, id, request.reason());
     }
 
     @PostMapping("/{id}/unblock")
-    ModeratedUser unblock(@PathVariable UUID id) {
-        return service.unblock(id);
+    ModeratedUser unblock(@CurrentUserId UUID adminId, @PathVariable UUID id) {
+        return service.unblock(adminId, id);
     }
 
-    record BlockRequest(@NotBlank @Size(max = 500) String reason) {}
+    @PostMapping("/{id}/remove-photo")
+    ModeratedUser removePhoto(
+            @CurrentUserId UUID adminId,
+            @PathVariable UUID id,
+            @Valid @RequestBody ReasonRequest request) {
+        return service.removePhoto(adminId, id, request.reason());
+    }
 }

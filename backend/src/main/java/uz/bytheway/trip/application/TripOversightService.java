@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,16 @@ public class TripOversightService {
                                 OptionalFilter.equal("status", status),
                                 OptionalFilter.equal("driverId", driverId)),
                         pageable);
+        return viewsOf(page);
+    }
+
+    @Transactional(readOnly = true)
+    public OverseenTrip get(UUID tripId) {
+        Trip trip = trips.findById(tripId).orElseThrow(TripErrors::notFound);
+        return viewsOf(new PageImpl<>(List.of(trip))).getContent().getFirst();
+    }
+
+    private Page<OverseenTrip> viewsOf(Page<Trip> page) {
         List<UUID> driverIds = page.stream().map(Trip::driverId).distinct().toList();
         Map<UUID, UserSummary> users = identity.findUsers(driverIds);
         Map<UUID, VehicleSummary> vehicles = drivers.findVehicles(driverIds);

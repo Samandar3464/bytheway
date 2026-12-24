@@ -19,6 +19,11 @@ public interface Ratings {
     /** Odamga qo'yilgan baholar, eng yangisi birinchi. */
     Page<Rating> findReceived(UUID ratedId, Pageable pageable);
 
+    /**
+     * Hamma odamga qo'yilgan, balli {@code maxScore} dan oshmagan baholar, eng yangisi birinchi.
+     */
+    Page<Rating> findUpTo(int maxScore, Pageable pageable);
+
     /** Kelishuv bo'yicha muallif qo'ygan ball. */
     Map<UUID, Integer> findScores(UUID authorId, Collection<UUID> bookingIds);
 }

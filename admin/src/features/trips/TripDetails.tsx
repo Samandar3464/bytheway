@@ -1,5 +1,6 @@
 import { PlaceName } from '../../core/map/PlaceName';
 import { Badge } from '../../core/ui/Badge';
+import { CancelAction } from '../../core/ui/CancelAction';
 import { EmbeddedTable } from '../../core/ui/EmbeddedTable';
 import { Facts } from '../../core/ui/Facts';
 import { formatTime } from '../../core/ui/format';
@@ -50,6 +51,14 @@ export function TripDetails({ trip: { trip, driver, vehicle, createdAt } }: { tr
       />
       <h3>Narx takliflari</h3>
       <OfferHistory params={{ tripId: trip.id }} />
+      {(trip.status === 'PLANNED' || trip.status === 'ACTIVE') && (
+        <CancelAction
+          text="Safarni bekor qilish"
+          title={`${driver.name}: safarni bekor qilish`}
+          label="Sababi. Haydovchi va kelishgan yo'lovchilarga xabar boradi, sabab jurnalda qoladi"
+          path={`/api/v1/admin/trips/${trip.id}/cancel`}
+        />
+      )}
     </>
   );
 }
