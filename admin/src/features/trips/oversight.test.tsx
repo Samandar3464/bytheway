@@ -83,7 +83,8 @@ describe('oversight', () => {
     const details = within(screen.getByRole('dialog', { name: /^Safar/ }));
 
     expect(await details.findByText('Navoiy')).toBeVisible();
-    expect(details.getByText('41.3100, 69.2800')).toBeVisible();
+    expect(await details.findByText('Xaritada belgilangan joy')).toBeVisible();
+    expect(details.queryByText(/41\.3/)).not.toBeInTheDocument();
     expect(await details.findByRole('link', { name: /Madina/ })).toHaveAttribute(
       'href',
       '/users/u2',
