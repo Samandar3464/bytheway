@@ -19,3 +19,4 @@ databaseChangeLog:
   - include: { file: 018-daily-counts.sql, relativeToChangelogFile: true }
   - include: { file: 019-driver-last-point.sql, relativeToChangelogFile: true }
   - include: { file: 020-map-places.sql, relativeToChangelogFile: true }
+  - include: { file: 021-reload-map-places.sql, relativeToChangelogFile: true }

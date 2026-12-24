@@ -44,8 +44,7 @@ class MapPlacesImport {
                     "healthcare",
                     "historic",
                     "building",
-                    "aeroway",
-                    "public_transport");
+                    "aeroway");
 
     private static final Set<String> MINOR_AMENITIES =
             Set.of(
@@ -154,8 +153,14 @@ class MapPlacesImport {
     }
 
     private static boolean isLandmark(JsonNode tags) {
-        return LANDMARK_KEYS.stream().anyMatch(tags::has)
+        return (LANDMARK_KEYS.stream().anyMatch(tags::has) || isStation(tags))
                 && !MINOR_AMENITIES.contains(tags.path("amenity").asString(""));
+    }
+
+    /** Bekat ko'pincha yo'lning narigi tomonidagi joy nomi bilan ataladi va odamni adashtiradi. */
+    private static boolean isStation(JsonNode tags) {
+        return tags.path("public_transport").asString("").equals("station")
+                || tags.path("railway").asString("").equals("station");
     }
 
     private static String firstOf(JsonNode tags, String... keys) {
