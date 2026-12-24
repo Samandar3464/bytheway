@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/icon_line.dart';
+import 'address_source.dart';
 import 'geo_point.dart';
 import 'map_usage.dart';
 import 'navigator_link.dart';
@@ -89,6 +90,7 @@ class RidePointsScreen extends StatelessWidget {
                   if (isMine) ...[
                     PlaceLine(pickup),
                     PlaceLine(dropoff, isDestination: true),
+                    const AddressSource(),
                   ] else ...[
                     IconLine(
                       icon: Icons.place,

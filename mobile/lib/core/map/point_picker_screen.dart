@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../location/location_source.dart';
 import '../widgets/messages.dart';
+import 'address_source.dart';
 import 'geo_point.dart';
 import 'map_camera.dart';
 import 'map_usage.dart';
@@ -180,13 +181,7 @@ class _ChosenPlace extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PlaceName(point, style: theme.textTheme.titleMedium),
-        // OpenStreetMap litsenziyasi manbani ko'rsatishni so'raydi.
-        Text(
-          AppLocalizations.of(context).addressSource,
-          style: theme.textTheme.labelSmall!.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        const AddressSource(),
       ],
     );
   }

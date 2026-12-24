@@ -113,6 +113,7 @@ void main() {
 
     await tapText(tester, "Xaritada ko'rish");
     expect(app.map.shownRide, (_home, _work));
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
     expect(find.text("41.3-ko'cha"), findsOneWidget);
   });
 
