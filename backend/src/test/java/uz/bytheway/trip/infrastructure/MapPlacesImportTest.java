@@ -98,6 +98,19 @@ class MapPlacesImportTest {
     }
 
     @Test
+    void busStopDoesNotNameTheBuildingBesideIt() throws Exception {
+        load(
+                YESTERDAY,
+                BUILDING,
+                point("n1", 69.2005, "\"public_transport\":\"platform\",\"name\":\"Poliklinika\""),
+                point("n2", 69.3, "\"public_transport\":\"station\",\"name\":\"Chilonzor\""));
+
+        assertThat(addresses.find(new GeoPoint(41.3002, 69.2005)).landmark())
+                .isEqualTo("Compass Mall");
+        assertThat(addresses.find(new GeoPoint(41.3002, 69.3)).landmark()).isEqualTo("Chilonzor");
+    }
+
+    @Test
     void newerFileReplacesOldPlaces() throws Exception {
         load(YESTERDAY, BUILDING);
         load(YESTERDAY, point("n1", 69.3, "\"shop\":\"mall\",\"name\":\"Yuklanmaydi\""));

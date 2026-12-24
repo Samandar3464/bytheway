@@ -4,7 +4,7 @@
 
 **Muammo:** tanlangan joy faqat ko'cha nomi bilan ko'rsatilardi. Odam binoni raqami yoki undagi tashkilot (Korzinka, IT Park) bo'yicha taniydi, OSRM esa bularni bilmaydi.
 
-**Qaror:** OSRM uchun yuklab olingan OpenStreetMap faylidan bino raqami yoki nomi bor joylar ajratiladi (`infra/map-places`) va `map_places` jadvaliga yuklanadi. Joy "ko'cha raqam, nom" ko'rinishida ataladi: nuqta turgan yoki 30 metrgacha yaqin bino olinadi, ichma-ich joylardan eng kichigi tanlanadi. Do'kon ko'pincha bitta nuqta bilan belgilanadi, shuning uchun 15 metrdagi nuqta uni o'rab turgan binodan ustun. Ko'cha binoning o'zida yozilmagan bo'lsa, avvalgidek OSRM'dan olinadi.
+**Qaror:** OSRM uchun yuklab olingan OpenStreetMap faylidan bino raqami yoki nomi bor joylar ajratiladi (`infra/map-places`) va `map_places` jadvaliga yuklanadi. Joy "ko'cha raqam, nom" ko'rinishida ataladi: nuqta turgan yoki 30 metrgacha yaqin bino olinadi, ichma-ich joylardan eng kichigi tanlanadi. Do'kon ko'pincha bitta nuqta bilan belgilanadi, shuning uchun 15 metrdagi nuqta uni o'rab turgan binodan ustun. Avtobus bekatlari hisobga olinmaydi: ular ko'pincha yo'lning narigi tomonidagi joy nomi bilan ataladi. Metro va temir yo'l bekatlari qoladi. Ko'cha binoning o'zida yozilmagan bo'lsa, avvalgidek OSRM'dan olinadi.
 
 **Sabab:** Toshkentda 136 mingta raqamli bino va 15,6 mingta nomli joy bor, ma'lumot bepul va allaqachon serverda. Tayyor geokoderlar (Photon, Nominatim) doim ishlab turadigan alohida servis talab qiladi, bu yerda esa PostGIS'ga ikkita so'rov yetadi. Overture Maps'da nomlar ko'proq emas, joyi esa noaniqroq.
 
