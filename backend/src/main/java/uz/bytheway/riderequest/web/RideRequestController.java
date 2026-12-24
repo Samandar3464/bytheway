@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -55,10 +56,21 @@ class RideRequestController {
         return PageResponse.from(service.list(passengerId, PageRequest.of(page, size)));
     }
 
+    @RequestLimit(RequestLimit.Action.LISTING)
+    @PutMapping("/{id}/route")
+    RideRequestView move(
+            @CurrentUserId UUID passengerId,
+            @PathVariable UUID id,
+            @Valid @RequestBody RouteRequest request) {
+        return service.move(passengerId, id, request.pickup(), request.dropoff());
+    }
+
     @PostMapping("/{id}/cancel")
     RideRequestView cancel(@CurrentUserId UUID passengerId, @PathVariable UUID id) {
         return service.cancel(passengerId, id);
     }
+
+    record RouteRequest(@NotNull @Valid GeoPoint pickup, @NotNull @Valid GeoPoint dropoff) {}
 
     record OpenRequest(
             @NotNull @Valid GeoPoint pickup,

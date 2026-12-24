@@ -7,14 +7,17 @@ import 'geo_point.dart';
 import 'map_usage.dart';
 import 'navigator_link.dart';
 import 'open_in_maps_button.dart';
+import 'place_line.dart';
 
-/// Yo'lovchini qayerdan olib, qayerda tushirish kerakligi xaritada.
+/// Chiqish va tushish joyi xaritada: haydovchi yo'lovchining, yo'lovchi esa
+/// o'z e'lonining joylarini ko'radi.
 class RidePointsScreen extends StatelessWidget {
   const RidePointsScreen({
     required this.title,
     required this.pickup,
     required this.dropoff,
     this.canSendRequest = false,
+    this.isMine = false,
     super.key,
   });
 
@@ -23,6 +26,9 @@ class RidePointsScreen extends StatelessWidget {
   final GeoPoint dropoff;
   final bool canSendRequest;
 
+  /// Yo'lovchi o'z e'lonini ochgan.
+  final bool isMine;
+
   /// Odam shu yerda so'rov yubormoqchi bo'lsa, `true`.
   static Future<bool> open(
     BuildContext context, {
@@ -30,6 +36,7 @@ class RidePointsScreen extends StatelessWidget {
     required GeoPoint pickup,
     required GeoPoint dropoff,
     bool canSendRequest = false,
+    bool isMine = false,
   }) async =>
       await Navigator.of(context, rootNavigator: true).push<bool>(
         MaterialPageRoute(
@@ -38,6 +45,7 @@ class RidePointsScreen extends StatelessWidget {
             pickup: pickup,
             dropoff: dropoff,
             canSendRequest: canSendRequest,
+            isMine: isMine,
           ),
         ),
       ) ??
@@ -78,16 +86,21 @@ class RidePointsScreen extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.cardGap,
                 children: [
-                  IconLine(
-                    icon: Icons.place,
-                    iconColor: colors.primary,
-                    text: l10n.passengerPickup,
-                  ),
-                  IconLine(
-                    icon: Icons.place,
-                    iconColor: colors.star,
-                    text: l10n.passengerDropoff,
-                  ),
+                  if (isMine) ...[
+                    PlaceLine(pickup),
+                    PlaceLine(dropoff, isDestination: true),
+                  ] else ...[
+                    IconLine(
+                      icon: Icons.place,
+                      iconColor: colors.primary,
+                      text: l10n.passengerPickup,
+                    ),
+                    IconLine(
+                      icon: Icons.place,
+                      iconColor: colors.star,
+                      text: l10n.passengerDropoff,
+                    ),
+                  ],
                   if (canSendRequest)
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),

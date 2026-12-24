@@ -1,10 +1,12 @@
 package uz.bytheway.matching.application;
 
+import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import uz.bytheway.matching.PassengerFound;
+import uz.bytheway.riderequest.RideRequestMoved;
 import uz.bytheway.riderequest.RideRequestOpened;
 
 /** Yo'ldagi haydovchiga yangi yo'lovchi chiqqanini aytadi (F7). */
@@ -22,7 +24,18 @@ class NewRideRequestListener {
     @Async
     @TransactionalEventListener
     void announce(RideRequestOpened event) {
-        trips.findFitting(event.passengerId(), event.requestId())
+        announce(event.passengerId(), event.requestId());
+    }
+
+    /** Yangi joy boshqa haydovchilarning yo'liga tushishi mumkin. */
+    @Async
+    @TransactionalEventListener
+    void announce(RideRequestMoved event) {
+        announce(event.passengerId(), event.requestId());
+    }
+
+    private void announce(UUID passengerId, UUID requestId) {
+        trips.findFitting(passengerId, requestId)
                 .forEach(trip ->
                         events.publishEvent(new PassengerFound(trip.driverId(), trip.tripId())));
     }

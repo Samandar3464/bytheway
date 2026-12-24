@@ -42,6 +42,28 @@ class RideRequestTest {
     }
 
     @Test
+    void movesWhileOpen() {
+        GeoPoint home = new GeoPoint(41.31, 69.21);
+        GeoPoint work = new GeoPoint(41.31, 69.26);
+
+        assertThat(request.move(home, work, DEPARTURE)).isTrue();
+        assertThat(request.move(home, work, DEPARTURE)).isFalse();
+
+        assertThat(request.pickup()).isEqualTo(home);
+        assertThat(request.dropoff()).isEqualTo(work);
+    }
+
+    @Test
+    void matchedRequestCannotBeMoved() {
+        request.match(DEPARTURE);
+
+        assertThatThrownBy(() -> request.move(request.dropoff(), request.pickup(), DEPARTURE))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        error -> assertThat(error.code()).isEqualTo("RIDE_REQUEST_CLOSED"));
+    }
+
+    @Test
     void cancelledRequestDoesNotBecomeExpired() {
         request.cancel(DEPARTURE);
 

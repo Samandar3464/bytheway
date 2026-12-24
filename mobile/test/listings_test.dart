@@ -101,6 +101,62 @@ void main() {
     expect(find.text('Bekor qilish'), findsNothing);
   });
 
+  testWidgets('passenger sees own route on the card and on the map', (
+    tester,
+  ) async {
+    app.backend.onPage(rideRequestsPath, [rideRequestJson(status: 'MATCHED')]);
+    await app.open(tester);
+
+    expect(find.text("41.3-ko'cha"), findsOneWidget);
+    expect(find.text("41.33-ko'cha"), findsOneWidget);
+    expect(find.text("Joyni o'zgartirish"), findsNothing);
+
+    await tapText(tester, "Xaritada ko'rish");
+    expect(app.map.shownRide, (_home, _work));
+    expect(find.text("41.3-ko'cha"), findsOneWidget);
+  });
+
+  testWidgets('passenger moves request nobody has accepted', (tester) async {
+    const newHome = GeoPoint(lat: 41.35, lon: 69.21);
+    app.backend
+      ..onPage(rideRequestsPath, [rideRequestJson()])
+      ..on('PUT', '$rideRequestsPath/r1/route', (_) {
+        app.backend.onPage(rideRequestsPath, [
+          rideRequestJson(pickupLat: newHome.lat),
+        ]);
+        return (200, rideRequestJson(pickupLat: newHome.lat));
+      });
+    await app.open(tester);
+    await tapText(tester, "Joyni o'zgartirish");
+    await choosePoint(tester, "41.3-ko'cha", newHome);
+    await tapText(tester, 'Saqlash');
+
+    expect(app.backend.requests.where((r) => r.method == 'PUT').single.data, {
+      'pickup': {'lat': 41.35, 'lon': 69.21},
+      'dropoff': {'lat': 41.33, 'lon': 69.28},
+    });
+    expect(find.text("41.35-ko'cha"), findsOneWidget);
+    expect(find.text('Bekor qilish'), findsOneWidget);
+  });
+
+  testWidgets('keeps the new place when a driver has just accepted', (
+    tester,
+  ) async {
+    app.backend
+      ..onPage(rideRequestsPath, [rideRequestJson()])
+      ..on(
+        'PUT',
+        '$rideRequestsPath/r1/route',
+        (_) => (409, {'code': 'RIDE_REQUEST_CLOSED'}),
+      );
+    await app.open(tester);
+    await tapText(tester, "Joyni o'zgartirish");
+    await tapText(tester, 'Saqlash');
+
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Saqlash'), findsOneWidget);
+  });
+
   testWidgets('unapproved driver is sent to the application', (tester) async {
     await app.open(tester);
     await openDriverHome(tester);

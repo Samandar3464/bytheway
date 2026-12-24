@@ -1492,6 +1492,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Mashinaga qaytish'**
   String get followCar;
+
+  /// No description provided for @changePlace.
+  ///
+  /// In uz, this message translates to:
+  /// **'Joyni o\'zgartirish'**
+  String get changePlace;
+
+  /// No description provided for @changePlaceClosesOffers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Joy o\'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan.'**
+  String get changePlaceClosesOffers;
 }
 
 class _AppLocalizationsDelegate

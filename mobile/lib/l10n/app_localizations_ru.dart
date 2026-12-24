@@ -816,4 +816,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get followCar => 'Вернуться к машине';
+
+  @override
+  String get changePlace => 'Изменить место';
+
+  @override
+  String get changePlaceClosesOffers =>
+      'Если место изменится, предложения без ответа закроются: цена в них названа для старого места.';
 }

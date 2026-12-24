@@ -320,6 +320,41 @@ class NegotiationApiTest {
     }
 
     @Test
+    void movedRequestClosesOffersAndAllowsNewOne() throws Exception {
+        String trip = publish(driver, 3);
+        String request = request(passenger, 69.22, 69.27, 1);
+        String offer = propose(driver, trip, request, 15_000);
+
+        move(passenger, request, 69.22, 69.27).andExpect(status().isOk());
+        assertThat(statusOf("offers", offer)).isEqualTo("PENDING");
+        move(passenger, request, 69.23, 69.28).andExpect(status().isOk());
+
+        assertThat(statusOf("offers", offer)).isEqualTo("CANCELLED");
+        accept(passenger, offer).andExpect(status().isConflict());
+        accept(passenger, propose(driver, trip, request, 14_000)).andExpect(status().isOk());
+        api.get(driver, "/api/v1/bookings")
+                .andExpect(jsonPath("$.items[0].pickup.lon").value(69.23));
+        assertCode(move(passenger, request, 69.22, 69.27), "RIDE_REQUEST_CLOSED");
+    }
+
+    @Test
+    void requestIsEitherAgreedOrMoved() throws Exception {
+        for (int round = 0; round < 5; round++) {
+            Session rival = api.loginNewUser();
+            String request = request(rival, 69.22, 69.27, 1);
+            String offer = propose(rival, publish(driver, 3), request, 9_000);
+
+            List<Integer> statuses =
+                    together(
+                            List.of(
+                                    () -> statusCode(accept(driver, offer)),
+                                    () -> statusCode(move(rival, request, 69.23, 69.28))));
+
+            assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+        }
+    }
+
+    @Test
     void lastSeatGoesToOnlyOnePassenger() throws Exception {
         String trip = publish(driver, 1);
         List<Callable<Integer>> attempts = new ArrayList<>();
@@ -443,6 +478,16 @@ class NegotiationApiTest {
                         .formatted(fromLon, toLon, departure.plus(Duration.ofMinutes(9)), people);
         return ApiClient.idOf(
                 api.post(owner, "/api/v1/ride-requests", body).andExpect(status().isCreated()));
+    }
+
+    private ResultActions move(Session owner, String request, double fromLon, double toLon)
+            throws Exception {
+        String body =
+                """
+                {"pickup":{"lat":41.30,"lon":%s},"dropoff":{"lat":41.30,"lon":%s}}
+                """
+                        .formatted(fromLon, toLon);
+        return api.put(owner, "/api/v1/ride-requests/" + request + "/route", body);
     }
 
     private String propose(Session owner, String trip, String request, long price)
