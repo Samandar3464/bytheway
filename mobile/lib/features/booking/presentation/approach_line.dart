@@ -46,9 +46,9 @@ class ApproachLine extends ConsumerWidget {
   }
 
   String _text(AppLocalizations l10n, Approach? approach) => switch (approach) {
-    Approach(state: ApproachState.arrived) => l10n.driverArrived,
     Approach(:final updatedAt?) when isCarSignalLost(updatedAt) =>
       l10n.driverSignalLost(formatTime(updatedAt)),
+    Approach(state: ApproachState.arrived) => l10n.driverArrived,
     Approach(:final distanceMeters?, :final minutes?) => l10n.driverApproaching(
       distanceMeters / 1000,
       minutes,

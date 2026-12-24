@@ -14,6 +14,9 @@ import uz.bytheway.trip.TripProgress;
 @Service
 public class TrackingService {
 
+    /** GPS xatosi va mashina ko'chaning narigi chetida to'xtashi hisobga olingan. */
+    private static final int ARRIVED_WITHIN_METERS = 150;
+
     private final TripApi trips;
     private final BookingApi bookings;
     private final Clock clock;
@@ -31,19 +34,22 @@ public class TrackingService {
     public ApproachView approachTo(UUID passengerId, UUID bookingId) {
         AwaitedPickup pickup = bookings.requireAwaited(bookingId, passengerId);
         return trips.findProgress(pickup.tripId())
-                .map(progress -> describe(progress, pickup.routePosition()))
+                .map(progress -> describe(progress, pickup))
                 .orElse(ApproachView.NOT_STARTED);
     }
 
-    private ApproachView describe(TripProgress progress, double pickup) {
-        if (progress.hasPassed(pickup)) {
+    private ApproachView describe(TripProgress progress, AwaitedPickup pickup) {
+        int straightMeters = progress.location().metersTo(pickup.location());
+        if (straightMeters <= ARRIVED_WITHIN_METERS) {
             return new ApproachView(
                     ApproachView.State.ARRIVED, 0, 0, progress.location(), progress.updatedAt());
         }
-        Duration left = Duration.between(clock.instant(), progress.arrivalAt(pickup));
+        // Yo'ldan chiqqan yoki o'tib ketgan haydovchi marshrut bo'yicha yaqin ko'rinadi
+        int metersLeft = Math.max(straightMeters, progress.metersTo(pickup.routePosition()));
+        Duration left = Duration.between(clock.instant(), progress.arrivalAfter(metersLeft));
         return new ApproachView(
                 ApproachView.State.ON_THE_WAY,
-                progress.metersTo(pickup),
+                metersLeft,
                 minutesUp(left),
                 progress.location(),
                 progress.updatedAt());

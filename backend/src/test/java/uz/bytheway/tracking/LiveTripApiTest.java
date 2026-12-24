@@ -147,6 +147,23 @@ class LiveTripApiTest {
     }
 
     @Test
+    void driverWhoDroveAwayHasNotArrived() throws Exception {
+        String trip = publish();
+        String booking = agree(trip, passenger, 69.25, 69.28);
+        String approach = "/api/v1/bookings/" + booking + "/approach";
+        act(trip, "start");
+        elapse(trip);
+        report(trip, 69.251);
+        api.get(passenger, approach).andExpect(jsonPath("$.state").value("ARRIVED"));
+
+        report(trip, 69.284);
+        api.get(passenger, approach)
+                .andExpect(jsonPath("$.state").value("ON_THE_WAY"))
+                .andExpect(jsonPath("$.distanceMeters", allOf(greaterThan(2_800), lessThan(2_900))))
+                .andExpect(jsonPath("$.minutes", greaterThan(3)));
+    }
+
+    @Test
     void acceptsLocationOnlyFromDriverOnTheWay() throws Exception {
         String trip = publish();
 

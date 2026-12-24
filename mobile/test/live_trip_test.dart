@@ -296,6 +296,26 @@ void main() {
       expect(find.byTooltip('Mashinaga qaytish'), findsNothing);
     });
 
+    testWidgets('is told when a driver who had arrived goes silent', (
+      tester,
+    ) async {
+      app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (
+          200,
+          approachJson(
+            state: 'ARRIVED',
+            updatedAt: DateTime.now().subtract(const Duration(minutes: 3)),
+          ),
+        ),
+      );
+      await openBooking(tester);
+
+      expect(find.textContaining('aloqa uzilgan'), findsOneWidget);
+      expect(find.text('Haydovchi yetib keldi'), findsNothing);
+    });
+
     testWidgets('is told when the driver is silent', (tester) async {
       app.backend.on(
         'GET',
