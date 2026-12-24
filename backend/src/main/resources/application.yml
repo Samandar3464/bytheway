@@ -69,6 +69,8 @@ app:
   map-places:
     file: ${MAP_PLACES_FILE:}
     max-distance-meters: 30
+    point-radius-meters: 15
+    longest-name: 60
   matching:
     candidate-limit: 200
     closeness-weight: 0.5
