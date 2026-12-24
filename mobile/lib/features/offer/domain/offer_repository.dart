@@ -1,3 +1,4 @@
+import '../../trip/domain/driver_place.dart';
 import 'offer.dart';
 
 abstract interface class OfferRepository {
@@ -8,6 +9,7 @@ abstract interface class OfferRepository {
 
   /// Haydovchining bitta safari bo'yicha takliflar.
   Future<List<Offer>> loadTripOffers(String tripId);
+  Future<DriverPlace> loadDriverPlace(String offerId);
   Future<void> propose({
     required String tripId,
     required String rideRequestId,

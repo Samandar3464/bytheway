@@ -22,6 +22,7 @@ import uz.bytheway.offer.application.OfferView;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
 import uz.bytheway.shared.web.RequestLimit;
+import uz.bytheway.trip.DriverPlace;
 
 @RestController
 @RequestMapping("/api/v1/offers")
@@ -61,6 +62,11 @@ class OfferController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(queries.listForTrip(userId, tripId, PageRequest.of(page, size)));
+    }
+
+    @GetMapping("/{id}/driver-place")
+    DriverPlace driverPlace(@CurrentUserId UUID passengerId, @PathVariable UUID id) {
+        return queries.findDriverPlace(passengerId, id);
     }
 
     @RequestLimit(RequestLimit.Action.OFFER)

@@ -143,14 +143,18 @@ public class Offer {
     }
 
     private void change(OfferStatus next, Instant now) {
+        requirePending(now);
+        status = next;
+    }
+
+    public void requirePending(Instant now) {
         OfferStatus current = statusAt(now);
         if (current == OfferStatus.EXPIRED) {
             throw conflict("OFFER_EXPIRED", "Taklif muddati tugagan");
         }
-        if (!current.canBecome(next)) {
+        if (current != OfferStatus.PENDING) {
             throw conflict("OFFER_CLOSED", "Taklif allaqachon yopilgan");
         }
-        status = next;
     }
 
     private Side sideOf(UUID userId) {

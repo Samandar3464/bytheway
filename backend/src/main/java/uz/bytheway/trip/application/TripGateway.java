@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.shared.GeoPoint;
+import uz.bytheway.trip.DriverPlace;
 import uz.bytheway.trip.Leg;
 import uz.bytheway.trip.LockedTrip;
 import uz.bytheway.trip.PassengerRoute;
@@ -131,6 +132,18 @@ class TripGateway implements TripApi {
                                                 position.updatedAt(),
                                                 trip.distanceMeters(),
                                                 trip.duration())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DriverPlace requireDriverPlace(UUID tripId) {
+        Trip trip = trips.findById(tripId).orElseThrow(TripErrors::notFound);
+        trip.requireOpen();
+        Instant departAt = trip.terms().departAt();
+        return positions
+                .find(tripId)
+                .map(found -> new DriverPlace(true, found.location(), departAt, found.updatedAt()))
+                .orElseGet(() -> new DriverPlace(false, trip.start(), departAt, null));
     }
 
     /** Haydovchi erta yoki kech yursa ham vaqt hozirgi o'rnidan hisoblanadi. */

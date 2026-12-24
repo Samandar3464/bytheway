@@ -20,6 +20,7 @@ import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.riderequest.OpenRideRequest;
 import uz.bytheway.riderequest.RideRequestApi;
+import uz.bytheway.shared.BusinessException;
 import uz.bytheway.trip.PassengerRoute;
 import uz.bytheway.trip.TripApi;
 import uz.bytheway.trip.TripCandidate;
@@ -81,6 +82,15 @@ public class MatchingService {
         return new PageImpl<>(describe(shown, ratings), pageable, ranked.size());
     }
 
+    /** Joylashuv faqat safari shu e'longa mos kelgan yo'lovchiga beriladi. */
+    public MatchedDriverPlace findDriverPlace(UUID passengerId, UUID requestId, UUID tripId) {
+        OpenRideRequest request = rideRequests.requireOpen(requestId, passengerId);
+        TripCandidate trip =
+                trips.findPassingBy(tripId, routeOf(passengerId, request))
+                        .orElseThrow(MatchingService::noLongerMatches);
+        return new MatchedDriverPlace(trips.requireDriverPlace(trip.tripId()), request.pickup());
+    }
+
     List<TripCandidate> findFitting(UUID passengerId, UUID requestId) {
         OpenRideRequest request = rideRequests.requireOpen(requestId, passengerId);
         return findAvailable(passengerId, request).stream().map(AvailableTrip::trip).toList();
@@ -134,6 +144,13 @@ public class MatchingService {
 
     private static List<UUID> driversOf(List<AvailableTrip> found) {
         return found.stream().map(available -> available.trip().driverId()).distinct().toList();
+    }
+
+    private static BusinessException noLongerMatches() {
+        return new BusinessException(
+                BusinessException.Kind.NOT_FOUND,
+                "TRIP_NOT_MATCHING",
+                "Bu safar endi e'loningizga mos emas");
     }
 
     private static Instant laterOf(Instant first, Instant second) {

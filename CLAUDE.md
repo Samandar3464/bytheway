@@ -14,7 +14,7 @@ Bularni hech qachon buzma:
 - Telefon raqami faqat Telegram botimiz orqali tasdiqlanadi: odam raqamini botda ulashadi, bot kod yuboradi. SMS yo'q.
 - Telefon raqami qarshi tomonga faqat kelishuvdan keyin ko'rinadi.
 - Yandex'ning faqat bepul imkoniyatlari ishlatiladi:
-  - harakatdagi mashina Yandex xaritasida chizilmaydi. Uni kutayotgan yo'lovchiga alohida sahifada OpenStreetMap ustida ko'rsatamiz (ADR 0012);
+  - harakatdagi mashina Yandex xaritasida chizilmaydi. Uni kutayotgan, e'loni mos kelgan yoki ochiq taklifi bor yo'lovchiga alohida sahifada OpenStreetMap ustida ko'rsatamiz (ADR 0012, 0014);
   - Yandex bergan manzil nomi va marshrut bazaga yozilmaydi. Joy nomi o'zimizning OSRM xaritamizdan olinadi (ADR 0013), foydalanuvchiga koordinata ko'rsatilmaydi;
   - yo'l ko'rsatish Yandex Navigator yoki Yandex Maps ilovasida ochiladi;
   - Yandex logotipi yopilmaydi.

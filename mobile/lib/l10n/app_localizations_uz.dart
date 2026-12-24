@@ -770,4 +770,20 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get streetNamesSource => 'Ko\'cha nomlari: © OpenStreetMap';
+
+  @override
+  String get sendRequest => 'So\'rov yuborish';
+
+  @override
+  String driverIsHere(String time) {
+    return 'Haydovchi hozir shu yerda, xabar vaqti $time';
+  }
+
+  @override
+  String driverStartsHere(String time) {
+    return 'Haydovchi $time da shu yerdan yo\'lga chiqadi';
+  }
+
+  @override
+  String get errorTripNotMatching => 'Bu safar endi e\'loningizga mos emas';
 }

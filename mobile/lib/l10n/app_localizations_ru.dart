@@ -787,4 +787,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get streetNamesSource => 'Названия улиц: © OpenStreetMap';
+
+  @override
+  String get sendRequest => 'Отправить запрос';
+
+  @override
+  String driverIsHere(String time) {
+    return 'Водитель сейчас здесь, данные на $time';
+  }
+
+  @override
+  String driverStartsHere(String time) {
+    return 'Водитель выезжает отсюда в $time';
+  }
+
+  @override
+  String get errorTripNotMatching =>
+      'Эта поездка больше не подходит вашему объявлению';
 }

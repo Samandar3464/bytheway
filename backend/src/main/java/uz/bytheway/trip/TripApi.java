@@ -28,6 +28,9 @@ public interface TripApi {
     /** Safar yo'lda bo'lmasa, bo'sh. */
     Optional<TripProgress> findProgress(UUID tripId);
 
+    /** Faqat ochiq safar uchun. Kim ko'rishi mumkinligini chaqiruvchi tekshiradi. */
+    DriverPlace requireDriverPlace(UUID tripId);
+
     /** Chaqiruvchining tranzaksiyasida qulflaydi. Yo'lovchi e'lonidan oldin chaqiriladi. */
     LockedTrip lockOpen(UUID tripId);
 }

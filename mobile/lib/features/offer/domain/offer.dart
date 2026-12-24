@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../core/map/geo_point.dart';
+
 part 'offer.freezed.dart';
 part 'offer.g.dart';
 
@@ -30,6 +32,8 @@ abstract class Offer with _$Offer {
     required String? counterpartPhotoId,
     required int pricePerPerson,
     required int partySize,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
     required DateTime pickupAt,
     required DateTime expiresAt,
   }) = _Offer;

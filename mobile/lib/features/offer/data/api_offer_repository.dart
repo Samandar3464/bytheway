@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../trip/domain/driver_place.dart';
 import '../domain/offer.dart';
 import '../domain/offer_repository.dart';
 
@@ -24,6 +25,10 @@ class ApiOfferRepository implements OfferRepository {
   @override
   Future<List<Offer>> loadTripOffers(String tripId) =>
       _api.getPage(_path, Offer.fromJson, filter: {'tripId': tripId});
+
+  @override
+  Future<DriverPlace> loadDriverPlace(String offerId) async =>
+      DriverPlace.fromJson(await _api.get('$_path/$offerId/driver-place'));
 
   @override
   Future<void> propose({
