@@ -17,19 +17,14 @@ public record TripProgress(
         int distanceMeters,
         Duration duration) {
 
-    public boolean hasPassed(double position) {
-        return routePosition > position;
-    }
-
+    /** Marshrut bo'ylab qolgan masofa, o'tib ketilgan joy uchun 0. */
     public int metersTo(double position) {
-        return (int) Math.round(ahead(position) * distanceMeters);
+        return (int) Math.round(Math.max(0, position - routePosition) * distanceMeters);
     }
 
-    public Instant arrivalAt(double position) {
-        return updatedAt.plusMillis(Math.round(ahead(position) * duration.toMillis()));
-    }
-
-    private double ahead(double position) {
-        return Math.max(0, position - routePosition);
+    /** Safarning o'rtacha tezligida shuncha metr yurgandagi vaqt. */
+    public Instant arrivalAfter(int meters) {
+        return updatedAt.plusMillis(
+                Math.round((double) meters / distanceMeters * duration.toMillis()));
     }
 }

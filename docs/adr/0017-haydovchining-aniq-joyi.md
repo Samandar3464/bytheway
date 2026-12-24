@@ -12,5 +12,6 @@
 
 - Yurilgan yo'l tarixi avvalgidek yig'ilmaydi: har safarda bittadan ko'p nuqta bo'lmaydi. Koordinata logga yozilmaydi.
 - Yo'ldagi haydovchining aniq joyini hali kelishmagan, lekin e'loni mos kelgan odam ham ko'radi. Bu loyiha egasining tanlovi.
-- Moslashtirish, masofa va yetib kelish vaqti marshrutning o'tilgan ulushidan hisoblanadi. Haydovchi yo'ldan chiqsa, ular taxminiy bo'ladi, xaritadagi joy esa aniq.
+- Moslashtirish marshrutning o'tilgan ulushidan hisoblanadi. Kutayotgan yo'lovchiga qolgan masofa marshrut bo'yicha va to'g'ri chiziq bo'yicha masofalarning kattasi, vaqt esa safarning o'rtacha tezligidan olinadi. Haydovchi yo'ldan chiqsa, ikkalasi ham taxminiy.
+- "Yetib keldi" holati marshrutdagi o'ringa emas, haqiqiy masofaga qaraydi: chiqish joyiga 150 metrdan yaqin.
 - Xarita ochiq turganda ilova har 5 soniyada so'rov yuboradi.

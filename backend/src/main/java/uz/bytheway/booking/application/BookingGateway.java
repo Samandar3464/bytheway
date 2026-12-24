@@ -54,7 +54,7 @@ class BookingGateway implements BookingApi {
         if (booking.status() != BookingStatus.ACCEPTED) {
             throw BookingErrors.notAwaiting();
         }
-        return new AwaitedPickup(booking.tripId(), booking.segment().start());
+        return new AwaitedPickup(booking.tripId(), booking.pickup(), booking.segment().start());
     }
 
     @Override
