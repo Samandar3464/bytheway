@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import uz.bytheway.shared.DayCount;
 
 public interface RideRequestRepository
         extends JpaRepository<RideRequest, UUID>, JpaSpecificationExecutor<RideRequest> {
@@ -46,4 +47,15 @@ public interface RideRequestRepository
               and r.windowEnd <= :now
             """)
     int expireOverdue(Instant now);
+
+    @Query(
+            value =
+                    """
+                    select cast(created_at at time zone :zone as date) as day, count(*) as total
+                    from ride_requests
+                    where created_at >= :since
+                    group by 1
+                    """,
+            nativeQuery = true)
+    List<DayCount> countByDay(String zone, Instant since);
 }

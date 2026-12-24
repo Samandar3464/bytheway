@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.shared.web.CurrentUserId;
+import uz.bytheway.shared.web.DailyResponse;
 import uz.bytheway.shared.web.NewestFirst;
 import uz.bytheway.shared.web.PageResponse;
 import uz.bytheway.shared.web.ReasonRequest;
@@ -41,6 +42,11 @@ class TripOversightController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(service.list(status, driverId, NewestFirst.page(page, size)));
+    }
+
+    @GetMapping("/daily")
+    DailyResponse daily(@RequestParam @Min(1) @Max(30) int days) {
+        return new DailyResponse(service.daily(days));
     }
 
     @GetMapping("/{id}")

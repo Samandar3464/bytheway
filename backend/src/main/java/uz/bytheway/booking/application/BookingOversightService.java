@@ -1,5 +1,6 @@
 package uz.bytheway.booking.application;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,8 @@ import uz.bytheway.identity.IdentityApi;
 import uz.bytheway.identity.UserSummary;
 import uz.bytheway.shared.GeoPoint;
 import uz.bytheway.shared.OptionalFilter;
+import uz.bytheway.shared.RecentDays;
+import uz.bytheway.shared.RecentDays.Day;
 
 /** Administrator hamma kelishuvlarni ko'radi (F25). */
 @Service
@@ -25,10 +28,12 @@ public class BookingOversightService {
 
     private final BookingRepository bookings;
     private final IdentityApi identity;
+    private final Clock clock;
 
-    BookingOversightService(BookingRepository bookings, IdentityApi identity) {
+    BookingOversightService(BookingRepository bookings, IdentityApi identity, Clock clock) {
         this.bookings = bookings;
         this.identity = identity;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -54,6 +59,15 @@ public class BookingOversightService {
                 : Specification.anyOf(
                         OptionalFilter.equal("driverId", userId),
                         OptionalFilter.equal("passengerId", userId));
+    }
+
+    /**
+     * Bosh sahifadagi grafik uchun kunlik kelishuvlar, keyin bekor qilingani ham sanaladi (F28).
+     */
+    @Transactional(readOnly = true)
+    public List<Day> daily(int days) {
+        RecentDays recent = RecentDays.last(days, clock);
+        return recent.fill(bookings.countByDay(RecentDays.ZONE, recent.start()));
     }
 
     private Page<OverseenBooking> viewsOf(Page<Booking> page) {

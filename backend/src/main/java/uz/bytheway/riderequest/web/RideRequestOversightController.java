@@ -17,6 +17,7 @@ import uz.bytheway.riderequest.application.RideRequestService;
 import uz.bytheway.riderequest.application.RideRequestView;
 import uz.bytheway.riderequest.domain.RideRequestStatus;
 import uz.bytheway.shared.web.CurrentUserId;
+import uz.bytheway.shared.web.DailyResponse;
 import uz.bytheway.shared.web.NewestFirst;
 import uz.bytheway.shared.web.PageResponse;
 import uz.bytheway.shared.web.ReasonRequest;
@@ -42,6 +43,11 @@ class RideRequestOversightController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(service.list(status, passengerId, NewestFirst.page(page, size)));
+    }
+
+    @GetMapping("/daily")
+    DailyResponse daily(@RequestParam @Min(1) @Max(30) int days) {
+        return new DailyResponse(service.daily(days));
     }
 
     @GetMapping("/{id}")

@@ -3,20 +3,28 @@ package uz.bytheway;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.ResultActions;
 import uz.bytheway.ApiClient.Session;
+import uz.bytheway.shared.RecentDays;
 
 /** Administrator birovning safari, e'loni va kelishuvini ko'radi, oddiy foydalanuvchi ko'rmaydi. */
 @IntegrationTest
@@ -26,6 +34,7 @@ class OversightApiTest {
 
     @Autowired ApiClient api;
     @Autowired RideScenario rides;
+    @Autowired JdbcClient jdbc;
 
     private Session admin;
     private Session driver;
@@ -113,8 +122,29 @@ class OversightApiTest {
                 .andExpect(jsonPath("$.application", nullValue()));
     }
 
+    @Test
+    void countsRecordsByTashkentDay() throws Exception {
+        String lateTrip = rides.publish(api.loginApprovedDriver());
+        rides.agree(driver, trip, passenger);
+        Instant midnight = RecentDays.last(3, Clock.systemUTC()).start();
+        moveCreation(trip, midnight);
+        moveCreation(lateTrip, midnight.minusSeconds(1));
+
+        see("trips/daily?days=7")
+                .andExpect(jsonPath("$.days", hasSize(7)))
+                .andExpect(jsonPath("$.days[3].count").value(1))
+                .andExpect(jsonPath("$.days[4].count").value(1))
+                .andExpect(jsonPath("$.days[5].count").value(0));
+        for (String list : new String[] {"ride-requests", "bookings"}) {
+            see(list + "/daily?days=30")
+                    .andExpect(jsonPath("$.days", hasSize(30)))
+                    .andExpect(jsonPath("$.days[29].count", greaterThanOrEqualTo(1)));
+        }
+        api.get(admin, ADMIN + "trips/daily?days=31").andExpect(status().isBadRequest());
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"trips", "ride-requests", "bookings", "offers"})
+    @ValueSource(strings = {"trips", "ride-requests", "bookings", "offers", "trips/daily?days=7"})
     void hidesOversightFromOrdinaryUsers(String list) throws Exception {
         api.get(driver, ADMIN + list).andExpect(status().isForbidden());
     }
@@ -127,6 +157,13 @@ class OversightApiTest {
 
     private ResultActions see(String path) throws Exception {
         return api.get(admin, ADMIN + path).andExpect(status().isOk());
+    }
+
+    private void moveCreation(String tripId, Instant createdAt) {
+        jdbc.sql("update trips set created_at = ? where id = ?")
+                .param(createdAt.atOffset(ZoneOffset.UTC))
+                .param(UUID.fromString(tripId))
+                .update();
     }
 
     private String idOf(Session session) throws Exception {
