@@ -1,6 +1,7 @@
 package uz.bytheway.booking.domain;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import uz.bytheway.shared.DayCount;
 
 public interface BookingRepository
         extends JpaRepository<Booking, UUID>, JpaSpecificationExecutor<Booking> {
@@ -71,4 +73,15 @@ public interface BookingRepository
             order by booking.createdAt desc, booking.id
             """)
     Page<Booking> findByParticipant(UUID userId, Pageable pageable);
+
+    @Query(
+            value =
+                    """
+                    select cast(created_at at time zone :zone as date) as day, count(*) as total
+                    from bookings
+                    where created_at >= :since
+                    group by 1
+                    """,
+            nativeQuery = true)
+    List<DayCount> countByDay(String zone, Instant since);
 }

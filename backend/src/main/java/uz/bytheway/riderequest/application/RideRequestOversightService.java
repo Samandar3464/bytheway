@@ -17,6 +17,8 @@ import uz.bytheway.riderequest.domain.RideRequest;
 import uz.bytheway.riderequest.domain.RideRequestRepository;
 import uz.bytheway.riderequest.domain.RideRequestStatus;
 import uz.bytheway.shared.OptionalFilter;
+import uz.bytheway.shared.RecentDays;
+import uz.bytheway.shared.RecentDays.Day;
 
 /** Administrator hamma yo'lovchining e'lonlarini ko'radi (F25). */
 @Service
@@ -48,6 +50,16 @@ public class RideRequestOversightService {
     public OverseenRequest get(UUID requestId) {
         RideRequest request = requests.findById(requestId).orElseThrow(RideRequestErrors::notFound);
         return viewsOf(new PageImpl<>(List.of(request))).getContent().getFirst();
+    }
+
+    /**
+     * Bosh sahifadagi grafik uchun kunlik yo'lovchi e'lonlari, keyin bekor qilingani ham sanaladi
+     * (F28).
+     */
+    @Transactional(readOnly = true)
+    public List<Day> daily(int days) {
+        RecentDays recent = RecentDays.last(days, clock);
+        return recent.fill(requests.countByDay(RecentDays.ZONE, recent.start()));
     }
 
     private Page<OverseenRequest> viewsOf(Page<RideRequest> page) {

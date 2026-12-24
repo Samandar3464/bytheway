@@ -19,6 +19,7 @@ import uz.bytheway.booking.application.BookingOversightService.OverseenBooking;
 import uz.bytheway.booking.application.BookingService;
 import uz.bytheway.booking.domain.BookingStatus;
 import uz.bytheway.shared.web.CurrentUserId;
+import uz.bytheway.shared.web.DailyResponse;
 import uz.bytheway.shared.web.NewestFirst;
 import uz.bytheway.shared.web.PageResponse;
 import uz.bytheway.shared.web.ReasonRequest;
@@ -45,6 +46,11 @@ class BookingOversightController {
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(
                 service.list(new Filter(status, tripId, userId), NewestFirst.page(page, size)));
+    }
+
+    @GetMapping("/daily")
+    DailyResponse daily(@RequestParam @Min(1) @Max(30) int days) {
+        return new DailyResponse(service.daily(days));
     }
 
     @GetMapping("/{id}")

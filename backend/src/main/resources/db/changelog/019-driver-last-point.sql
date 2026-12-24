@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset bytheway:018-driver-last-point
+--changeset bytheway:019-driver-last-point
 
 -- Faqat oxirgi nuqta: har xabar eskisining ustiga yoziladi, safar yopilganda qator bilan o'chadi.
 -- Bu ustun bo'yicha qidirilmaydi, shuning uchun har 5 soniyada yangilanadigan indeks qo'yilmagan.
