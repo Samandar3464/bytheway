@@ -221,7 +221,7 @@ void main() {
     await tapText(tester, "E'lon qilish");
 
     expect(find.textContaining('vaqtincha ishlamayapti'), findsOneWidget);
-    expect(find.text('41.3000, 69.2000'), findsOneWidget);
+    expect(find.text("41.3-ko'cha"), findsOneWidget);
   });
 
   testWidgets('driver saves the route under a name', (tester) async {

@@ -63,6 +63,9 @@ app:
     connect-timeout: 1s
     read-timeout: 4s
     max-road-distance-meters: 1000
+    place-name:
+      roads-to-check: 100 # 50 ta bilan Toshkentda nomsiz nuqta ko'proq chiqadi
+      max-distance-meters: 300
   matching:
     candidate-limit: 200
     closeness-weight: 0.5

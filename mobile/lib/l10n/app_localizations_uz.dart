@@ -761,4 +761,13 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get deleteTemplate => 'Shablon o\'chirilsinmi?';
+
+  @override
+  String get placeNameLoading => 'Joy nomi aniqlanmoqda…';
+
+  @override
+  String get placeWithoutName => 'Xaritada belgilangan joy';
+
+  @override
+  String get streetNamesSource => 'Ko\'cha nomlari: © OpenStreetMap';
 }

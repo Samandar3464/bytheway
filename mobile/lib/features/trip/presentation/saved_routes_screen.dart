@@ -33,6 +33,8 @@ class SavedRoutesScreen extends ConsumerWidget {
             for (final template in templates)
               TemplateCard(
                 name: template.name,
+                from: template.start,
+                to: template.end,
                 details:
                     '${l10n.seatsCount(template.seats)} · '
                     '${l10n.radiusValue(template.radiusKm)}',

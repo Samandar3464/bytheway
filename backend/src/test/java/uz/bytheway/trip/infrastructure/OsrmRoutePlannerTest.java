@@ -143,7 +143,8 @@ class OsrmRoutePlannerTest {
     private OsrmRoutePlanner planner() {
         URI url = URI.create("http://127.0.0.1:" + osrm.getAddress().getPort());
         return new OsrmRoutePlanner(
-                new OsrmProperties(url, Duration.ofMillis(500), Duration.ofMillis(500), 1000));
+                new OsrmProperties(
+                        url, Duration.ofMillis(500), Duration.ofMillis(500), 1000, null));
     }
 
     private static void sleep(Duration duration) {

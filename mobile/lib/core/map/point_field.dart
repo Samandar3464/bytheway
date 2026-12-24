@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/labeled_field.dart';
 import 'geo_point.dart';
+import 'place_name.dart';
 import 'point_picker_screen.dart';
 
 /// Nuqtani xaritadan tanlaydigan forma maydoni.
@@ -53,24 +54,19 @@ class PointField extends StatelessWidget {
                 color: isDestination ? colors.star : colors.primary,
               ),
             ),
-            child: Text(
-              _text(l10n),
-              style: value == null
-                  ? theme.textTheme.bodyLarge!.copyWith(
-                      color: colors.onSurfaceVariant,
-                    )
-                  : theme.textTheme.mono.copyWith(height: 24 / 14),
-            ),
+            child: switch (value) {
+              null => Text(
+                l10n.pointNotChosen,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              final point => PlaceName(point, style: theme.textTheme.bodyLarge),
+            },
           ),
         ),
       ),
     );
-  }
-
-  String _text(AppLocalizations l10n) {
-    final point = value;
-    if (point == null) return l10n.pointNotChosen;
-    return '${point.lat.toStringAsFixed(4)}, ${point.lon.toStringAsFixed(4)}';
   }
 
   Future<void> _pick(BuildContext context) async {

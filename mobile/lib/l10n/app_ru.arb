@@ -221,5 +221,8 @@
   "noTemplatesHint": "Заполните частый маршрут на странице объявления и нажмите «Сохранить как шаблон». В следующий раз останется выбрать время.",
   "publishAgain": "Разместить",
   "delete": "Удалить",
-  "deleteTemplate": "Удалить шаблон?"
+  "deleteTemplate": "Удалить шаблон?",
+  "placeNameLoading": "Определяем место…",
+  "placeWithoutName": "Место на карте",
+  "streetNamesSource": "Названия улиц: © OpenStreetMap"
 }

@@ -1,7 +1,6 @@
 package uz.bytheway.trip.infrastructure;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +10,6 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.LineString;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -36,12 +34,8 @@ class OsrmRoutePlanner implements RoutePlanner {
     private final int maxRoadDistanceMeters;
 
     OsrmRoutePlanner(OsrmProperties properties) {
-        HttpClient http =
-                HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build();
-        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(http);
-        requests.setReadTimeout(properties.readTimeout());
         baseUrl = properties.url().toString();
-        client = RestClient.builder().baseUrl(baseUrl).requestFactory(requests).build();
+        client = OsrmHttp.client(properties);
         maxRoadDistanceMeters = properties.maxRoadDistanceMeters();
     }
 

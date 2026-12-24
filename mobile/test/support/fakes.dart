@@ -146,6 +146,7 @@ class FakeLocationSource implements LocationSource {
 }
 
 const mapOpeningsPath = '/api/v1/map-openings';
+const placeNamesPath = '/api/v1/place-names';
 
 typedef Reply = (int status, Object body);
 
@@ -183,6 +184,9 @@ class FakeBackend implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   final _replies = <String, Reply Function(RequestOptions)>{
     'POST $mapOpeningsPath': (_) => (204, ''),
+    // Har nuqtaning o'z nomi bor, test qaysi joy tanlanganini shundan biladi.
+    'POST $placeNamesPath': (request) =>
+        (200, {'name': '${(request.data as Map)['lat']}-ko\'cha'}),
     'GET /api/v1/offers?size=50&rideRequestId=r1': (_) => (200, {'items': []}),
     'GET /api/v1/offers?size=50&tripId=t1': (_) => (200, {'items': []}),
   };
