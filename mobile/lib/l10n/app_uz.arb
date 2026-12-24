@@ -71,8 +71,8 @@
   "radiusValue": "Radius: {km} km",
   "@radiusValue": {"placeholders": {"km": {"type": "double", "format": "decimalPattern"}}},
   "radiusHint": "Yo'lingizdan shu masofagacha bo'lgan yo'lovchilar sizni ko'radi",
-  "saveRoute": "Doimiy yo'nalish qilib saqlash",
-  "routeName": "Yo'nalish nomi",
+  "saveTemplate": "Shablon qilib saqlash",
+  "templateName": "Shablon nomi",
   "back": "Orqaga",
   "cancel": "Bekor qilish",
   "cancelled": "Bekor qilingan",
@@ -235,5 +235,11 @@
   "showDriverOnMap": "Haydovchini xaritada ko'rish",
   "yourPickup": "Siz chiqadigan joy",
   "agreedPassengers": "Kelishilgan yo'lovchilar",
-  "noTripOffers": "Hali taklif va yo'lovchi yo'q"
+  "noTripOffers": "Hali taklif va yo'lovchi yo'q",
+  "templates": "Shablonlar",
+  "noTemplates": "Hali shablon yo'q",
+  "noTemplatesHint": "Tez-tez boradigan manzilingizni e'lon sahifasida to'ldirib, \"Shablon qilib saqlash\" tugmasini bosing. Keyingi safar faqat vaqtni tanlaysiz.",
+  "publishAgain": "E'lon berish",
+  "delete": "O'chirish",
+  "deleteTemplate": "Shablon o'chirilsinmi?"
 }

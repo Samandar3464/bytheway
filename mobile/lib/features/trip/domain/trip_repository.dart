@@ -12,5 +12,6 @@ abstract interface class TripRepository {
   Future<void> reportLocation(String tripId, GeoPoint point);
   Future<List<PassengerMatch>> loadPassengers(String tripId);
   Future<List<SavedRoute>> loadSavedRoutes();
-  Future<void> saveRoute(SavedRoute route);
+  Future<void> saveRoute(NewSavedRoute route);
+  Future<void> deleteSavedRoute(String routeId);
 }

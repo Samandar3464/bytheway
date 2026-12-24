@@ -38,6 +38,8 @@ public class SavedRoute implements Persistable<UUID> {
     @Column(name = "radius_m")
     private int radiusMeters;
 
+    private int seats;
+
     @Column(name = "price_per_person")
     private long pricePerPerson;
 
@@ -55,6 +57,7 @@ public class SavedRoute implements Persistable<UUID> {
             GeoPoint start,
             GeoPoint end,
             int radiusMeters,
+            int seats,
             long pricePerPerson,
             Instant now) {
         SavedRoute route = new SavedRoute();
@@ -64,6 +67,7 @@ public class SavedRoute implements Persistable<UUID> {
         route.start = start.toPoint();
         route.end = end.toPoint();
         route.radiusMeters = radiusMeters;
+        route.seats = seats;
         route.pricePerPerson = pricePerPerson;
         route.createdAt = now;
         return route;
@@ -99,6 +103,10 @@ public class SavedRoute implements Persistable<UUID> {
 
     public int radiusMeters() {
         return radiusMeters;
+    }
+
+    public int seats() {
+        return seats;
     }
 
     public long pricePerPerson() {

@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../domain/ride_request.dart';
 import '../domain/ride_request_repository.dart';
+import '../domain/saved_request.dart';
 import '../domain/trip_match.dart';
 
 class ApiRideRequestRepository implements RideRequestRepository {
   const ApiRideRequestRepository(this._api);
 
   static const _path = '/api/v1/ride-requests';
+  static const _savedRequests = '/api/v1/saved-requests';
 
   final ApiClient _api;
 
@@ -35,6 +37,24 @@ class ApiRideRequestRepository implements RideRequestRepository {
   @override
   Future<List<TripMatch>> loadMatches(String requestId) =>
       _api.getPage('$_path/$requestId/matches', TripMatch.fromJson);
+
+  @override
+  Future<List<SavedRequest>> loadSavedRequests() =>
+      _api.getPage(_savedRequests, SavedRequest.fromJson);
+
+  @override
+  Future<void> saveRequest(NewSavedRequest request) =>
+      _api.post(_savedRequests, {
+        'name': request.name,
+        'pickup': request.pickup.toJson(),
+        'dropoff': request.dropoff.toJson(),
+        'partySize': request.partySize,
+        'pricePerPerson': request.pricePerPerson,
+      });
+
+  @override
+  Future<void> deleteSavedRequest(String requestId) =>
+      _api.delete('$_savedRequests/$requestId');
 }
 
 final rideRequestRepositoryProvider = Provider<RideRequestRepository>(

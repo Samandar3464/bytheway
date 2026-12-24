@@ -304,6 +304,25 @@ Map<String, Object?> tripJson({String status = 'PLANNED'}) => {
   'distanceMeters': 9000,
 };
 
+Map<String, Object?> savedRouteJson({int seats = 2}) => {
+  'id': 's1',
+  'name': 'Ishga',
+  'start': {'lat': 41.30, 'lon': 69.20},
+  'end': {'lat': 41.33, 'lon': 69.28},
+  'radiusKm': 2.0,
+  'seats': seats,
+  'pricePerPerson': 12000,
+};
+
+Map<String, Object?> savedRequestJson() => {
+  'id': 's1',
+  'name': 'Ishga',
+  'pickup': {'lat': 41.30, 'lon': 69.20},
+  'dropoff': {'lat': 41.33, 'lon': 69.28},
+  'partySize': 2,
+  'pricePerPerson': 9000,
+};
+
 Map<String, Object?> matchJson() => {
   'tripId': 't1',
   'driverName': 'Vali',

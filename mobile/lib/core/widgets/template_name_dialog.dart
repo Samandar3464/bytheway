@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/dialog_buttons.dart';
-import '../../../core/widgets/labeled_field.dart';
-import '../../../l10n/app_localizations.dart';
+import 'dialog_buttons.dart';
+import 'labeled_field.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Bekor qilinsa yoki nom yozilmasa, `null` qaytadi.
-Future<String?> showRouteNameDialog(BuildContext context) async {
+Future<String?> showTemplateNameDialog(BuildContext context) async {
   final name = await showDialog<String>(
     context: context,
-    builder: (_) => const _RouteNameDialog(),
+    builder: (_) => const _TemplateNameDialog(),
   );
   return name == null || name.trim().isEmpty ? null : name.trim();
 }
 
-class _RouteNameDialog extends StatefulWidget {
-  const _RouteNameDialog();
+class _TemplateNameDialog extends StatefulWidget {
+  const _TemplateNameDialog();
 
   @override
-  State<_RouteNameDialog> createState() => _RouteNameDialogState();
+  State<_TemplateNameDialog> createState() => _TemplateNameDialogState();
 }
 
-class _RouteNameDialogState extends State<_RouteNameDialog> {
+class _TemplateNameDialogState extends State<_TemplateNameDialog> {
   final _name = TextEditingController();
 
   @override
@@ -33,10 +33,10 @@ class _RouteNameDialogState extends State<_RouteNameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.saveRoute),
+      title: Text(l10n.saveTemplate),
       content: DialogContent(
         child: LabeledField(
-          label: l10n.routeName,
+          label: l10n.templateName,
           child: TextField(controller: _name, autofocus: true, maxLength: 60),
         ),
       ),

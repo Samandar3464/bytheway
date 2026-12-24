@@ -485,17 +485,17 @@ abstract class AppLocalizations {
   /// **'Yo\'lingizdan shu masofagacha bo\'lgan yo\'lovchilar sizni ko\'radi'**
   String get radiusHint;
 
-  /// No description provided for @saveRoute.
+  /// No description provided for @saveTemplate.
   ///
   /// In uz, this message translates to:
-  /// **'Doimiy yo\'nalish qilib saqlash'**
-  String get saveRoute;
+  /// **'Shablon qilib saqlash'**
+  String get saveTemplate;
 
-  /// No description provided for @routeName.
+  /// No description provided for @templateName.
   ///
   /// In uz, this message translates to:
-  /// **'Yo\'nalish nomi'**
-  String get routeName;
+  /// **'Shablon nomi'**
+  String get templateName;
 
   /// No description provided for @back.
   ///
@@ -1390,6 +1390,42 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Hali taklif va yo\'lovchi yo\'q'**
   String get noTripOffers;
+
+  /// No description provided for @templates.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shablonlar'**
+  String get templates;
+
+  /// No description provided for @noTemplates.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali shablon yo\'q'**
+  String get noTemplates;
+
+  /// No description provided for @noTemplatesHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tez-tez boradigan manzilingizni e\'lon sahifasida to\'ldirib, \"Shablon qilib saqlash\" tugmasini bosing. Keyingi safar faqat vaqtni tanlaysiz.'**
+  String get noTemplatesHint;
+
+  /// No description provided for @publishAgain.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'lon berish'**
+  String get publishAgain;
+
+  /// No description provided for @delete.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'chirish'**
+  String get delete;
+
+  /// No description provided for @deleteTemplate.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shablon o\'chirilsinmi?'**
+  String get deleteTemplate;
 }
 
 class _AppLocalizationsDelegate

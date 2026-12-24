@@ -13,6 +13,7 @@ import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../core/widgets/state_message.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../core/widgets/templates_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/ride_request.dart';
 import 'ride_request_view_models.dart';
@@ -32,6 +33,9 @@ class RideRequestsScreen extends ConsumerWidget {
           l10n.myRequests,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
+        actions: [
+          TemplatesButton(onPressed: () => context.push(Routes.savedRequests)),
+        ],
       ),
       // Bo'sh ro'yxatda shu tugma ekran o'rtasida turadi.
       floatingActionButton: requests.value?.isEmpty ?? false

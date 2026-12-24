@@ -226,10 +226,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Yo\'lingizdan shu masofagacha bo\'lgan yo\'lovchilar sizni ko\'radi';
 
   @override
-  String get saveRoute => 'Doimiy yo\'nalish qilib saqlash';
+  String get saveTemplate => 'Shablon qilib saqlash';
 
   @override
-  String get routeName => 'Yo\'nalish nomi';
+  String get templateName => 'Shablon nomi';
 
   @override
   String get back => 'Orqaga';
@@ -742,4 +742,23 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get noTripOffers => 'Hali taklif va yo\'lovchi yo\'q';
+
+  @override
+  String get templates => 'Shablonlar';
+
+  @override
+  String get noTemplates => 'Hali shablon yo\'q';
+
+  @override
+  String get noTemplatesHint =>
+      'Tez-tez boradigan manzilingizni e\'lon sahifasida to\'ldirib, \"Shablon qilib saqlash\" tugmasini bosing. Keyingi safar faqat vaqtni tanlaysiz.';
+
+  @override
+  String get publishAgain => 'E\'lon berish';
+
+  @override
+  String get delete => 'O\'chirish';
+
+  @override
+  String get deleteTemplate => 'Shablon o\'chirilsinmi?';
 }

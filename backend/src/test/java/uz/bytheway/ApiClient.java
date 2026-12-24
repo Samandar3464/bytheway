@@ -155,6 +155,12 @@ public class ApiClient {
                         .header(HttpHeaders.AUTHORIZATION, session.authorization()));
     }
 
+    public ResultActions delete(Session session, String path) throws Exception {
+        return mvc.perform(
+                MockMvcRequestBuilders.delete(path)
+                        .header(HttpHeaders.AUTHORIZATION, session.authorization()));
+    }
+
     public static String idOf(ResultActions result) throws Exception {
         return JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.id");
     }

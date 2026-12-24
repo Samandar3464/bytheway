@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/api_ride_request_repository.dart';
 import '../domain/ride_request.dart';
+import '../domain/saved_request.dart';
 import '../domain/trip_match.dart';
 
 class RideRequestsViewModel extends AsyncNotifier<List<RideRequest>> {
@@ -31,3 +32,25 @@ final matchesProvider = FutureProvider.autoDispose
       (ref, requestId) =>
           ref.watch(rideRequestRepositoryProvider).loadMatches(requestId),
     );
+
+class SavedRequestsViewModel extends AsyncNotifier<List<SavedRequest>> {
+  @override
+  Future<List<SavedRequest>> build() =>
+      ref.watch(rideRequestRepositoryProvider).loadSavedRequests();
+
+  Future<void> save(NewSavedRequest request) async {
+    await ref.read(rideRequestRepositoryProvider).saveRequest(request);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+
+  Future<void> delete(String requestId) async {
+    await ref.read(rideRequestRepositoryProvider).deleteSavedRequest(requestId);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+}
+
+final savedRequestsProvider =
+    AsyncNotifierProvider.autoDispose<
+      SavedRequestsViewModel,
+      List<SavedRequest>
+    >(SavedRequestsViewModel.new);

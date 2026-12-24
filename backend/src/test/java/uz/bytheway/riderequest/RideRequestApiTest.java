@@ -16,6 +16,7 @@ import uz.bytheway.IntegrationTest;
 class RideRequestApiTest {
 
     private static final String REQUESTS = "/api/v1/ride-requests";
+    private static final String SAVED_REQUESTS = "/api/v1/saved-requests";
 
     @Autowired ApiClient api;
 
@@ -57,6 +58,32 @@ class RideRequestApiTest {
         api.post(passenger, REQUESTS, request("200", inOneHour()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    void savedRequestBelongsOnlyToItsOwner() throws Exception {
+        String body =
+                """
+                {"name":" Ishga ","pickup":{"lat":41.3,"lon":69.2},"dropoff":{"lat":41.3,"lon":69.3},
+                 "partySize":2,"pricePerPerson":9000}
+                """;
+        String id =
+                ApiClient.idOf(
+                        api.post(passenger, SAVED_REQUESTS, body).andExpect(status().isCreated()));
+        Session stranger = api.loginNewUser();
+
+        api.get(passenger, SAVED_REQUESTS)
+                .andExpect(jsonPath("$.items[0].name").value("Ishga"))
+                .andExpect(jsonPath("$.items[0].dropoff.lon").value(69.3))
+                .andExpect(jsonPath("$.items[0].partySize").value(2))
+                .andExpect(jsonPath("$.items[0].pricePerPerson").value(9000));
+        api.get(stranger, SAVED_REQUESTS).andExpect(jsonPath("$.total").value(0));
+
+        api.delete(stranger, SAVED_REQUESTS + "/" + id)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("SAVED_REQUEST_NOT_FOUND"));
+        api.delete(passenger, SAVED_REQUESTS + "/" + id).andExpect(status().isNoContent());
+        api.get(passenger, SAVED_REQUESTS).andExpect(jsonPath("$.total").value(0));
     }
 
     private static Instant inOneHour() {
