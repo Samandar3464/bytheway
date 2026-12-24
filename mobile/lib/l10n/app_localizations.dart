@@ -809,12 +809,6 @@ abstract class AppLocalizations {
   /// **'Safarni yakunlash'**
   String get completeTrip;
 
-  /// No description provided for @noTripPassengers.
-  ///
-  /// In uz, this message translates to:
-  /// **'Bu safarda hali yo\'lovchi yo\'q'**
-  String get noTripPassengers;
-
   /// No description provided for @openRoute.
   ///
   /// In uz, this message translates to:
@@ -1384,6 +1378,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Siz chiqadigan joy'**
   String get yourPickup;
+
+  /// No description provided for @agreedPassengers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan yo\'lovchilar'**
+  String get agreedPassengers;
+
+  /// No description provided for @noTripOffers.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali taklif va yo\'lovchi yo\'q'**
+  String get noTripOffers;
 }
 
 class _AppLocalizationsDelegate

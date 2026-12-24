@@ -22,6 +22,10 @@ class ApiOfferRepository implements OfferRepository {
   );
 
   @override
+  Future<List<Offer>> loadTripOffers(String tripId) =>
+      _api.getPage(_path, Offer.fromJson, filter: {'tripId': tripId});
+
+  @override
   Future<void> propose({
     required String tripId,
     required String rideRequestId,

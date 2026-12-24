@@ -128,7 +128,6 @@
   "trip": "Safar",
   "startTrip": "Safarni boshlash",
   "completeTrip": "Safarni yakunlash",
-  "noTripPassengers": "Bu safarda hali yo'lovchi yo'q",
   "openRoute": "Yo'lni ochish",
   "markPickedUp": "Chiqdi",
   "markDroppedOff": "Tushdi",
@@ -234,5 +233,7 @@
   "myRequest": "E'lonim",
   "openBooking": "Kelishilgan safarni ochish",
   "showDriverOnMap": "Haydovchini xaritada ko'rish",
-  "yourPickup": "Siz chiqadigan joy"
+  "yourPickup": "Siz chiqadigan joy",
+  "agreedPassengers": "Kelishilgan yo'lovchilar",
+  "noTripOffers": "Hali taklif va yo'lovchi yo'q"
 }

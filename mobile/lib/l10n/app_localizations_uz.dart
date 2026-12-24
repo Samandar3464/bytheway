@@ -405,9 +405,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get completeTrip => 'Safarni yakunlash';
 
   @override
-  String get noTripPassengers => 'Bu safarda hali yo\'lovchi yo\'q';
-
-  @override
   String get openRoute => 'Yo\'lni ochish';
 
   @override
@@ -739,4 +736,10 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get yourPickup => 'Siz chiqadigan joy';
+
+  @override
+  String get agreedPassengers => 'Kelishilgan yo\'lovchilar';
+
+  @override
+  String get noTripOffers => 'Hali taklif va yo\'lovchi yo\'q';
 }

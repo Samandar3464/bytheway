@@ -5,6 +5,9 @@ abstract interface class OfferRepository {
 
   /// Yo'lovchining bitta e'loni bo'yicha takliflar.
   Future<List<Offer>> loadOffersOf(String rideRequestId);
+
+  /// Haydovchining bitta safari bo'yicha takliflar.
+  Future<List<Offer>> loadTripOffers(String tripId);
   Future<void> propose({
     required String tripId,
     required String rideRequestId,

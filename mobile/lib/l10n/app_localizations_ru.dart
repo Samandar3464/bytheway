@@ -420,9 +420,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get completeTrip => 'Завершить поездку';
 
   @override
-  String get noTripPassengers => 'В этой поездке пока нет пассажиров';
-
-  @override
   String get openRoute => 'Открыть маршрут';
 
   @override
@@ -756,4 +753,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get yourPickup => 'Место вашей посадки';
+
+  @override
+  String get agreedPassengers => 'Согласованные пассажиры';
+
+  @override
+  String get noTripOffers => 'Пока нет предложений и пассажиров';
 }

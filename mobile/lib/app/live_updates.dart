@@ -62,6 +62,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
     ref
       ..invalidate(offersProvider)
       ..invalidate(requestOffersProvider)
+      ..invalidate(tripOffersProvider)
       ..invalidate(bookingsProvider)
       ..invalidate(rideRequestsProvider)
       ..invalidate(driverProvider)

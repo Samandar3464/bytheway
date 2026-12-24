@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/section_title.dart';
 import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../offer/domain/offer.dart';
@@ -72,9 +73,9 @@ class _OffersAndMatches extends ConsumerWidget {
               ref.refresh(matchesOfRequest.future),
             ]),
             children: [
-              if (pending.isNotEmpty) _SectionTitle(l10n.offers),
+              if (pending.isNotEmpty) SectionTitle(l10n.offers),
               for (final offer in pending) OfferCard(offer: offer),
-              if (trips.isNotEmpty) _SectionTitle(l10n.matchingDrivers),
+              if (trips.isNotEmpty) SectionTitle(l10n.matchingDrivers),
               for (final trip in trips)
                 MatchCard(requestId: requestId, match: trip),
             ],
@@ -125,14 +126,4 @@ class _AcceptedOffer extends ConsumerWidget {
       },
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      Text(text, style: Theme.of(context).textTheme.titleMedium);
 }

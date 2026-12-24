@@ -188,6 +188,11 @@ public class Offer {
         return sideOf(userId) == proposedBy;
     }
 
+    /** Boshqa odamning taklifida ham xato bermaydi, {@link #isProposedBy} dan farqi shu. */
+    public boolean isSentByPassenger(UUID userId) {
+        return proposedBy == Side.PASSENGER && passengerId.equals(userId);
+    }
+
     public UUID counterpartOf(UUID userId) {
         return sideOf(userId) == Side.DRIVER ? passengerId : driverId;
     }

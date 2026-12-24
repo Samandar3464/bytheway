@@ -184,6 +184,7 @@ class FakeBackend implements HttpClientAdapter {
   final _replies = <String, Reply Function(RequestOptions)>{
     'POST $mapOpeningsPath': (_) => (204, ''),
     'GET /api/v1/offers?size=50&rideRequestId=r1': (_) => (200, {'items': []}),
+    'GET /api/v1/offers?size=50&tripId=t1': (_) => (200, {'items': []}),
   };
   bool offline = false;
 

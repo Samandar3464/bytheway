@@ -11,16 +11,21 @@ import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
+import '../../../core/widgets/section_title.dart';
 import '../../../core/widgets/state_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../booking/domain/booking.dart';
 import '../../booking/presentation/bookings_view_model.dart';
+import '../../offer/domain/offer.dart';
+import '../../offer/presentation/offer_card.dart';
+import '../../offer/presentation/offers_view_model.dart';
 import '../domain/trip.dart';
 import 'ride_card.dart';
 import 'trip_status_badge.dart';
 import 'trip_view_models.dart';
 
-/// Haydovchining bitta safari: boshlash, yo'lovchilarni belgilash, yakunlash.
+/// Haydovchining bitta safari: takliflar, kelishilgan yo'lovchilar, boshlash va
+/// yakunlash.
 class TripScreen extends ConsumerWidget {
   const TripScreen({required this.tripId, super.key});
 
@@ -73,33 +78,57 @@ class _TripBody extends ConsumerWidget {
             ],
           ),
         ),
-        Expanded(
-          child: AsyncView(
-            value: ref.watch(bookingsProvider),
-            onRetry: () => ref.invalidate(bookingsProvider),
-            builder: (bookings) {
-              final rides = _ridesOf(bookings);
-              final onTheWay = trip.status == TripStatus.active;
-              final next = onTheWay ? _nextPickup(rides) : null;
-              return RefreshableList(
-                empty: StateMessage(
-                  icon: Icons.hail,
-                  title: l10n.noTripPassengers,
-                ),
-                onRefresh: () => ref.refresh(bookingsProvider.future),
-                children: [
-                  for (final ride in rides)
-                    RideCard(
-                      booking: ride,
-                      onTheWay: onTheWay,
-                      isNext: ride == next,
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
+        Expanded(child: _OffersAndRides(trip: trip)),
       ],
+    );
+  }
+}
+
+/// Javob kutayotgan takliflar va qabul qilinganlari, ya'ni kelishilgan
+/// yo'lovchilar.
+class _OffersAndRides extends ConsumerWidget {
+  const _OffersAndRides({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final offersOfTrip = tripOffersProvider(trip.id);
+    final bookings = ref.watch(bookingsProvider);
+    return AsyncView(
+      value: ref.watch(offersOfTrip),
+      onRetry: () => ref.invalidate(offersOfTrip),
+      builder: (offers) => AsyncView(
+        value: bookings,
+        onRetry: () => ref.invalidate(bookingsProvider),
+        builder: (bookings) {
+          final pending = offers.where(
+            (offer) => offer.status == OfferStatus.pending,
+          );
+          final rides = _ridesOf(bookings);
+          final onTheWay = trip.status == TripStatus.active;
+          final next = onTheWay ? _nextPickup(rides) : null;
+          return RefreshableList(
+            empty: StateMessage(icon: Icons.hail, title: l10n.noTripOffers),
+            onRefresh: () => Future.wait([
+              ref.refresh(offersOfTrip.future),
+              ref.refresh(bookingsProvider.future),
+            ]),
+            children: [
+              if (pending.isNotEmpty) SectionTitle(l10n.offers),
+              for (final offer in pending) OfferCard(offer: offer),
+              if (rides.isNotEmpty) SectionTitle(l10n.agreedPassengers),
+              for (final ride in rides)
+                RideCard(
+                  booking: ride,
+                  onTheWay: onTheWay,
+                  isNext: ride == next,
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 

@@ -97,7 +97,7 @@ class _TripCard extends ConsumerWidget {
     final active = trip.status == TripStatus.active;
     void open() => context.push(Routes.trip(trip.id));
     return AppCard(
-      onTap: trip.isOpen ? open : null,
+      onTap: trip.status == TripStatus.cancelled ? null : open,
       highlighted: active,
       faded: trip.status == TripStatus.cancelled,
       children: [

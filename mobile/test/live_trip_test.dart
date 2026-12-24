@@ -152,6 +152,49 @@ void main() {
     );
   });
 
+  testWidgets('driver answers an offer inside the trip', (tester) async {
+    void onTripOffers(List<Map<String, Object?>> offers) =>
+        app.backend.onPage(offersPath, offers, filter: '&tripId=t1');
+    final offer = {...offerJson(), 'iAmDriver': true};
+    onTripOffers([
+      offer,
+      {...offer, 'id': 'o2', 'status': 'EXPIRED', 'counterpartName': 'Dilshod'},
+    ]);
+    app.backend
+      ..onPage(bookingsPath, [])
+      ..on('POST', '$offersPath/o1/accept', (_) {
+        onTripOffers([
+          {...offer, 'status': 'ACCEPTED'},
+        ]);
+        app.backend.onPage(bookingsPath, [bookingJson(iAmDriver: true)]);
+        return (200, {'bookingId': 'b1'});
+      });
+    await openTrip(tester, 'Rejalangan');
+    expect(find.text('Takliflar'), findsOneWidget);
+    expect(find.text('Dilshod'), findsNothing);
+
+    await tapText(tester, 'Qabul qilish');
+
+    expect(find.text('Takliflar'), findsNothing);
+    expect(find.text("Kelishilgan yo'lovchilar"), findsOneWidget);
+    expect(find.byType(RideCard), findsOneWidget);
+  });
+
+  testWidgets('finished trip still shows its passengers', (tester) async {
+    app.backend
+      ..onPage(tripsPath, [tripJson(status: 'COMPLETED')])
+      ..onPage(bookingsPath, [
+        bookingJson(iAmDriver: true, status: 'COMPLETED'),
+      ]);
+    await app.open(tester);
+    await openDriverHome(tester);
+    await tester.tap(find.textContaining('Yakunlangan'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RideCard), findsOneWidget);
+    expect(find.text('Safarni boshlash'), findsNothing);
+  });
+
   testWidgets('planned trip has no marks yet', (tester) async {
     app.backend.onPage(bookingsPath, [bookingJson(iAmDriver: true)]);
     await openTrip(tester, 'Rejalangan');

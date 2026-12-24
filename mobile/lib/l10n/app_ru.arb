@@ -119,7 +119,6 @@
   "trip": "Поездка",
   "startTrip": "Начать поездку",
   "completeTrip": "Завершить поездку",
-  "noTripPassengers": "В этой поездке пока нет пассажиров",
   "openRoute": "Открыть маршрут",
   "markPickedUp": "Сел",
   "markDroppedOff": "Вышел",
@@ -214,5 +213,7 @@
   "myRequest": "Моя заявка",
   "openBooking": "Открыть поездку",
   "showDriverOnMap": "Водитель на карте",
-  "yourPickup": "Место вашей посадки"
+  "yourPickup": "Место вашей посадки",
+  "agreedPassengers": "Согласованные пассажиры",
+  "noTripOffers": "Пока нет предложений и пассажиров"
 }

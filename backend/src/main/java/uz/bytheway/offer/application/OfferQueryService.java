@@ -48,6 +48,14 @@ public class OfferQueryService {
                 passengerId);
     }
 
+    /** Bitta safarning takliflari. Birovning safari so'ralsa, ro'yxat bo'sh chiqadi. */
+    @Transactional(readOnly = true)
+    public Page<OfferView> listForTrip(UUID driverId, UUID tripId, Pageable pageable) {
+        return viewsOf(
+                offers.findByDriverIdAndTripIdOrderByCreatedAtDescIdAsc(driverId, tripId, pageable),
+                driverId);
+    }
+
     private Page<OfferView> viewsOf(Page<Offer> page, UUID userId) {
         Instant now = clock.instant();
         Map<UUID, UserSummary> users =
