@@ -15,8 +15,12 @@ import '../features/profile/presentation/profile_view_model.dart';
 import '../features/profile/presentation/registration_screen.dart';
 import '../features/ride_request/presentation/ride_request_screen.dart';
 import '../features/ride_request/presentation/ride_request_form_screen.dart';
+import '../features/ride_request/domain/saved_request.dart';
 import '../features/ride_request/presentation/ride_requests_screen.dart';
+import '../features/ride_request/presentation/saved_requests_screen.dart';
+import '../features/trip/domain/saved_route.dart';
 import '../features/trip/presentation/passengers_screen.dart';
+import '../features/trip/presentation/saved_routes_screen.dart';
 import '../features/trip/presentation/trip_form_screen.dart';
 import '../features/trip/presentation/trip_screen.dart';
 import '../features/trip/presentation/trips_screen.dart';
@@ -27,8 +31,10 @@ abstract final class Routes {
   static const registration = '/registration';
   static const rideRequests = '/';
   static const newRideRequest = '/ride-requests/new';
+  static const savedRequests = '/saved-requests';
   static const trips = '/trips';
   static const newTrip = '/trips/new';
+  static const savedRoutes = '/saved-routes';
   static const negotiations = '/negotiations';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
@@ -87,7 +93,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.newRideRequest,
-        builder: (_, _) => const RideRequestFormScreen(),
+        builder: (_, state) =>
+            RideRequestFormScreen(template: state.extra as SavedRequest?),
       ),
       GoRoute(
         path: Routes.rideRequest(':requestId'),
@@ -96,7 +103,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.newTrip,
-        builder: (_, _) => const TripFormScreen(),
+        builder: (_, state) =>
+            TripFormScreen(template: state.extra as SavedRoute?),
       ), // '/trips/:tripId' dan oldin
       GoRoute(
         path: Routes.trip(':tripId'),
@@ -107,6 +115,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.passengers(':tripId'),
         builder: (_, state) =>
             PassengersScreen(tripId: state.pathParameters['tripId']!),
+      ),
+      GoRoute(
+        path: Routes.savedRequests,
+        builder: (_, _) => const SavedRequestsScreen(),
+      ),
+      GoRoute(
+        path: Routes.savedRoutes,
+        builder: (_, _) => const SavedRoutesScreen(),
       ),
       GoRoute(
         path: Routes.editProfile,

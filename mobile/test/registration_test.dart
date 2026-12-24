@@ -1,3 +1,4 @@
+import 'package:bytheway/core/language/app_language.dart';
 import 'package:bytheway/core/preferences/preference_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +70,10 @@ void main() {
   ) async {
     await app.open(tester);
 
-    await tapText(tester, 'Русский');
+    expect(find.text('Русский'), findsNothing);
+    await tapText(tester, "O'zbekcha");
+    await tester.tap(find.byType(CheckedPopupMenuItem<AppLanguage>).last);
+    await tester.pumpAndSettle();
 
     expect(find.text('Получить код'), findsOneWidget);
     expect(app.preferences.values[Preference.language], 'RU');

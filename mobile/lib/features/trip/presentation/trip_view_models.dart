@@ -45,8 +45,13 @@ class SavedRoutesViewModel extends AsyncNotifier<List<SavedRoute>> {
   Future<List<SavedRoute>> build() =>
       ref.watch(tripRepositoryProvider).loadSavedRoutes();
 
-  Future<void> save(SavedRoute route) async {
+  Future<void> save(NewSavedRoute route) async {
     await ref.read(tripRepositoryProvider).saveRoute(route);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+
+  Future<void> delete(String routeId) async {
+    await ref.read(tripRepositoryProvider).deleteSavedRoute(routeId);
     if (ref.mounted) ref.invalidateSelf();
   }
 }

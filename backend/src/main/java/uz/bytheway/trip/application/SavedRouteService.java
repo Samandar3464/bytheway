@@ -30,11 +30,19 @@ public class SavedRouteService {
             GeoPoint start,
             GeoPoint end,
             Double radiusKm,
+            int seats,
             long pricePerPerson) {
         int radiusMeters = radius.meters(radiusKm);
         SavedRoute route =
                 SavedRoute.create(
-                        driverId, name, start, end, radiusMeters, pricePerPerson, clock.instant());
+                        driverId,
+                        name,
+                        start,
+                        end,
+                        radiusMeters,
+                        seats,
+                        pricePerPerson,
+                        clock.instant());
         return SavedRouteView.from(routes.save(route));
     }
 
@@ -44,12 +52,20 @@ public class SavedRouteService {
                 .map(SavedRouteView::from);
     }
 
+    @Transactional
+    public void delete(UUID driverId, UUID routeId) {
+        if (routes.deleteByIdAndDriverId(routeId, driverId) == 0) {
+            throw TripErrors.savedRouteNotFound();
+        }
+    }
+
     public record SavedRouteView(
             UUID id,
             String name,
             GeoPoint start,
             GeoPoint end,
             double radiusKm,
+            int seats,
             long pricePerPerson) {
 
         private static SavedRouteView from(SavedRoute route) {
@@ -59,6 +75,7 @@ public class SavedRouteService {
                     route.start(),
                     route.end(),
                     DriverRadius.toKm(route.radiusMeters()),
+                    route.seats(),
                     route.pricePerPerson());
         }
     }

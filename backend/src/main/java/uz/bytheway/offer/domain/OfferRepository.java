@@ -33,16 +33,23 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
             """)
     boolean isAccepted(UUID id);
 
-    /** ID tartibi parallel tranzaksiyalar bir-birini o'zaro kutib qolmasligi uchun kerak. */
+    /**
+     * Kelishuv yopishi mumkin bo'lgan takliflar: shu safarniki, shu e'lonniki va yo'lovchining
+     * boshqa haydovchilarga o'zi yuborganlari. ID tartibi parallel tranzaksiyalar bir-birini o'zaro
+     * kutib qolmasligi uchun kerak.
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(
             """
             select offer from Offer offer
             where offer.status = uz.bytheway.offer.domain.OfferStatus.PENDING
-              and (offer.tripId = :tripId or offer.rideRequestId = :requestId)
+              and (offer.tripId = :tripId
+                   or offer.rideRequestId = :requestId
+                   or (offer.passengerId = :passengerId
+                       and offer.proposedBy = uz.bytheway.offer.domain.Side.PASSENGER))
             order by offer.id
             """)
-    List<Offer> lockPending(UUID tripId, UUID requestId);
+    List<Offer> lockPending(UUID tripId, UUID requestId, UUID passengerId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select offer from Offer offer where offer.id = :id")
@@ -68,6 +75,9 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
 
     Page<Offer> findByPassengerIdAndRideRequestIdOrderByCreatedAtDescIdAsc(
             UUID passengerId, UUID rideRequestId, Pageable pageable);
+
+    Page<Offer> findByDriverIdAndTripIdOrderByCreatedAtDescIdAsc(
+            UUID driverId, UUID tripId, Pageable pageable);
 
     /** Band qatorlar o'tkazib yuboriladi, ularni keyingi ishga tushish yopadi. */
     @Modifying

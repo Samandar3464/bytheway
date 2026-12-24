@@ -112,15 +112,7 @@ void main() {
 
   testWidgets('driver publishes trip from a saved route', (tester) async {
     app.backend
-      ..onPage(savedRoutesPath, [
-        {
-          'name': 'Ishga',
-          'start': {'lat': 41.30, 'lon': 69.20},
-          'end': {'lat': 41.33, 'lon': 69.28},
-          'radiusKm': 2.0,
-          'pricePerPerson': 12000,
-        },
-      ])
+      ..onPage(savedRoutesPath, [savedRouteJson()])
       ..on('POST', tripsPath, (_) {
         app.backend.onPage(tripsPath, [tripJson()]);
         return (201, tripJson());
@@ -141,6 +133,77 @@ void main() {
     expect(sent, containsPair('radiusKm', 2.0));
     expect(sent, containsPair('pricePerPerson', 12000));
     expect(sent, containsPair('start', {'lat': 41.30, 'lon': 69.20}));
+  });
+
+  testWidgets('driver publishes again from the templates list', (tester) async {
+    app.backend
+      ..onPage(savedRoutesPath, [savedRouteJson(seats: 8)])
+      ..on('GET', verificationPath, (_) => (200, verificationJson('APPROVED')))
+      ..on('POST', tripsPath, (_) {
+        app.backend.onPage(tripsPath, [tripJson()]);
+        return (201, tripJson());
+      });
+    await app.open(tester);
+    await openDriverHome(tester);
+    await tapText(tester, 'Shablonlar');
+    await tapText(tester, "E'lon berish");
+    await tapText(tester, "E'lon qilish");
+
+    expect(find.textContaining('Rejalangan'), findsOneWidget);
+    final sent = app.backend.sentTo(tripsPath);
+    expect(sent, containsPair('end', {'lat': 41.33, 'lon': 69.28}));
+    // Mashinada uchta o'rin bor.
+    expect(sent, containsPair('seats', 3));
+  });
+
+  testWidgets('passenger searches again from a template', (tester) async {
+    app.backend
+      ..onPage(savedRequestsPath, [savedRequestJson()])
+      ..on('POST', rideRequestsPath, (_) => (201, rideRequestJson()))
+      ..onPage('$rideRequestsPath/r1/matches', []);
+    await app.open(tester);
+    await tapText(tester, 'Shablonlar');
+    await tapText(tester, "E'lon berish");
+    await tapText(tester, 'Qidirish');
+
+    final sent = app.backend.sentTo(rideRequestsPath);
+    expect(sent, containsPair('pickup', {'lat': 41.30, 'lon': 69.20}));
+    expect(sent, containsPair('partySize', 2));
+    expect(sent, containsPair('pricePerPerson', 9000));
+  });
+
+  testWidgets('passenger saves and deletes a template', (tester) async {
+    app.backend
+      ..on('POST', savedRequestsPath, (_) {
+        app.backend.onPage(savedRequestsPath, [savedRequestJson()]);
+        return (201, savedRequestJson());
+      })
+      ..on('DELETE', '$savedRequestsPath/s1', (_) {
+        app.backend.onPage(savedRequestsPath, []);
+        return (204, '');
+      });
+    await app.open(tester);
+    await tapText(tester, 'Haydovchi topish');
+    await choosePoint(tester, 'Qayerdan', _home);
+    await choosePoint(tester, 'Qayerga', _work);
+    await tester.enterText(find.byType(TextFormField), '9000');
+    await tapText(tester, 'Shablon qilib saqlash');
+    await tester.enterText(find.byType(TextField).last, 'Ishga');
+    await tapText(tester, 'Saqlash');
+    expect(
+      app.backend.sentTo(savedRequestsPath),
+      containsPair('name', 'Ishga'),
+    );
+    expect(find.widgetWithText(ActionChip, 'Ishga'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Shablonlar');
+    await tapText(tester, "O'chirish");
+    await tester.tap(find.widgetWithText(FilledButton, "O'chirish"));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Hali shablon yo'q"), findsOneWidget);
   });
 
   testWidgets('keeps the form when the route cannot be calculated', (
@@ -167,7 +230,7 @@ void main() {
     await choosePoint(tester, 'Boshlanish nuqtasi', _home);
     await choosePoint(tester, 'Tugash nuqtasi', _work);
     await tester.enterText(find.byType(TextFormField), '15000');
-    await tapText(tester, "Doimiy yo'nalish qilib saqlash");
+    await tapText(tester, 'Shablon qilib saqlash');
     await tester.enterText(find.byType(TextField).last, ' Ishga ');
     await tapText(tester, 'Saqlash');
 

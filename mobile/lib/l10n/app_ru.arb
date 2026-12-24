@@ -65,8 +65,8 @@
   "peopleCount": "{count, plural, one{{count} человек} few{{count} человека} many{{count} человек} other{{count} человека}}",
   "radiusValue": "Радиус: {km} км",
   "radiusHint": "Вас увидят пассажиры в пределах этого расстояния от маршрута",
-  "saveRoute": "Сохранить как постоянный маршрут",
-  "routeName": "Название маршрута",
+  "saveTemplate": "Сохранить как шаблон",
+  "templateName": "Название шаблона",
   "back": "Назад",
   "cancel": "Отменить",
   "cancelled": "Отменено",
@@ -119,7 +119,6 @@
   "trip": "Поездка",
   "startTrip": "Начать поездку",
   "completeTrip": "Завершить поездку",
-  "noTripPassengers": "В этой поездке пока нет пассажиров",
   "openRoute": "Открыть маршрут",
   "markPickedUp": "Сел",
   "markDroppedOff": "Вышел",
@@ -214,5 +213,13 @@
   "myRequest": "Моя заявка",
   "openBooking": "Открыть поездку",
   "showDriverOnMap": "Водитель на карте",
-  "yourPickup": "Место вашей посадки"
+  "yourPickup": "Место вашей посадки",
+  "agreedPassengers": "Согласованные пассажиры",
+  "noTripOffers": "Пока нет предложений и пассажиров",
+  "templates": "Шаблоны",
+  "noTemplates": "Шаблонов пока нет",
+  "noTemplatesHint": "Заполните частый маршрут на странице объявления и нажмите «Сохранить как шаблон». В следующий раз останется выбрать время.",
+  "publishAgain": "Разместить",
+  "delete": "Удалить",
+  "deleteTemplate": "Удалить шаблон?"
 }

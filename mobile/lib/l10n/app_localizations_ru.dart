@@ -242,10 +242,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вас увидят пассажиры в пределах этого расстояния от маршрута';
 
   @override
-  String get saveRoute => 'Сохранить как постоянный маршрут';
+  String get saveTemplate => 'Сохранить как шаблон';
 
   @override
-  String get routeName => 'Название маршрута';
+  String get templateName => 'Название шаблона';
 
   @override
   String get back => 'Назад';
@@ -418,9 +418,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get completeTrip => 'Завершить поездку';
-
-  @override
-  String get noTripPassengers => 'В этой поездке пока нет пассажиров';
 
   @override
   String get openRoute => 'Открыть маршрут';
@@ -756,4 +753,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get yourPickup => 'Место вашей посадки';
+
+  @override
+  String get agreedPassengers => 'Согласованные пассажиры';
+
+  @override
+  String get noTripOffers => 'Пока нет предложений и пассажиров';
+
+  @override
+  String get templates => 'Шаблоны';
+
+  @override
+  String get noTemplates => 'Шаблонов пока нет';
+
+  @override
+  String get noTemplatesHint =>
+      'Заполните частый маршрут на странице объявления и нажмите «Сохранить как шаблон». В следующий раз останется выбрать время.';
+
+  @override
+  String get publishAgain => 'Разместить';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get deleteTemplate => 'Удалить шаблон?';
 }

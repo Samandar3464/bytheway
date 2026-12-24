@@ -56,13 +56,18 @@ class ApiTripRepository implements TripRepository {
       _api.getPage(_savedRoutes, SavedRoute.fromJson);
 
   @override
-  Future<void> saveRoute(SavedRoute route) => _api.post(_savedRoutes, {
+  Future<void> saveRoute(NewSavedRoute route) => _api.post(_savedRoutes, {
     'name': route.name,
     'start': route.start.toJson(),
     'end': route.end.toJson(),
     'radiusKm': route.radiusKm,
+    'seats': route.seats,
     'pricePerPerson': route.pricePerPerson,
   });
+
+  @override
+  Future<void> deleteSavedRoute(String routeId) =>
+      _api.delete('$_savedRoutes/$routeId');
 }
 
 final tripRepositoryProvider = Provider<TripRepository>(

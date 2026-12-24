@@ -184,6 +184,7 @@ class FakeBackend implements HttpClientAdapter {
   final _replies = <String, Reply Function(RequestOptions)>{
     'POST $mapOpeningsPath': (_) => (204, ''),
     'GET /api/v1/offers?size=50&rideRequestId=r1': (_) => (200, {'items': []}),
+    'GET /api/v1/offers?size=50&tripId=t1': (_) => (200, {'items': []}),
   };
   bool offline = false;
 
@@ -301,6 +302,25 @@ Map<String, Object?> tripJson({String status = 'PLANNED'}) => {
   'radiusKm': 1.5,
   'pricePerPerson': 15000,
   'distanceMeters': 9000,
+};
+
+Map<String, Object?> savedRouteJson({int seats = 2}) => {
+  'id': 's1',
+  'name': 'Ishga',
+  'start': {'lat': 41.30, 'lon': 69.20},
+  'end': {'lat': 41.33, 'lon': 69.28},
+  'radiusKm': 2.0,
+  'seats': seats,
+  'pricePerPerson': 12000,
+};
+
+Map<String, Object?> savedRequestJson() => {
+  'id': 's1',
+  'name': 'Ishga',
+  'pickup': {'lat': 41.30, 'lon': 69.20},
+  'dropoff': {'lat': 41.33, 'lon': 69.28},
+  'partySize': 2,
+  'pricePerPerson': 9000,
 };
 
 Map<String, Object?> matchJson() => {

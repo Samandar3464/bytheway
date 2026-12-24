@@ -115,19 +115,29 @@ class TripApiTest {
     }
 
     @Test
-    void savedRouteIsVisibleOnlyToItsOwner() throws Exception {
+    void savedRouteBelongsOnlyToItsOwner() throws Exception {
         String body =
                 """
                 {"name":" Ishga ","start":{"lat":41.3,"lon":69.2},"end":{"lat":41.3,"lon":69.3},
-                 "radiusKm":2,"pricePerPerson":12000}
+                 "radiusKm":2,"seats":3,"pricePerPerson":12000}
                 """;
-        api.post(driver, SAVED_ROUTES, body).andExpect(status().isCreated());
+        String id =
+                ApiClient.idOf(
+                        api.post(driver, SAVED_ROUTES, body).andExpect(status().isCreated()));
+        Session stranger = api.loginNewUser();
 
         api.get(driver, SAVED_ROUTES)
                 .andExpect(jsonPath("$.items[0].name").value("Ishga"))
                 .andExpect(jsonPath("$.items[0].radiusKm").value(2.0))
+                .andExpect(jsonPath("$.items[0].seats").value(3))
                 .andExpect(jsonPath("$.items[0].pricePerPerson").value(12000));
-        api.get(api.loginNewUser(), SAVED_ROUTES).andExpect(jsonPath("$.total").value(0));
+        api.get(stranger, SAVED_ROUTES).andExpect(jsonPath("$.total").value(0));
+
+        api.delete(stranger, SAVED_ROUTES + "/" + id)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("SAVED_ROUTE_NOT_FOUND"));
+        api.delete(driver, SAVED_ROUTES + "/" + id).andExpect(status().isNoContent());
+        api.get(driver, SAVED_ROUTES).andExpect(jsonPath("$.total").value(0));
     }
 
     private static Instant inOneHour() {

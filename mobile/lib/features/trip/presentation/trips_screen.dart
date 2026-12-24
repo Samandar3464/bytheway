@@ -11,6 +11,7 @@ import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../core/widgets/state_message.dart';
+import '../../../core/widgets/templates_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../driver/domain/driver_verification.dart';
 import '../../driver/presentation/driver_view_model.dart';
@@ -33,6 +34,10 @@ class TripsScreen extends ConsumerWidget {
           l10n.myTrips,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
+        actions: [
+          if (approved)
+            TemplatesButton(onPressed: () => context.push(Routes.savedRoutes)),
+        ],
       ),
       floatingActionButton: approved
           ? FloatingActionButton.extended(
@@ -97,7 +102,7 @@ class _TripCard extends ConsumerWidget {
     final active = trip.status == TripStatus.active;
     void open() => context.push(Routes.trip(trip.id));
     return AppCard(
-      onTap: trip.isOpen ? open : null,
+      onTap: trip.status == TripStatus.cancelled ? null : open,
       highlighted: active,
       faded: trip.status == TripStatus.cancelled,
       children: [

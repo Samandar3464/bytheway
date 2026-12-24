@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,15 +12,19 @@ import '../../../core/widgets/count_field.dart';
 import '../../../core/widgets/departure_field.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/price_field.dart';
+import '../../../core/widgets/template_chips.dart';
+import '../../../core/widgets/template_name_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../driver/presentation/driver_view_model.dart';
 import '../domain/saved_route.dart';
 import '../domain/trip.dart';
-import 'route_name_dialog.dart';
 import 'trip_view_models.dart';
 
 class TripFormScreen extends ConsumerStatefulWidget {
-  const TripFormScreen({super.key});
+  const TripFormScreen({this.template, super.key});
+
+  /// Shablondan ochilsa, vaqtdan boshqa hammasi to'ldirilgan bo'ladi.
+  final SavedRoute? template;
 
   @override
   ConsumerState<TripFormScreen> createState() => _TripFormScreenState();
@@ -37,17 +43,29 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   bool _submitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.template case final template?) _fillFrom(template);
+  }
+
+  @override
   void dispose() {
     _price.dispose();
     super.dispose();
   }
 
-  void _fillFrom(SavedRoute route) => setState(() {
+  void _fillFrom(SavedRoute route) {
     _start = route.start;
     _end = route.end;
     _radiusKm = route.radiusKm;
+    _seats = route.seats;
     _price.text = '${route.pricePerPerson}';
-  });
+  }
+
+  /// Shablondagi o'rin soni hozirgi mashinadan ko'p bo'lishi mumkin.
+  int _seatsIn(int vehicleSeats) => min(_seats, vehicleSeats);
+
+  int get _vehicleSeats => ref.read(driverProvider).value?.vehicle.seats ?? 1;
 
   Future<void> _publish() => _submit(() async {
     await ref
@@ -57,7 +75,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             start: _start!,
             end: _end!,
             departAt: _departAt,
-            seats: _seats,
+            seats: _seatsIn(_vehicleSeats),
             radiusKm: _radiusKm,
             pricePerPerson: int.parse(_price.text),
           ),
@@ -66,16 +84,17 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   });
 
   Future<void> _saveRoute() => _submit(() async {
-    final name = await showRouteNameDialog(context);
+    final name = await showTemplateNameDialog(context);
     if (name == null) return;
     await ref
         .read(savedRoutesProvider.notifier)
         .save(
-          SavedRoute(
+          NewSavedRoute(
             name: name,
             start: _start!,
             end: _end!,
             radiusKm: _radiusKm,
+            seats: _seatsIn(_vehicleSeats),
             pricePerPerson: int.parse(_price.text),
           ),
         );
@@ -110,7 +129,12 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             Column(
               spacing: AppSpacing.medium,
               children: [
-                _SavedRoutes(onSelected: _fillFrom),
+                TemplateChips<SavedRoute>(
+                  // Yuklanmasa, haydovchi formani qo'lda to'ldiraveradi.
+                  templates: ref.watch(savedRoutesProvider).value ?? const [],
+                  nameOf: (route) => route.name,
+                  onSelected: (route) => setState(() => _fillFrom(route)),
+                ),
                 PointField(
                   label: l10n.startPoint,
                   value: _start,
@@ -138,9 +162,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                     Expanded(
                       child: CountField(
                         label: l10n.freeSeats,
-                        value: _seats,
+                        value: _seatsIn(vehicleSeats),
                         max: vehicleSeats,
-                        onChanged: (seats) => _seats = seats,
+                        onChanged: (seats) => setState(() => _seats = seats),
                       ),
                     ),
                   ],
@@ -156,39 +180,12 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                 ),
                 TextButton(
                   onPressed: _submitting ? null : _saveRoute,
-                  child: Text(l10n.saveRoute),
+                  child: Text(l10n.saveTemplate),
                 ),
               ],
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SavedRoutes extends ConsumerWidget {
-  const _SavedRoutes({required this.onSelected});
-
-  final ValueChanged<SavedRoute> onSelected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Yuklanmasa, haydovchi formani qo'lda to'ldiraveradi.
-    final routes = ref.watch(savedRoutesProvider).value ?? const [];
-    if (routes.isEmpty) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Wrap(
-        spacing: AppSpacing.small,
-        children: [
-          for (final route in routes)
-            ActionChip(
-              avatar: const Icon(Icons.bookmark_outline),
-              label: Text(route.name),
-              onPressed: () => onSelected(route),
-            ),
-        ],
       ),
     );
   }

@@ -106,7 +106,8 @@ public class OfferService {
             return bookings.requireByOffer(offerId);
         }
         OpenRideRequest request = rideRequests.lockOpen(target.rideRequestId());
-        List<Offer> pending = offers.lockPending(target.tripId(), target.rideRequestId());
+        List<Offer> pending =
+                offers.lockPending(target.tripId(), target.rideRequestId(), request.passengerId());
         Offer offer = find(offerId);
         offer.accept(userId, clock.instant());
         OfferSubject subject = offer.subject();
@@ -117,7 +118,7 @@ public class OfferService {
         UUID bookingId = bookings.book(agreementOf(offer, request));
         rideRequests.markMatched(request.id());
         pending.remove(offer);
-        closeImpossible(pending, trip, request.id());
+        closeImpossible(pending, trip, request);
         events.publishEvent(new OfferAccepted(offerId, bookingId, offer.counterpartOf(userId)));
         return bookingId;
     }
@@ -156,13 +157,17 @@ public class OfferService {
                 .forEach(this::close);
     }
 
-    /** Yo'lovchi band bo'ldi, haydovchining esa qolgan o'rniga sig'maydigan takliflari yopiladi. */
-    private void closeImpossible(List<Offer> pending, LockedTrip trip, UUID matchedRequestId) {
+    /**
+     * Yo'lovchi band bo'ldi: shu e'lonning takliflari va uning boshqa haydovchilarga yuborgan
+     * so'rovlari yopiladi. Haydovchining esa qolgan o'rniga sig'maydigan takliflari yopiladi.
+     */
+    private void closeImpossible(List<Offer> pending, LockedTrip trip, OpenRideRequest matched) {
         SeatPlan plan = seatPlanOf(trip);
         for (Offer offer : pending) {
             OfferSubject subject = offer.subject();
             boolean sameTrip = subject.tripId().equals(trip.id());
-            if (subject.rideRequestId().equals(matchedRequestId)
+            if (subject.rideRequestId().equals(matched.id())
+                    || offer.isSentByPassenger(matched.passengerId())
                     || (sameTrip && !fits(plan, trip, subject))) {
                 close(offer);
             }

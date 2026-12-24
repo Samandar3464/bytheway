@@ -18,6 +18,11 @@ final class TripErrors {
                 "Avval yo'ldagi safaringizni yakunlang");
     }
 
+    static BusinessException savedRouteNotFound() {
+        return new BusinessException(
+                BusinessException.Kind.NOT_FOUND, "SAVED_ROUTE_NOT_FOUND", "Shablon topilmadi");
+    }
+
     static BusinessException notFound() {
         return new BusinessException(
                 BusinessException.Kind.NOT_FOUND, "TRIP_NOT_FOUND", "Safar topilmadi");

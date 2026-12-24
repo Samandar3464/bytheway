@@ -194,6 +194,43 @@ class NegotiationApiTest {
     }
 
     @Test
+    void listsOffersOfOneTripOnlyToItsDriver() throws Exception {
+        String request = request(passenger, 69.22, 69.27, 1);
+        Session otherDriver = api.loginApprovedDriver();
+        String trip = publish(driver, 3);
+        String offer = propose(passenger, trip, request, 9_000);
+        propose(passenger, publish(otherDriver, 3), request, 9_000);
+        String list = "/api/v1/offers?tripId=" + trip;
+
+        api.get(driver, list).andExpect(jsonPath("$.items[*].id", contains(offer)));
+        api.get(otherDriver, list).andExpect(jsonPath("$.items", empty()));
+        api.get(passenger, list).andExpect(jsonPath("$.items", empty()));
+    }
+
+    @Test
+    void agreementClosesRequestsThePassengerSentToOtherDrivers() throws Exception {
+        String chosenTrip = publish(driver, 3);
+        Session otherDriver = api.loginApprovedDriver();
+        String otherTrip = publish(otherDriver, 3);
+        String request = request(passenger, 69.22, 69.27, 1);
+        String otherRequest = request(passenger, 69.21, 69.26, 1);
+        String chosen = propose(passenger, chosenTrip, request, 9_000);
+        String sameListing = propose(passenger, otherTrip, request, 9_000);
+        String otherListing = propose(passenger, otherTrip, otherRequest, 9_000);
+        String invitation = propose(driver, chosenTrip, otherRequest, 15_000);
+        Session other = api.loginNewUser();
+        String stranger = propose(other, otherTrip, request(other, 69.22, 69.27, 1), 9_000);
+
+        accept(driver, chosen).andExpect(status().isOk());
+
+        assertThat(statusOf("offers", sameListing)).isEqualTo("CANCELLED");
+        assertThat(statusOf("offers", otherListing)).isEqualTo("CANCELLED");
+        assertThat(statusOf("offers", invitation)).isEqualTo("PENDING");
+        assertThat(statusOf("offers", stranger)).isEqualTo("PENDING");
+        assertCode(accept(otherDriver, otherListing), "OFFER_CLOSED");
+    }
+
+    @Test
     void searchHidesOccupiedSegment() throws Exception {
         String trip = publish(driver, 1);
         String chosen = propose(driver, trip, request(passenger, 69.21, 69.25, 1), 15_000);
@@ -282,6 +319,19 @@ class NegotiationApiTest {
 
         assertThat(together(attempts)).containsOnlyOnce(200).containsOnly(200, 409);
         assertThat(countBookings("ride_request_id", request)).isEqualTo(1);
+    }
+
+    @Test
+    void onlyOneOfPassengersRequestsFromDifferentListingsIsAccepted() throws Exception {
+        List<Callable<Integer>> attempts = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            Session rival = api.loginApprovedDriver();
+            String listing = request(passenger, 69.22, 69.27, 1);
+            String offer = propose(passenger, publish(rival, 3), listing, 9_000);
+            attempts.add(() -> statusCode(accept(rival, offer)));
+        }
+
+        assertThat(together(attempts)).containsOnlyOnce(200).containsOnly(200, 409);
     }
 
     @Test
