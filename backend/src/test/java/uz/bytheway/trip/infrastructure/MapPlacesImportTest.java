@@ -68,6 +68,22 @@ class MapPlacesImportTest {
     }
 
     @Test
+    void shopMarkedByPointWinsOverBuildingAroundIt() throws Exception {
+        String advertisement = "Eng arzon narxlar ".repeat(5);
+        load(
+                YESTERDAY,
+                BUILDING,
+                point("n1", 69.2003, "\"shop\":\"supermarket\",\"name\":\"Korzinka\""),
+                point("n2", 69.2007, "\"shop\":\"kiosk\",\"name\":\"" + advertisement + "\""));
+
+        // Do'kon belgisidan taxminan 8 m
+        assertThat(addresses.find(new GeoPoint(41.3002, 69.2004)))
+                .isEqualTo(new Address("Oybek ko'chasi", "12A", "Korzinka"));
+        assertThat(addresses.find(new GeoPoint(41.3002, 69.2007)).landmark())
+                .isEqualTo("Compass Mall");
+    }
+
+    @Test
     void prefersUzbekNameAndSkipsWhatIsNotLandmark() throws Exception {
         load(
                 YESTERDAY,
