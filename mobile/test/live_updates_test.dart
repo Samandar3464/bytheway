@@ -64,6 +64,45 @@ void main() {
     expect(find.text('Cobalt · 01A123BC'), findsOneWidget);
   });
 
+  testWidgets('revoked driver sees the reason', (tester) async {
+    app.backend.on(
+      'GET',
+      verificationPath,
+      (_) => (200, verificationJson('APPROVED')),
+    );
+    await app.open(tester);
+    app.backend.on(
+      'GET',
+      verificationPath,
+      (_) => (
+        200,
+        {
+          ...verificationJson('REJECTED'),
+          'rejectionReason': 'Mashina sotilgan',
+        },
+      ),
+    );
+
+    app.live.send(LiveSignal.driverRevoked);
+    await tester.pumpAndSettle();
+    expect(find.text("Haydovchilik ruxsatingiz to'xtatildi"), findsOneWidget);
+    await tapText(tester, "Ko'rish");
+
+    expect(find.textContaining('Mashina sotilgan'), findsOneWidget);
+  });
+
+  testWidgets('says that an administrator closed the listing', (tester) async {
+    await app.open(tester);
+
+    app.live.send(LiveSignal.tripCancelled);
+    await tester.pumpAndSettle();
+    expect(find.text('Safaringizni administrator bekor qildi'), findsOneWidget);
+
+    app.live.send(LiveSignal.rideRequestCancelled);
+    await tester.pumpAndSettle();
+    expect(find.text("E'loningizni administrator yopdi"), findsOneWidget);
+  });
+
   testWidgets('reconnects and catches up after the connection drops', (
     tester,
   ) async {

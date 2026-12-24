@@ -27,10 +27,12 @@ const SECTIONS: Section[] = [
     icon: 'flag',
     waiting: '/api/v1/admin/complaints?status=OPEN',
   },
+  { to: '/ratings', text: 'Baholar', icon: 'star' },
   { to: '/trips', text: 'Safarlar', icon: 'route' },
   { to: '/ride-requests', text: "Yo'lovchi e'lonlari", icon: 'megaphone' },
   { to: '/bookings', text: 'Kelishuvlar', icon: 'handshake' },
   { to: '/users', text: 'Foydalanuvchilar', icon: 'people' },
+  { to: '/journal', text: 'Jurnal', icon: 'journal' },
 ];
 
 export function SectionMenu() {

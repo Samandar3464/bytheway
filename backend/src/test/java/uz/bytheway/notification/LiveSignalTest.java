@@ -21,9 +21,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.ResultActions;
 import uz.bytheway.ApiClient;
 import uz.bytheway.ApiClient.Session;
 import uz.bytheway.IntegrationTest;
+import uz.bytheway.RideScenario;
 
 /** WebSocket uchun haqiqiy port kerak, MockMvc uni ocholmaydi. */
 @IntegrationTest
@@ -31,6 +33,7 @@ import uz.bytheway.IntegrationTest;
 class LiveSignalTest {
 
     @Autowired ApiClient api;
+    @Autowired RideScenario rides;
     @Autowired JdbcClient jdbc;
     @LocalServerPort int port;
 
@@ -122,6 +125,42 @@ class LiveSignalTest {
 
         api.reviewDriver(api.applyAsDriver(passenger), "approve", "{}").andExpect(status().isOk());
         assertThat(next(toApplicant)).isEqualTo("{\"type\":\"DRIVER_REVIEWED\"}");
+    }
+
+    @Test
+    void tellsBothSidesWhatAdministratorCancelled() throws Exception {
+        Session admin = api.loginAdmin();
+        String trip = rides.publish(driver);
+        String booking = rides.agree(driver, trip, passenger);
+        String open = rides.request(passenger);
+        BlockingQueue<String> toDriver = connect(driver.authorization());
+        BlockingQueue<String> toPassenger = connect(passenger.authorization());
+
+        cancel(admin, "bookings/" + booking).andExpect(status().isNoContent());
+        assertThat(next(toDriver)).isEqualTo("{\"type\":\"BOOKING_CANCELLED\"}");
+        assertThat(next(toPassenger)).isEqualTo("{\"type\":\"BOOKING_CANCELLED\"}");
+
+        cancel(admin, "trips/" + trip).andExpect(status().isOk());
+        assertThat(next(toDriver)).isEqualTo("{\"type\":\"TRIP_CANCELLED\"}");
+
+        cancel(admin, "ride-requests/" + open).andExpect(status().isOk());
+        assertThat(next(toPassenger)).isEqualTo("{\"type\":\"RIDE_REQUEST_CANCELLED\"}");
+    }
+
+    @Test
+    void tellsDriverThatPermissionWasRevoked() throws Exception {
+        String application = api.applyAsDriver(passenger);
+        api.reviewDriver(application, "approve", "{}").andExpect(status().isOk());
+        BlockingQueue<String> toDriver = connect(passenger.authorization());
+
+        api.reviewDriver(application, "revoke", "{\"reason\":\"Mashina sotilgan\"}")
+                .andExpect(status().isOk());
+
+        assertThat(next(toDriver)).isEqualTo("{\"type\":\"DRIVER_REVOKED\"}");
+    }
+
+    private ResultActions cancel(Session admin, String target) throws Exception {
+        return api.post(admin, "/api/v1/admin/" + target + "/cancel", "{\"reason\":\"Shubhali\"}");
     }
 
     private BlockingQueue<String> connect(String authorization) {

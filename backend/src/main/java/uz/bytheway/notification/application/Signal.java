@@ -10,7 +10,10 @@ public enum Signal {
     DRIVER_DEPARTED(true),
     PASSENGER_FOUND(true),
     MATCH_FOUND(true),
-    DRIVER_REVIEWED(false);
+    DRIVER_REVIEWED(false),
+    DRIVER_REVOKED(true),
+    TRIP_CANCELLED(true),
+    RIDE_REQUEST_CANCELLED(true);
 
     private final boolean pushed;
 

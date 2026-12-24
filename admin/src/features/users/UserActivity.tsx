@@ -1,38 +1,17 @@
 import { type ReactNode, useState } from 'react';
 import { EmbeddedTable } from '../../core/ui/EmbeddedTable';
-import { formatTime } from '../../core/ui/format';
-import type { Column } from '../../core/ui/PagedTable';
-import { PersonLink } from '../../core/ui/PersonLink';
 import type { Booking } from '../bookings/booking';
 import { bookingTable } from '../bookings/bookingTable';
 import type { Complaint } from '../complaints/complaint';
 import { complaintTable } from '../complaints/complaintTable';
+import type { AdminAction } from '../journal/adminAction';
+import { journalTable, OWN_JOURNAL_COLUMNS } from '../journal/journalTable';
+import type { Rating } from '../ratings/rating';
+import { ratingTable, RECEIVED_COLUMNS } from '../ratings/ratingTable';
 import type { RideRequest } from '../rideRequests/rideRequest';
 import { OWN_REQUEST_COLUMNS, rideRequestTable } from '../rideRequests/rideRequestTable';
 import type { Trip } from '../trips/trip';
 import { OWN_TRIP_COLUMNS, tripTable } from '../trips/tripTable';
-
-interface ReceivedRating {
-  bookingId: string;
-  author: Complaint['author'];
-  score: number;
-  comment: string | null;
-  createdAt: string;
-}
-
-const RATING_COLUMNS: Column<ReceivedRating>[] = [
-  { title: 'Kim baholagan', render: ({ author }) => <PersonLink person={author} /> },
-  {
-    title: 'Baho',
-    render: ({ score }) => (
-      <>
-        <span className="star">★</span> {score}
-      </>
-    ),
-  },
-  { title: 'Izoh', render: ({ comment }) => comment },
-  { title: 'Vaqti', render: ({ createdAt }) => formatTime(createdAt) },
-];
 
 const TABS: Record<string, (userId: string) => ReactNode> = {
   Kelishuvlar: (userId) => <EmbeddedTable<Booking> {...bookingTable} params={{ userId }} />,
@@ -54,12 +33,19 @@ const TABS: Record<string, (userId: string) => ReactNode> = {
     />
   ),
   Baholar: (userId) => (
-    <EmbeddedTable<ReceivedRating>
+    <EmbeddedTable<Rating>
+      {...ratingTable}
       path={`/api/v1/admin/users/${userId}/ratings`}
       params={{}}
       emptyText="Hali baholanmagan."
-      columns={RATING_COLUMNS}
-      idOf={({ bookingId, author }) => `${bookingId}-${author.id}`}
+      columns={RECEIVED_COLUMNS}
+    />
+  ),
+  Jurnal: (personId) => (
+    <EmbeddedTable<AdminAction>
+      {...journalTable}
+      columns={OWN_JOURNAL_COLUMNS}
+      params={{ personId }}
     />
   ),
 };

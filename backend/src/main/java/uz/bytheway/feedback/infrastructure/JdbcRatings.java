@@ -63,15 +63,29 @@ class JdbcRatings implements Ratings {
 
     @Override
     public Page<Rating> findReceived(UUID ratedId, Pageable pageable) {
-        List<Rating> received =
+        return find("rated_id = :value", ratedId, pageable);
+    }
+
+    @Override
+    public Page<Rating> findUpTo(int maxScore, Pageable pageable) {
+        return find("score <= :value", maxScore, pageable);
+    }
+
+    /**
+     * @param condition shu sinfda yozilgan doimiy matn, foydalanuvchi qiymati faqat {@code value}
+     *     da
+     */
+    private Page<Rating> find(String condition, Object value, Pageable pageable) {
+        List<Rating> found =
                 jdbc.sql(
                                 """
                                 select booking_id, author_id, rated_id, score, comment, created_at
-                                from ratings where rated_id = :rated
-                                order by created_at desc, booking_id
+                                from ratings where %s
+                                order by created_at desc, booking_id, author_id
                                 limit :size offset :offset
-                                """)
-                        .param("rated", ratedId)
+                                """
+                                        .formatted(condition))
+                        .param("value", value)
                         .param("size", pageable.getPageSize())
                         .param("offset", pageable.getOffset())
                         .query((row, number) ->
@@ -84,12 +98,12 @@ class JdbcRatings implements Ratings {
                                         row.getObject("created_at", OffsetDateTime.class)
                                                 .toInstant()))
                         .list();
-        return PageableExecutionUtils.getPage(received, pageable, () -> countReceived(ratedId));
+        return PageableExecutionUtils.getPage(found, pageable, () -> count(condition, value));
     }
 
-    private long countReceived(UUID ratedId) {
-        return jdbc.sql("select count(*) from ratings where rated_id = :rated")
-                .param("rated", ratedId)
+    private long count(String condition, Object value) {
+        return jdbc.sql("select count(*) from ratings where " + condition)
+                .param("value", value)
                 .query(Long.class)
                 .single();
     }

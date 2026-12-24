@@ -411,6 +411,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get liveMatchFound => 'Появился водитель по пути';
 
   @override
+  String get liveDriverRevoked => 'Ваше разрешение водителя приостановлено';
+
+  @override
+  String get liveTripCancelled => 'Администратор отменил вашу поездку';
+
+  @override
+  String get liveRideRequestCancelled => 'Администратор закрыл ваше объявление';
+
+  @override
   String get trip => 'Поездка';
 
   @override

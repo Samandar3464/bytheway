@@ -8,11 +8,14 @@ import uz.bytheway.booking.BookingCancelled;
 import uz.bytheway.booking.BookingProgressed;
 import uz.bytheway.booking.DriverDeparted;
 import uz.bytheway.driver.DriverReviewed;
+import uz.bytheway.driver.DriverRevoked;
 import uz.bytheway.matching.MatchFound;
 import uz.bytheway.matching.PassengerFound;
 import uz.bytheway.offer.OfferAccepted;
 import uz.bytheway.offer.OfferClosed;
 import uz.bytheway.offer.OfferReceived;
+import uz.bytheway.riderequest.RideRequestCancelledByAdmin;
+import uz.bytheway.trip.TripCancelledByAdmin;
 
 /**
  * Hodisalarni signalga aylantiradi. Signal faqat tranzaksiya saqlangandan keyin ketadi, aks holda
@@ -69,6 +72,24 @@ class SignalListener {
     @TransactionalEventListener
     void on(DriverReviewed event) {
         sender.send(event.driverId(), Signal.DRIVER_REVIEWED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(DriverRevoked event) {
+        sender.send(event.driverId(), Signal.DRIVER_REVOKED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(TripCancelledByAdmin event) {
+        sender.send(event.driverId(), Signal.TRIP_CANCELLED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(RideRequestCancelledByAdmin event) {
+        sender.send(event.passengerId(), Signal.RIDE_REQUEST_CANCELLED);
     }
 
     @Async

@@ -3,8 +3,6 @@ package uz.bytheway.driver.web;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.CacheControl;
@@ -24,6 +22,7 @@ import uz.bytheway.driver.domain.VerificationStatus;
 import uz.bytheway.shared.ImageFormat;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
+import uz.bytheway.shared.web.ReasonRequest;
 
 /** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
@@ -72,14 +71,20 @@ class VerificationReviewController {
     VerificationView reject(
             @CurrentUserId UUID adminId,
             @PathVariable UUID id,
-            @Valid @RequestBody RejectRequest request) {
+            @Valid @RequestBody ReasonRequest request) {
         return service.reject(id, adminId, request.reason());
+    }
+
+    @PostMapping(PATH + "/{id}/revoke")
+    VerificationView revoke(
+            @CurrentUserId UUID adminId,
+            @PathVariable UUID id,
+            @Valid @RequestBody ReasonRequest request) {
+        return service.revoke(id, adminId, request.reason());
     }
 
     /**
      * @param application odam haydovchilikka ariza bermagan bo'lsa, {@code null}
      */
     record UserApplication(ReviewItem application) {}
-
-    record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 }

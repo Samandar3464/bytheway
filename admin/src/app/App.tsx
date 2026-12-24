@@ -6,6 +6,8 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { BookingsPage } from '../features/bookings/BookingsPage';
 import { ComplaintsPage } from '../features/complaints/ComplaintsPage';
 import { DriversPage } from '../features/drivers/DriversPage';
+import { JournalPage } from '../features/journal/JournalPage';
+import { RatingsPage } from '../features/ratings/RatingsPage';
 import { RideRequestsPage } from '../features/rideRequests/RideRequestsPage';
 import { TripsPage } from '../features/trips/TripsPage';
 import { UserPage } from '../features/users/UserPage';
@@ -27,11 +29,13 @@ export function App() {
         <Route element={<AdminLayout />}>
           <Route path="/drivers" element={<DriversPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
+          <Route path="/ratings" element={<RatingsPage />} />
           <Route path="/trips" element={<TripsPage />} />
           <Route path="/ride-requests" element={<RideRequestsPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/users" element={<UsersPage />} />
           <Route path="/users/:id" element={<UserPage />} />
+          <Route path="/journal" element={<JournalPage />} />
           <Route path="*" element={<Navigate to="/drivers" replace />} />
         </Route>
       </Routes>

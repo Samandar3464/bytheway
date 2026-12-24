@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { admin, fakeBackend, pageOf } from '../../test/fakeBackend';
 import { openPanel } from '../../test/openPanel';
@@ -128,5 +128,59 @@ describe('oversight', () => {
     const asked = backend.sentTo('/api/v1/admin/offers')[0]?.query;
     expect(asked?.get('tripId')).toBe('t1');
     expect(asked?.get('rideRequestId')).toBe('r1');
+  });
+
+  it.each([
+    ['/trips', /Jasur/, 'Safarni bekor qilish', '/api/v1/admin/trips/t1/cancel'],
+    ['/bookings', /Jasur/, 'Kelishuvni bekor qilish', '/api/v1/admin/bookings/b1/cancel'],
+  ])('cancels from %s only with a reason', async (address, row, text, path) => {
+    const backend = fakeBackend({
+      'GET /api/v1/me': admin,
+      'GET /api/v1/admin/trips': () => pageOf([trip]),
+      'GET /api/v1/admin/bookings': () => pageOf([booking]),
+      'GET /api/v1/admin/offers': () => pageOf([]),
+      [`POST ${path}`]: () => ({ status: 409, body: { detail: "Mashinada yo'lovchi bor" } }),
+    });
+    const user = openPanel(address);
+
+    await user.click((await screen.findAllByRole('button', { name: row }))[0] as HTMLElement);
+    await user.click(await screen.findByRole('button', { name: text }));
+    const dialog = within(screen.getByRole('dialog', { name: new RegExp(`${text}$`, 'i') }));
+    expect(dialog.getByRole('button', { name: text })).toBeDisabled();
+    await user.type(dialog.getByRole('textbox'), 'Shubhali');
+    await user.click(dialog.getByRole('button', { name: text }));
+
+    expect(await screen.findByText("Mashinada yo'lovchi bor")).toBeVisible();
+    expect(backend.sentTo(path)[0]?.body).toEqual({ reason: 'Shubhali' });
+  });
+
+  it('offers to close only an open ride request', async () => {
+    const open = { ...rideRequest, request: { ...rideRequest.request, status: 'OPEN' } };
+    let shown = rideRequest;
+    const backend = fakeBackend({
+      'GET /api/v1/me': admin,
+      'GET /api/v1/admin/ride-requests': () => pageOf([shown]),
+      'GET /api/v1/admin/offers': () => pageOf([]),
+      'POST /api/v1/admin/ride-requests/r1/cancel': () => {
+        shown = rideRequest;
+        return { body: {} };
+      },
+    });
+    shown = open;
+    const user = openPanel('/ride-requests');
+
+    await user.click(await screen.findByRole('button', { name: /Madina/ }));
+    await user.click(await screen.findByRole('button', { name: "E'lonni yopish" }));
+    await user.type(screen.getByRole('textbox', { name: /Sababi/ }), 'Takroriy');
+    await user.click(
+      within(screen.getByRole('dialog', { name: /^Madina/ })).getByRole('button', {
+        name: "E'lonni yopish",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: "E'lonni yopish" })).not.toBeInTheDocument(),
+    );
+    expect(backend.sentTo('/api/v1/admin/ride-requests/r1/cancel')).toHaveLength(1);
   });
 });

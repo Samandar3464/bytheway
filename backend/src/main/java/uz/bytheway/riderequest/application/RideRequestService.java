@@ -12,9 +12,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.riderequest.RideRequestCancelled;
+import uz.bytheway.riderequest.RideRequestCancelledByAdmin;
 import uz.bytheway.riderequest.RideRequestOpened;
 import uz.bytheway.riderequest.domain.RideRequest;
 import uz.bytheway.riderequest.domain.RideRequestRepository;
+import uz.bytheway.shared.AdminActed;
+import uz.bytheway.shared.AdminAction;
 import uz.bytheway.shared.AppSettings;
 import uz.bytheway.shared.AppSettings.Setting;
 import uz.bytheway.shared.DepartureTime;
@@ -80,6 +83,23 @@ public class RideRequestService {
                         .filter(found -> found.passengerId().equals(passengerId))
                         .orElseThrow(RideRequestErrors::notFound);
         cancel(request, now);
+        return RideRequestView.from(request, now);
+    }
+
+    @Transactional
+    public RideRequestView cancelByAdmin(UUID adminId, UUID requestId, String reason) {
+        Instant now = clock.instant();
+        RideRequest request = requests.lock(requestId).orElseThrow(RideRequestErrors::notFound);
+        cancel(request, now);
+        UUID passengerId = request.passengerId();
+        events.publishEvent(new RideRequestCancelledByAdmin(requestId, passengerId));
+        events.publishEvent(
+                new AdminActed(
+                        adminId,
+                        AdminAction.RIDE_REQUEST_CANCELLED,
+                        requestId,
+                        passengerId,
+                        reason));
         return RideRequestView.from(request, now);
     }
 

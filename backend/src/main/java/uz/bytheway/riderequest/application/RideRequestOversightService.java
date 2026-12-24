@@ -2,9 +2,11 @@ package uz.bytheway.riderequest.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -39,6 +41,16 @@ public class RideRequestOversightService {
                                 OptionalFilter.equal("status", status),
                                 OptionalFilter.equal("passengerId", passengerId)),
                         pageable);
+        return viewsOf(page);
+    }
+
+    @Transactional(readOnly = true)
+    public OverseenRequest get(UUID requestId) {
+        RideRequest request = requests.findById(requestId).orElseThrow(RideRequestErrors::notFound);
+        return viewsOf(new PageImpl<>(List.of(request))).getContent().getFirst();
+    }
+
+    private Page<OverseenRequest> viewsOf(Page<RideRequest> page) {
         Map<UUID, UserSummary> users =
                 identity.findUsers(page.stream().map(RideRequest::passengerId).distinct().toList());
         Instant now = clock.instant();

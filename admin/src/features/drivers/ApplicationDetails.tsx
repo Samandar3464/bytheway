@@ -1,5 +1,6 @@
 import { ActionError } from '../../core/ui/ActionError';
 import { Badge } from '../../core/ui/Badge';
+import { CancelAction } from '../../core/ui/CancelAction';
 import { Facts } from '../../core/ui/Facts';
 import { formatPhone, formatTime } from '../../core/ui/format';
 import { ReasonButton } from '../../core/ui/ReasonButton';
@@ -23,7 +24,7 @@ export function ApplicationDetails({ application }: { application: DriverApplica
           'Davlat raqami': <span className="mono">{vehicle.plate}</span>,
           "O'rinlar": vehicle.seats,
           Yuborilgan: formatTime(verification.submittedAt),
-          'Rad etish sababi': verification.rejectionReason,
+          Sababi: verification.rejectionReason,
         }}
       />
       <div className="documents">
@@ -48,6 +49,14 @@ export function ApplicationDetails({ application }: { application: DriverApplica
             Tasdiqlash
           </button>
         </div>
+      )}
+      {verification.status === 'APPROVED' && (
+        <CancelAction
+          text="Ruxsatni qaytarib olish"
+          title={`${driver.name}: haydovchi ruxsatini qaytarib olish`}
+          label="Sababi, haydovchi uni ko'radi. Ochiq safarlari ham bekor bo'ladi"
+          path={`${path}/revoke`}
+        />
       )}
       <ActionError error={action.error} />
     </>

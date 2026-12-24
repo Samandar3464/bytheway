@@ -5,6 +5,7 @@ import { Badge } from '../../core/ui/Badge';
 import { BlobImage } from '../../core/ui/BlobImage';
 import { Facts } from '../../core/ui/Facts';
 import { formatDate, formatPhone, formatTime } from '../../core/ui/format';
+import { ReasonButton } from '../../core/ui/ReasonButton';
 import { useAdminAction } from '../../core/ui/useAdminAction';
 import { BlockButton } from './BlockButton';
 import { standingOf, type User } from './user';
@@ -41,6 +42,20 @@ export function UserCard({ user }: { user: User }) {
           >
             Blokdan chiqarish
           </button>
+        )}
+        {user.photoId && (
+          <ReasonButton
+            text="Rasmni olib tashlash"
+            title={`${user.name}: profil rasmini olib tashlash`}
+            label="Sababi, jurnalda qoladi"
+            disabled={action.isPending}
+            onSubmit={(reason) =>
+              action.mutate({
+                path: `/api/v1/admin/users/${user.id}/remove-photo`,
+                body: { reason },
+              })
+            }
+          />
         )}
         {!isBlocked && user.role !== 'ADMIN' && <BlockButton user={user} action={action} />}
       </div>

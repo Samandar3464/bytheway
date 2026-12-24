@@ -1,6 +1,6 @@
 # ByTheWay admin panel
 
-React 19, TypeScript, Vite. Haydovchi arizalari (F22), shikoyatlar (F23), foydalanuvchilar (F24), safarlar, yo'lovchi e'lonlari va kelishuvlar (F25).
+React 19, TypeScript, Vite. Haydovchi arizalari (F22), shikoyatlar (F23), foydalanuvchilar (F24), safarlar, yo'lovchi e'lonlari va kelishuvlar (F25), aralashuv va jurnal (F26).
 
 ## Ishga tushirish
 
