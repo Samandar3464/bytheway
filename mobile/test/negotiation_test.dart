@@ -129,6 +129,26 @@ void main() {
     expect(app.backend.sentTo(offersPath), containsPair('tripId', 't1'));
   });
 
+  testWidgets('closes an offer on the open page when its time runs out', (
+    tester,
+  ) async {
+    final expiresAt = DateTime.now().add(const Duration(minutes: 2));
+    Map<String, Object?> offer(String status) => {
+      ...offerJson(status: status),
+      'expiresAt': expiresAt.toUtc().toIso8601String(),
+    };
+    app.backend.onPage(offersPath, [offer('PENDING')]);
+    await openOffers(tester);
+    expect(find.text('Qabul qilish'), findsOneWidget);
+
+    app.backend.onPage(offersPath, [offer('EXPIRED')]);
+    await tester.pump(const Duration(minutes: 2, seconds: 5));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Qabul qilish'), findsNothing);
+    expect(find.text('Muddati tugagan'), findsOneWidget);
+  });
+
   testWidgets('follows the driver of an offer only while it is open', (
     tester,
   ) async {
