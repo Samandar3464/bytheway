@@ -44,8 +44,8 @@ public class UserModerationService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ModeratedUser> search(String text, Pageable pageable) {
-        return users.search(text.strip(), pageable).map(ModeratedUser::from);
+    public Page<ModeratedUser> search(String text, UserStatus status, Pageable pageable) {
+        return users.search(text.strip(), status, pageable).map(ModeratedUser::from);
     }
 
     @Transactional(readOnly = true)

@@ -27,7 +27,8 @@ class SchemaChangelogTest {
                                 + " offers, databasechangelog")
                 .update();
         // users jadvali photos ga bog'langan, shuning uchun u oxirida o'chadi
-        jdbc.sql("drop index trips_one_active_idx, users_phone_idx").update();
+        jdbc.sql("drop index trips_one_active_idx, users_phone_idx, users_administrators_idx")
+                .update();
         jdbc.sql(
                         "alter table users drop column block_reason, drop column blocked_by,"
                                 + " drop column blocked_at, drop column photo_id,"
@@ -47,6 +48,8 @@ class SchemaChangelogTest {
                         "MARK_RAN",
                         "MARK_RAN",
                         "MARK_RAN",
+                        "EXECUTED",
+                        "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",

@@ -124,9 +124,7 @@ public class LoginService {
         user.requireActive();
         user.refreshFrom(account);
         language.ifPresent(user::speak);
-        if (properties.adminPhones().contains(account.phone())) {
-            user.grantAdmin();
-        }
+        user.syncAdmin(properties.adminPhones().contains(account.phone()));
         return sessions.open(user);
     }
 

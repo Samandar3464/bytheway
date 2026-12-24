@@ -66,6 +66,7 @@ public class AuditService {
                         entry.targetId(),
                         entry.personId() == null ? null : users.get(entry.personId()),
                         entry.reason(),
+                        entry.change(),
                         entry.createdAt()));
     }
 
@@ -78,5 +79,6 @@ public class AuditService {
             UUID targetId,
             UserSummary person,
             String reason,
+            String change,
             Instant createdAt) {}
 }

@@ -14,7 +14,6 @@ import uz.bytheway.identity.domain.User;
 class JwtAccessTokenIssuer implements AccessTokenIssuer {
 
     static final String ISSUER = "bytheway";
-    static final String ROLE_CLAIM = "role";
 
     private final JwtEncoder encoder;
     private final Duration ttl;
@@ -36,7 +35,6 @@ class JwtAccessTokenIssuer implements AccessTokenIssuer {
                         .subject(user.id().toString())
                         .issuedAt(now)
                         .expiresAt(expiresAt)
-                        .claim(ROLE_CLAIM, user.role().name())
                         .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String value = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

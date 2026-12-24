@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getBlob, getJson } from '../../core/api/client';
+import { useIsChief } from '../../core/api/useProfile';
 import { ActionError } from '../../core/ui/ActionError';
 import { Badge } from '../../core/ui/Badge';
 import { BlobImage } from '../../core/ui/BlobImage';
@@ -14,6 +15,7 @@ const LANGUAGES = { UZ: "O'zbekcha", RU: 'Ruscha' };
 
 export function UserCard({ user }: { user: User }) {
   const action = useAdminAction();
+  const isChief = useIsChief();
   const isBlocked = user.status === 'BLOCKED';
 
   return (
@@ -57,7 +59,36 @@ export function UserCard({ user }: { user: User }) {
             }
           />
         )}
-        {!isBlocked && user.role !== 'ADMIN' && <BlockButton user={user} action={action} />}
+        {isChief && !isBlocked && user.role === 'USER' && (
+          <ReasonButton
+            text="Moderator qilish"
+            title={`${user.name}: moderator qilish`}
+            label="Sababi. U ariza, shikoyat va telefon raqamlarini ko'radi, odamlarni bloklay oladi"
+            disabled={action.isPending}
+            onSubmit={(reason) =>
+              action.mutate({
+                path: `/api/v1/admin/administrators/${user.id}/appoint`,
+                body: { reason },
+              })
+            }
+          />
+        )}
+        {isChief && user.role === 'MODERATOR' && (
+          <ReasonButton
+            text="Moderatorlikdan olish"
+            title={`${user.name}: moderatorlikdan olish`}
+            label="Sababi, jurnalda qoladi. Panel unga darrov yopiladi"
+            className="danger"
+            disabled={action.isPending}
+            onSubmit={(reason) =>
+              action.mutate({
+                path: `/api/v1/admin/administrators/${user.id}/dismiss`,
+                body: { reason },
+              })
+            }
+          />
+        )}
+        {!isBlocked && user.role === 'USER' && <BlockButton user={user} action={action} />}
       </div>
       <ActionError error={action.error} />
     </article>

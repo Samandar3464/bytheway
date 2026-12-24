@@ -11,7 +11,7 @@ import org.springframework.validation.annotation.Validated;
 
 /**
  * @param directCodesPerDay botni ochmasdan bitta raqamga bir kunda yuboriladigan kodlar soni
- * @param adminPhones shu telefon bilan kirgan foydalanuvchi administrator bo'ladi
+ * @param adminPhones shu telefon bilan kirgan foydalanuvchi bosh administrator bo'ladi
  */
 @Validated
 @ConfigurationProperties("app.auth")

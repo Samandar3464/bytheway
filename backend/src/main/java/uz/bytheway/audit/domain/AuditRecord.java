@@ -33,6 +33,8 @@ public class AuditRecord implements Persistable<UUID> {
 
     private String reason;
 
+    private String change;
+
     @Column(name = "created_at")
     private Instant createdAt;
 
@@ -46,6 +48,7 @@ public class AuditRecord implements Persistable<UUID> {
         entry.targetId = acted.targetId();
         entry.personId = acted.personId();
         entry.reason = acted.reason() == null ? null : acted.reason().strip();
+        entry.change = acted.change();
         entry.createdAt = now;
         return entry;
     }
@@ -69,6 +72,7 @@ public class AuditRecord implements Persistable<UUID> {
         return action;
     }
 
+    /** Sozlama o'zgarganda {@code null}. */
     public UUID targetId() {
         return targetId;
     }
@@ -81,6 +85,11 @@ public class AuditRecord implements Persistable<UUID> {
     /** Sababi so'ralmagan bo'lsa, {@code null}. */
     public String reason() {
         return reason;
+    }
+
+    /** Sozlamaning nomi, eski va yangi qiymati. Boshqa amalda {@code null}. */
+    public String change() {
+        return change;
     }
 
     public Instant createdAt() {

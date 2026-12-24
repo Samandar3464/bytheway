@@ -9,7 +9,14 @@ export function useListParams(filterName: string, fallback = '') {
   return {
     filter,
     page,
-    setFilter: (value: string) => setParams(value ? { [filterName]: value } : {}),
+    setFilter: (value: string) =>
+      setParams((current) => {
+        const updated = new URLSearchParams(current);
+        updated.delete('page');
+        if (value) updated.set(filterName, value);
+        else updated.delete(filterName);
+        return updated;
+      }),
     setPage: (next: number) =>
       setParams((current) => {
         const updated = new URLSearchParams(current);

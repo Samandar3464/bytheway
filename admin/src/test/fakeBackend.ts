@@ -45,3 +45,7 @@ export const pageOf = (items: unknown[], { page = 0, size = 20, total = items.le
 });
 
 export const admin = () => ({ body: { firstName: 'Aziza', lastName: 'Karimova', role: 'ADMIN' } });
+
+export const moderator = () => ({
+  body: { firstName: 'Bahrom', lastName: 'Umarov', role: 'MODERATOR' },
+});

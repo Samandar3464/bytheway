@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { NavLink } from 'react-router';
 import { getJson } from '../core/api/client';
+import { useIsChief } from '../core/api/useProfile';
 import type { Page } from '../core/api/page';
 import { Icon, type IconName } from '../core/ui/Icon';
 
@@ -12,6 +13,7 @@ interface Section {
   icon: IconName;
   /** Administratorni kutayotgan yozuvlar ro'yxati, soni menyuda turadi. */
   waiting?: string;
+  chiefOnly?: boolean;
 }
 
 const SECTIONS: Section[] = [
@@ -33,17 +35,22 @@ const SECTIONS: Section[] = [
   { to: '/bookings', text: 'Kelishuvlar', icon: 'handshake' },
   { to: '/users', text: 'Foydalanuvchilar', icon: 'people' },
   { to: '/journal', text: 'Jurnal', icon: 'journal' },
+  { to: '/administrators', text: 'Administratorlar', icon: 'key', chiefOnly: true },
+  { to: '/settings', text: 'Sozlamalar', icon: 'sliders', chiefOnly: true },
 ];
 
 export function SectionMenu() {
+  const isChief = useIsChief();
   return (
     <nav aria-label="Bo'limlar">
-      {SECTIONS.map(({ to, text, icon, waiting }) => (
-        <NavLink key={to} to={to}>
-          <Icon name={icon} />
-          <span>{text}</span> {waiting && <WaitingCount list={waiting} />}
-        </NavLink>
-      ))}
+      {SECTIONS.filter(({ chiefOnly }) => isChief || !chiefOnly).map(
+        ({ to, text, icon, waiting }) => (
+          <NavLink key={to} to={to}>
+            <Icon name={icon} />
+            <span>{text}</span> {waiting && <WaitingCount list={waiting} />}
+          </NavLink>
+        ),
+      )}
     </nav>
   );
 }

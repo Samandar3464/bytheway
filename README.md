@@ -24,13 +24,13 @@ Birinchi ishga tushirishda O'zbekiston xaritasi yuklanadi va tayyorlanadi, bu bi
 
 `TELEGRAM_BOT_TOKEN` @BotFather'da bot yaratilganda beriladi (**API Token**). Kalit maxfiy, repozitoriyga qo'shilmaydi. Bitta kalit bilan bir vaqtda faqat bitta server ishlaydi. Usiz server ishlaydi, lekin hech kim kira olmaydi.
 
-Administrator bo'ladigan odamning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida administrator huquqini oladi.
+Bosh administratorning telefoni `ADMIN_PHONES` ga yoziladi, u keyingi kirishida huquqini oladi. Ro'yxatdan chiqarilgan odam server qayta ishga tushishi bilan huquqini yo'qotadi. Moderatorlarni bosh administrator paneldan tayinlaydi.
 
 Yopiq ilovaga push yuborish uchun Firebase konsolidan (**Project settings > Service accounts**) kalit yuklab, repozitoriy yonidagi `bytheway-secrets/firebase-service-account.json` ga qo'ying. Boshqa papka `SECRETS_DIR` bilan beriladi. Kalit maxfiy, repozitoriyga qo'shilmaydi. Usiz server ishlaydi, push esa o'chiq bo'ladi.
 
 ## Admin panel
 
-Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram bot kodi bilan, telefon `ADMIN_PHONES` da bo'lishi kerak.
+Docker Compose bilan `http://localhost:8090` da ochiladi: haydovchi arizalari, shikoyatlar va foydalanuvchilarni bloklash. Kirish Telegram bot kodi bilan, telefon `ADMIN_PHONES` da bo'lishi yoki odam moderator qilib tayinlangan bo'lishi kerak.
 
 ## Testlar
 
@@ -43,12 +43,8 @@ cd admin && npm ci && npm run lint && npm test
 
 ## Sozlamalarni o'zgartirish
 
-Radius chegarasi, vaqt oynasi, taklif muddati va kutish vaqti `app_settings` jadvalida turadi. O'zgarish darrov kuchga kiradi, backend'ni qayta ishga tushirish kerak emas:
+Radius chegarasi, vaqt oynasi, taklif muddati va kutish vaqti `app_settings` jadvalida turadi. Bosh administrator ularni paneldagi "Sozlamalar" bo'limida o'zgartiradi. O'zgarish darrov kuchga kiradi, backend'ni qayta ishga tushirish kerak emas.
 
-```sql
-update app_settings set value = 7 where name = 'offer_planned_trip_minutes';
-```
+Eng kichik yoki eng katta radius o'zgarsa, ilovadagi surgich chegarasini ham o'zgartirish kerak (`trip_form_screen.dart`), u hozir 0,5–10 km.
 
-Radius o'zgarsa, ilovadagi surgich chegarasini ham o'zgartirish kerak (`trip_form_screen.dart`), u hozir 0,5–10 km.
-
-`map_users_alert` (boshlang'ich qiymati 800): kuniga shuncha odam xarita ochsa, administratorlarga Telegram boti xabar yozadi. Bepul Yandex xaritasining chegarasi kuniga 1 000 kishi.
+`map_users_alert` (boshlang'ich qiymati 800): kuniga shuncha odam xarita ochsa, bosh administratorlarga Telegram boti xabar yozadi. Bepul Yandex xaritasining chegarasi kuniga 1 000 kishi.

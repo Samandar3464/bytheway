@@ -24,7 +24,7 @@ import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
 import uz.bytheway.shared.web.ReasonRequest;
 
-/** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
+/** Administrator huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
 class VerificationReviewController {
 

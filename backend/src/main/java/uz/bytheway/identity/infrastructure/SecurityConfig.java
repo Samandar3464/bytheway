@@ -9,11 +9,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
+import uz.bytheway.identity.domain.Role;
 import uz.bytheway.identity.domain.UserRepository;
 import uz.bytheway.identity.domain.UserStatus;
 
@@ -34,8 +35,12 @@ class SecurityConfig {
                                         "/swagger-ui.html",
                                         "/error")
                                 .permitAll()
+                                .requestMatchers(
+                                        "/api/v1/admin/administrators/**",
+                                        "/api/v1/admin/settings/**")
+                                .hasRole(Role.ADMIN.name())
                                 .requestMatchers("/api/v1/admin/**")
-                                .hasRole("ADMIN")
+                                .hasAnyRole(Role.ADMIN.name(), Role.MODERATOR.name())
                                 .anyRequest()
                                 .authenticated())
                 .oauth2ResourceServer(server ->
@@ -52,26 +57,20 @@ class SecurityConfig {
                 .build();
     }
 
-    /** Access token muddati tugashini kutmaydi: bloklangan foydalanuvchi darrov to'xtaydi. */
+    /**
+     * Huquq tokendan emas, bazadan olinadi: bloklangan odam ham, huquqi olingan administrator ham
+     * token muddati tugashini kutmay darrov to'xtaydi.
+     */
     private static Converter<Jwt, AbstractAuthenticationToken> activeUserConverter(
             UserRepository users) {
-        JwtAuthenticationConverter roles = roleConverter();
         return jwt -> {
-            UUID userId = UUID.fromString(jwt.getSubject());
-            if (!users.existsByIdAndStatus(userId, UserStatus.ACTIVE)) {
-                throw new InvalidBearerTokenException("User is not active");
-            }
-            return roles.convert(jwt);
+            Role role =
+                    users.findRole(UUID.fromString(jwt.getSubject()), UserStatus.ACTIVE)
+                            .orElseThrow(
+                                    () -> new InvalidBearerTokenException("User is not active"));
+            return new JwtAuthenticationToken(
+                    jwt, AuthorityUtils.createAuthorityList("ROLE_" + role));
         };
-    }
-
-    private static JwtAuthenticationConverter roleConverter() {
-        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
-        authorities.setAuthoritiesClaimName(JwtAccessTokenIssuer.ROLE_CLAIM);
-        authorities.setAuthorityPrefix("ROLE_");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authorities);
-        return converter;
     }
 
     private static void writeProblem(

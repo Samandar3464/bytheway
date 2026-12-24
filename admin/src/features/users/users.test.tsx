@@ -80,7 +80,7 @@ describe('users', () => {
     fakeBackend(userPage(person({ role: 'ADMIN' })));
     openPanel('/users/u1');
 
-    expect(await screen.findByText('Administrator')).toBeVisible();
+    expect(await screen.findByText('Bosh administrator')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Bloklash' })).not.toBeInTheDocument();
   });
 

@@ -137,14 +137,14 @@ class LiveSignalTest {
         BlockingQueue<String> toPassenger = connect(passenger.authorization());
 
         cancel(admin, "bookings/" + booking).andExpect(status().isNoContent());
-        assertThat(next(toDriver)).isEqualTo("{\"type\":\"BOOKING_CANCELLED\"}");
-        assertThat(next(toPassenger)).isEqualTo("{\"type\":\"BOOKING_CANCELLED\"}");
+        awaitSignal(toDriver, "BOOKING_CANCELLED");
+        awaitSignal(toPassenger, "BOOKING_CANCELLED");
 
         cancel(admin, "trips/" + trip).andExpect(status().isOk());
-        assertThat(next(toDriver)).isEqualTo("{\"type\":\"TRIP_CANCELLED\"}");
+        awaitSignal(toDriver, "TRIP_CANCELLED");
 
         cancel(admin, "ride-requests/" + open).andExpect(status().isOk());
-        assertThat(next(toPassenger)).isEqualTo("{\"type\":\"RIDE_REQUEST_CANCELLED\"}");
+        awaitSignal(toPassenger, "RIDE_REQUEST_CANCELLED");
     }
 
     @Test
@@ -181,6 +181,16 @@ class LiveSignalTest {
                 .orTimeout(5, TimeUnit.SECONDS)
                 .join();
         return received;
+    }
+
+    /** Avvalgi e'londan qolgan, alohida oqimda kechikib kelgan moslik xabari hisobga olinmaydi. */
+    private static void awaitSignal(BlockingQueue<String> received, String type)
+            throws InterruptedException {
+        String signal = next(received);
+        while (signal != null && signal.contains("_FOUND")) {
+            signal = next(received);
+        }
+        assertThat(signal).isEqualTo("{\"type\":\"" + type + "\"}");
     }
 
     private static String next(BlockingQueue<String> received) throws InterruptedException {

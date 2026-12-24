@@ -24,7 +24,7 @@ import uz.bytheway.feedback.domain.ComplaintStatus;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
 
-/** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
+/** Administrator huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
 class ComplaintController {
 

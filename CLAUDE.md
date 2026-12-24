@@ -76,6 +76,8 @@ uz.bytheway
   notification   push va WebSocket
   mapusage       xarita ochganlar soni, bepul chegara ogohlantirishi
   feedback       baho va shikoyat
+  audit          administratorlar jurnali
+  settings       sozlamalarni paneldan o'zgartirish
   shared         umumiy qiymat turlari va xatolar
 ```
 

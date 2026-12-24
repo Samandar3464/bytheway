@@ -1,26 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
 import { Navigate, Outlet } from 'react-router';
-import { getJson, signOut } from '../core/api/client';
+import { signOut } from '../core/api/client';
 import { useSession } from '../core/api/session';
+import { useProfile } from '../core/api/useProfile';
 import { Brand } from '../core/ui/Brand';
 import { Icon } from '../core/ui/Icon';
 import { SectionMenu } from './SectionMenu';
 import { UserSearch } from './UserSearch';
 
-interface Profile {
-  firstName: string;
-  lastName: string | null;
-  role: 'USER' | 'ADMIN';
-}
-
 /** Rol faqat ko'rinish uchun tekshiriladi, ma'lumotni server himoya qiladi. */
 export function AdminLayout() {
   const session = useSession();
-  const profile = useQuery({
-    queryKey: ['me'],
-    queryFn: () => getJson<Profile>('/api/v1/me'),
-    enabled: session !== null,
-  });
+  const profile = useProfile();
   const leave = () => {
     // Bu oynada sessiya darrov yopiladi; server javob bermasa, token o'z muddatida eskiradi
     signOut().catch((error: unknown) => console.warn('Logout request failed', error));
@@ -41,7 +31,7 @@ export function AdminLayout() {
   }
   const { firstName, lastName } = profile.data;
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
-  if (profile.data.role !== 'ADMIN') {
+  if (profile.data.role === 'USER') {
     return (
       <main className="login">
         <h1>Ruxsat yo'q</h1>
