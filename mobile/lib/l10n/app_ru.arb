@@ -227,7 +227,7 @@
   "deleteTemplate": "Удалить шаблон?",
   "placeNameLoading": "Определяем место…",
   "placeWithoutName": "Место на карте",
-  "streetNamesSource": "Названия улиц: © OpenStreetMap",
+  "addressSource": "Адреса: © OpenStreetMap",
   "sendRequest": "Отправить запрос",
   "driverIsHere": "Водитель сейчас здесь, данные на {time}",
   "driverStartsHere": "Водитель выезжает отсюда в {time}",

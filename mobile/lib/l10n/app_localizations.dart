@@ -1457,11 +1457,11 @@ abstract class AppLocalizations {
   /// **'Xaritada belgilangan joy'**
   String get placeWithoutName;
 
-  /// No description provided for @streetNamesSource.
+  /// No description provided for @addressSource.
   ///
   /// In uz, this message translates to:
-  /// **'Ko\'cha nomlari: © OpenStreetMap'**
-  String get streetNamesSource;
+  /// **'Manzillar: © OpenStreetMap'**
+  String get addressSource;
 
   /// No description provided for @sendRequest.
   ///

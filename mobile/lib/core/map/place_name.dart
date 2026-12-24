@@ -20,7 +20,7 @@ class PlaceName extends ConsumerWidget {
       name.isLoading
           ? l10n.placeNameLoading
           : name.value ?? l10n.placeWithoutName,
-      maxLines: 1,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: style,
     );

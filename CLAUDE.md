@@ -15,7 +15,7 @@ Bularni hech qachon buzma:
 - Telefon raqami qarshi tomonga faqat kelishuvdan keyin ko'rinadi.
 - Yandex'ning faqat bepul imkoniyatlari ishlatiladi:
   - harakatdagi mashina Yandex xaritasida chizilmaydi. Uni kutayotgan, e'loni mos kelgan yoki ochiq taklifi bor yo'lovchiga alohida sahifada OpenStreetMap ustida ko'rsatamiz (ADR 0012, 0014);
-  - Yandex bergan manzil nomi va marshrut bazaga yozilmaydi. Joy nomi o'zimizning OSRM xaritamizdan olinadi (ADR 0013), foydalanuvchiga koordinata ko'rsatilmaydi;
+  - Yandex bergan manzil nomi va marshrut bazaga yozilmaydi. Joy nomi o'zimizning OpenStreetMap xaritamizdan olinadi (ADR 0013, 0018), foydalanuvchiga koordinata ko'rsatilmaydi;
   - yo'l ko'rsatish Yandex Navigator yoki Yandex Maps ilovasida ochiladi;
   - Yandex logotipi yopilmaydi.
 - TZda yo'q imkoniyatni o'zingdan qo'shma. Foydali g'oya bo'lsa, taklif qil.

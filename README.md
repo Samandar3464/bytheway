@@ -16,7 +16,7 @@ cp infra/.env.example infra/.env   # qiymatlarni to'ldiring
 docker compose -f infra/docker-compose.yml up --build
 ```
 
-Backend IDE'dan ishga tushirilsa, Docker'da faqat xarita servisi kerak: `docker compose -f infra/docker-compose.yml up -d osrm`. Fayldan qolgan servislarni o'chirish shart emas. Push kaliti yo'li bu holda `FIREBASE_CREDENTIALS_FILE` o'zgaruvchisida beriladi.
+Backend IDE'dan ishga tushirilsa, Docker'da faqat xarita servislari kerak: `docker compose -f infra/docker-compose.yml up -d osrm map-places`. Bino raqami va tashkilot nomlari chiqishi uchun `MAP_PLACES_FILE` o'zgaruvchisiga `infra/map-data/places.geojsonl` faylining to'liq yo'lini yozing. Fayldan qolgan servislarni o'chirish shart emas. Push kaliti yo'li bu holda `FIREBASE_CREDENTIALS_FILE` o'zgaruvchisida beriladi.
 
 API `http://localhost:8080`, hujjati `http://localhost:8080/swagger-ui.html` (faqat `SWAGGER_ENABLED=true` bo'lsa).
 
