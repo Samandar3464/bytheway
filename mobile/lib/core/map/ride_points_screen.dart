@@ -9,8 +9,8 @@ import 'navigator_link.dart';
 import 'open_in_maps_button.dart';
 import 'place_line.dart';
 
-/// Chiqish va tushish joyi xaritada: haydovchi yo'lovchining, yo'lovchi esa
-/// o'z e'lonining joylarini ko'radi.
+/// Yo'nalishning ikki uchi xaritada: haydovchi yo'lovchinikini, har kim esa
+/// o'z e'lonidagini ko'radi.
 class RidePointsScreen extends StatelessWidget {
   const RidePointsScreen({
     required this.title,
@@ -26,7 +26,7 @@ class RidePointsScreen extends StatelessWidget {
   final GeoPoint dropoff;
   final bool canSendRequest;
 
-  /// Yo'lovchi o'z e'lonini ochgan.
+  /// Odam o'z e'lonini ochgan.
   final bool isMine;
 
   /// Odam shu yerda so'rov yubormoqchi bo'lsa, `true`.

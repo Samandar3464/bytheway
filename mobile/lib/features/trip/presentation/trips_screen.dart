@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/map/place_line.dart';
+import '../../../core/map/ride_points_screen.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/button_styles.dart';
@@ -117,9 +119,21 @@ class _TripCard extends ConsumerWidget {
             ),
           ],
         ),
+        PlaceLine(trip.start),
+        PlaceLine(trip.end, isDestination: true),
         if (trip.isOpen)
           CardFooter(
             children: [
+              OutlinedButton(
+                onPressed: () => RidePointsScreen.open(
+                  context,
+                  title: l10n.trip,
+                  pickup: trip.start,
+                  dropoff: trip.end,
+                  isMine: true,
+                ),
+                child: Text(l10n.showOnMap),
+              ),
               if (active)
                 FilledButton(
                   style: ButtonStyles.compact(context),
