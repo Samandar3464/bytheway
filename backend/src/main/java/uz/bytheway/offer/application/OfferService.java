@@ -24,6 +24,7 @@ import uz.bytheway.offer.domain.OfferTarget;
 import uz.bytheway.riderequest.OpenRideRequest;
 import uz.bytheway.riderequest.RideRequestApi;
 import uz.bytheway.riderequest.RideRequestCancelled;
+import uz.bytheway.riderequest.RideRequestMoved;
 import uz.bytheway.shared.AppSettings;
 import uz.bytheway.shared.AppSettings.Setting;
 import uz.bytheway.trip.LockedTrip;
@@ -153,8 +154,14 @@ public class OfferService {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void closeAll(RideRequestCancelled event) {
-        offers.findByRideRequestIdAndStatusOrderById(event.requestId(), OfferStatus.PENDING)
-                .forEach(this::close);
+        closeOffersOfRequest(event.requestId());
+    }
+
+    /** Taklifdagi narx, chiqish vaqti va yo'l bo'lagi eski joyga tegishli. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeAll(RideRequestMoved event) {
+        closeOffersOfRequest(event.requestId());
     }
 
     /**
@@ -176,6 +183,11 @@ public class OfferService {
 
     private void closeOffersOf(UUID tripId) {
         offers.findByTripIdAndStatusOrderById(tripId, OfferStatus.PENDING).forEach(this::close);
+    }
+
+    private void closeOffersOfRequest(UUID requestId) {
+        offers.findByRideRequestIdAndStatusOrderById(requestId, OfferStatus.PENDING)
+                .forEach(this::close);
     }
 
     private UUID send(Offer offer, UUID proposerId) {

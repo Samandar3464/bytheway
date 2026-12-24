@@ -97,6 +97,14 @@ class LiveSignalTest {
         String trip = publish();
         String request = request();
         assertThat(next(toDriver)).isEqualTo("{\"type\":\"PASSENGER_FOUND\"}");
+        api.put(
+                        passenger,
+                        "/api/v1/ride-requests/" + request + "/route",
+                        """
+                        {"pickup":{"lat":41.30,"lon":69.23},"dropoff":{"lat":41.30,"lon":69.27}}
+                        """)
+                .andExpect(status().isOk());
+        assertThat(next(toDriver)).isEqualTo("{\"type\":\"PASSENGER_FOUND\"}");
 
         String offer =
                 ApiClient.idOf(

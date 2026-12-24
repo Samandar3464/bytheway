@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/map/geo_point.dart';
 import '../../../core/network/api_client.dart';
 import '../../trip/domain/driver_place.dart';
 import '../domain/ride_request.dart';
@@ -30,6 +31,16 @@ class ApiRideRequestRepository implements RideRequestRepository {
           'pricePerPerson': request.pricePerPerson,
         }),
       );
+
+  @override
+  Future<void> move(
+    String requestId, {
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
+  }) => _api.put('$_path/$requestId/route', {
+    'pickup': pickup.toJson(),
+    'dropoff': dropoff.toJson(),
+  });
 
   @override
   Future<void> cancel(String requestId) =>

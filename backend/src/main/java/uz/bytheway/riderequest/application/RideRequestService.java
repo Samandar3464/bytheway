@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.riderequest.RideRequestCancelled;
 import uz.bytheway.riderequest.RideRequestCancelledByAdmin;
+import uz.bytheway.riderequest.RideRequestMoved;
 import uz.bytheway.riderequest.RideRequestOpened;
 import uz.bytheway.riderequest.domain.RideRequest;
 import uz.bytheway.riderequest.domain.RideRequestRepository;
@@ -75,13 +76,22 @@ public class RideRequestService {
                 .map(request -> RideRequestView.from(request, now));
     }
 
+    /** Haydovchi bilan kelishilmagan e'lonning joyi o'zgaradi. */
+    @Transactional
+    public RideRequestView move(
+            UUID passengerId, UUID requestId, GeoPoint pickup, GeoPoint dropoff) {
+        Instant now = clock.instant();
+        RideRequest request = lockOwn(passengerId, requestId);
+        if (request.move(pickup, dropoff, now)) {
+            events.publishEvent(new RideRequestMoved(requestId, passengerId));
+        }
+        return RideRequestView.from(request, now);
+    }
+
     @Transactional
     public RideRequestView cancel(UUID passengerId, UUID requestId) {
         Instant now = clock.instant();
-        RideRequest request =
-                requests.lock(requestId)
-                        .filter(found -> found.passengerId().equals(passengerId))
-                        .orElseThrow(RideRequestErrors::notFound);
+        RideRequest request = lockOwn(passengerId, requestId);
         cancel(request, now);
         return RideRequestView.from(request, now);
     }
@@ -111,6 +121,12 @@ public class RideRequestService {
     public void cancelAll(UserBlocked event) {
         Instant now = clock.instant();
         requests.lockOpen(event.userId(), now).forEach(request -> cancel(request, now));
+    }
+
+    private RideRequest lockOwn(UUID passengerId, UUID requestId) {
+        return requests.lock(requestId)
+                .filter(found -> found.passengerId().equals(passengerId))
+                .orElseThrow(RideRequestErrors::notFound);
     }
 
     private void cancel(RideRequest request, Instant now) {

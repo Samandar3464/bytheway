@@ -68,12 +68,7 @@ public class RideRequest {
             int partySize,
             long pricePerPerson,
             Instant now) {
-        if (pickup.equals(dropoff)) {
-            throw new BusinessException(
-                    BusinessException.Kind.INVALID,
-                    "SAME_POINTS",
-                    "Chiqish va tushish nuqtasi bir xil bo'lmasligi kerak");
-        }
+        requireDifferent(pickup, dropoff);
         RideRequest request = new RideRequest();
         request.id = UUID.randomUUID();
         request.passengerId = passengerId;
@@ -87,6 +82,29 @@ public class RideRequest {
         request.status = RideRequestStatus.OPEN;
         request.createdAt = now;
         return request;
+    }
+
+    /**
+     * @return joy haqiqatan o'zgargan bo'lsa, {@code true}
+     */
+    public boolean move(GeoPoint newPickup, GeoPoint newDropoff, Instant now) {
+        requireOpen(now);
+        requireDifferent(newPickup, newDropoff);
+        if (newPickup.equals(pickup()) && newDropoff.equals(dropoff())) {
+            return false;
+        }
+        pickup = newPickup.toPoint();
+        dropoff = newDropoff.toPoint();
+        return true;
+    }
+
+    private static void requireDifferent(GeoPoint pickup, GeoPoint dropoff) {
+        if (pickup.equals(dropoff)) {
+            throw new BusinessException(
+                    BusinessException.Kind.INVALID,
+                    "SAME_POINTS",
+                    "Chiqish va tushish nuqtasi bir xil bo'lmasligi kerak");
+        }
     }
 
     public void match(Instant now) {

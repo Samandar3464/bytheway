@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/map/geo_point.dart';
 import '../../../core/map/live_car.dart';
 import '../../trip/domain/driver_place.dart';
 import '../data/api_ride_request_repository.dart';
@@ -16,6 +17,17 @@ class RideRequestsViewModel extends AsyncNotifier<List<RideRequest>> {
     final opened = await ref.read(rideRequestRepositoryProvider).open(request);
     if (ref.mounted) ref.invalidateSelf();
     return opened;
+  }
+
+  Future<void> move(
+    String requestId, {
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
+  }) async {
+    await ref
+        .read(rideRequestRepositoryProvider)
+        .move(requestId, pickup: pickup, dropoff: dropoff);
+    if (ref.mounted) ref.invalidateSelf();
   }
 
   Future<void> cancel(String requestId) async {

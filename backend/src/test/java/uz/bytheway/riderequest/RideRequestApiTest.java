@@ -47,6 +47,27 @@ class RideRequestApiTest {
     }
 
     @Test
+    void onlyOwnerMovesOpenRequest() throws Exception {
+        String id = ApiClient.idOf(api.post(passenger, REQUESTS, request("69.25", inOneHour())));
+        String route = REQUESTS + "/" + id + "/route";
+
+        api.put(api.loginNewUser(), route, route("69.21", "69.28"))
+                .andExpect(status().isNotFound());
+        api.put(passenger, route, route("69.21", "69.21"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SAME_POINTS"));
+        api.put(passenger, route, route("69.21", "69.28")).andExpect(status().isOk());
+
+        api.get(passenger, REQUESTS)
+                .andExpect(jsonPath("$.items[0].pickup.lon").value(69.21))
+                .andExpect(jsonPath("$.items[0].dropoff.lon").value(69.28));
+        api.post(passenger, REQUESTS + "/" + id + "/cancel", "");
+        api.put(passenger, route, route("69.22", "69.28"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("RIDE_REQUEST_CLOSED"));
+    }
+
+    @Test
     void rejectsSamePickupAndDropoff() throws Exception {
         api.post(passenger, REQUESTS, request("69.20", inOneHour()))
                 .andExpect(status().isBadRequest())
@@ -88,6 +109,13 @@ class RideRequestApiTest {
 
     private static Instant inOneHour() {
         return Instant.now().plus(Duration.ofHours(1));
+    }
+
+    private static String route(String pickupLon, String dropoffLon) {
+        return """
+        {"pickup":{"lat":41.30,"lon":%s},"dropoff":{"lat":41.30,"lon":%s}}
+        """
+                .formatted(pickupLon, dropoffLon);
     }
 
     private static String request(String dropoffLon, Instant departAt) {

@@ -4,11 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme.dart';
+import '../../../core/map/place_line.dart';
+import '../../../core/map/ride_points_screen.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/widgets/button_row.dart';
 import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/one_line_text.dart';
 import '../../../core/widgets/price_tag.dart';
 import '../../../core/widgets/refreshable_list.dart';
 import '../../../core/widgets/state_message.dart';
@@ -16,6 +20,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../core/widgets/templates_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/ride_request.dart';
+import 'move_request_screen.dart';
 import 'ride_request_view_models.dart';
 
 /// Yo'lovchi bo'limi: o'z e'lonlari.
@@ -74,6 +79,11 @@ class RideRequestsScreen extends ConsumerWidget {
 class _RequestCard extends ConsumerWidget {
   const _RequestCard({required this.request});
 
+  /// Ruscha yozuv ham yonma-yon ikki tugmaga sig'sin.
+  static final _narrowPadding = OutlinedButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
+  );
+
   final RideRequest request;
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
@@ -114,6 +124,30 @@ class _RequestCard extends ConsumerWidget {
             ),
           ],
         ),
+        PlaceLine(request.pickup),
+        PlaceLine(request.dropoff, isDestination: true),
+        if (!closed)
+          ButtonRow(
+            children: [
+              OutlinedButton(
+                style: _narrowPadding,
+                onPressed: () => RidePointsScreen.open(
+                  context,
+                  title: l10n.myRequest,
+                  pickup: request.pickup,
+                  dropoff: request.dropoff,
+                  isMine: true,
+                ),
+                child: OneLineText(l10n.showOnMap),
+              ),
+              if (open)
+                OutlinedButton(
+                  style: _narrowPadding,
+                  onPressed: () => MoveRequestScreen.open(context, request),
+                  child: OneLineText(l10n.changePlace),
+                ),
+            ],
+          ),
         if (open)
           CardFooter(
             children: [

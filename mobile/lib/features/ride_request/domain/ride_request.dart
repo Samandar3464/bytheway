@@ -21,6 +21,8 @@ abstract class RideRequest with _$RideRequest {
   const factory RideRequest({
     required String id,
     required RideRequestStatus status,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
     required DateTime departAt,
     required int partySize,
     required int pricePerPerson,

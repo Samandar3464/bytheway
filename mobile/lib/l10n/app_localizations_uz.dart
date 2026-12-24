@@ -798,4 +798,11 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get followCar => 'Mashinaga qaytish';
+
+  @override
+  String get changePlace => 'Joyni o\'zgartirish';
+
+  @override
+  String get changePlaceClosesOffers =>
+      'Joy o\'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan.';
 }

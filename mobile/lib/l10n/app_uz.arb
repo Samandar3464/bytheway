@@ -254,5 +254,7 @@
   "driverStartsHere": "Haydovchi {time} da shu yerdan yo'lga chiqadi",
   "@driverStartsHere": {"placeholders": {"time": {"type": "String"}}},
   "errorTripNotMatching": "Bu safar endi e'loningizga mos emas",
-  "followCar": "Mashinaga qaytish"
+  "followCar": "Mashinaga qaytish",
+  "changePlace": "Joyni o'zgartirish",
+  "changePlaceClosesOffers": "Joy o'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan."
 }
