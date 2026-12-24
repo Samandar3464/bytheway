@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { getJson } from '../api/client';
 import type { Page } from '../api/page';
 import { Modal } from './Modal';
@@ -19,14 +20,16 @@ interface PagedTableProps<T> {
   /** Birinchi ustun yozuvni ochadigan tugma bo'ladi. */
   columns: Column<T>[];
   idOf: (item: T) => string;
-  titleOf: (item: T) => string;
-  renderDetails: (item: T) => ReactNode;
+  /** Yozuv shu sahifaning o'zida ochiladi yoki o'z sahifasi bor. Berilmasa, qator bosilmaydi. */
+  details?: { titleOf: (item: T) => string; render: (item: T) => ReactNode };
+  linkTo?: (item: T) => string;
 }
 
 /** Ro'yxatning to'rt holati: yuklanmoqda, bo'sh, xato, ma'lumot. */
 export function PagedTable<T>(props: PagedTableProps<T>) {
-  const { path, params, page, onPageChange, emptyText, idOf, titleOf, renderDetails } = props;
+  const { path, params, page, onPageChange, emptyText, idOf, details, linkTo } = props;
   const [openId, setOpenId] = useState<string | null>(null);
+  const navigate = useNavigate();
   const list = useQuery({
     queryKey: [path, params, page],
     queryFn: () =>
@@ -56,13 +59,16 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
 
   // Ko'rib chiqilgan yozuv ro'yxatdan chiqsa, uning oynasi ham o'zi yopiladi
   const opened = list.data.items.find((item) => idOf(item) === openId);
+  const open = linkTo
+    ? (item: T) => void navigate(linkTo(item))
+    : details && ((item: T) => setOpenId(idOf(item)));
   return (
     <section className="list" aria-busy={list.isPlaceholderData}>
-      <Rows {...props} items={list.data.items} onOpen={setOpenId} />
+      <Rows {...props} items={list.data.items} onOpen={open} />
       <Pager page={page} lastPage={lastPage} total={list.data.total} onChange={onPageChange} />
-      {opened && (
-        <Modal title={titleOf(opened)} shape="side" onClose={() => setOpenId(null)}>
-          {renderDetails(opened)}
+      {opened && details && (
+        <Modal title={details.titleOf(opened)} shape="side" onClose={() => setOpenId(null)}>
+          {details.render(opened)}
         </Modal>
       )}
     </section>
@@ -71,7 +77,7 @@ export function PagedTable<T>(props: PagedTableProps<T>) {
 
 interface RowsProps<T> extends Pick<PagedTableProps<T>, 'columns' | 'idOf'> {
   items: T[];
-  onOpen: (id: string) => void;
+  onOpen?: (item: T) => void;
 }
 
 function Rows<T>({ items, columns, idOf, onOpen }: RowsProps<T>) {
@@ -88,11 +94,19 @@ function Rows<T>({ items, columns, idOf, onOpen }: RowsProps<T>) {
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr key={idOf(item)} onClick={() => onOpen(idOf(item))}>
+          <tr
+            key={idOf(item)}
+            className={onOpen && 'opens'}
+            onClick={onOpen && (() => onOpen(item))}
+          >
             {columns.map(({ title, render }, index) => (
               // Telefonda jadval kartaga aylanadi, ustun nomi shu yerdan olinadi
               <td key={title} data-title={title}>
-                {index === 0 ? <button className="plain">{render(item)}</button> : render(item)}
+                {index === 0 && onOpen ? (
+                  <button className="plain">{render(item)}</button>
+                ) : (
+                  render(item)
+                )}
               </td>
             ))}
           </tr>

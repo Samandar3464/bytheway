@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.driver.application.VerificationReviewService;
@@ -28,8 +27,9 @@ import uz.bytheway.shared.web.PageResponse;
 
 /** ADMIN huquqi /api/v1/admin/** uchun SecurityConfig'da tekshiriladi. */
 @RestController
-@RequestMapping("/api/v1/admin/driver-verifications")
 class VerificationReviewController {
+
+    private static final String PATH = "/api/v1/admin/driver-verifications";
 
     private final VerificationReviewService service;
 
@@ -37,7 +37,7 @@ class VerificationReviewController {
         this.service = service;
     }
 
-    @GetMapping
+    @GetMapping(PATH)
     PageResponse<ReviewItem> list(
             @RequestParam(defaultValue = "PENDING") VerificationStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -45,7 +45,12 @@ class VerificationReviewController {
         return PageResponse.from(service.list(status, PageRequest.of(page, size)));
     }
 
-    @GetMapping("/{id}/documents/{type}")
+    @GetMapping("/api/v1/admin/users/{userId}/driver-verification")
+    UserApplication ofUser(@PathVariable UUID userId) {
+        return new UserApplication(service.findOfUser(userId).orElse(null));
+    }
+
+    @GetMapping(PATH + "/{id}/documents/{type}")
     ResponseEntity<byte[]> document(@PathVariable UUID id, @PathVariable DocumentType type) {
         byte[] content = service.document(id, type);
         String mediaType =
@@ -58,18 +63,23 @@ class VerificationReviewController {
                 .body(content);
     }
 
-    @PostMapping("/{id}/approve")
+    @PostMapping(PATH + "/{id}/approve")
     VerificationView approve(@CurrentUserId UUID adminId, @PathVariable UUID id) {
         return service.approve(id, adminId);
     }
 
-    @PostMapping("/{id}/reject")
+    @PostMapping(PATH + "/{id}/reject")
     VerificationView reject(
             @CurrentUserId UUID adminId,
             @PathVariable UUID id,
             @Valid @RequestBody RejectRequest request) {
         return service.reject(id, adminId, request.reason());
     }
+
+    /**
+     * @param application odam haydovchilikka ariza bermagan bo'lsa, {@code null}
+     */
+    record UserApplication(ReviewItem application) {}
 
     record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 }

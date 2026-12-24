@@ -3,6 +3,8 @@ package uz.bytheway.feedback.domain;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import uz.bytheway.feedback.RatingSummary;
 
 public interface Ratings {
@@ -13,6 +15,9 @@ public interface Ratings {
     boolean add(Rating rating);
 
     Map<UUID, RatingSummary> summarize(Collection<UUID> ratedIds);
+
+    /** Odamga qo'yilgan baholar, eng yangisi birinchi. */
+    Page<Rating> findReceived(UUID ratedId, Pageable pageable);
 
     /** Kelishuv bo'yicha muallif qo'ygan ball. */
     Map<UUID, Integer> findScores(UUID authorId, Collection<UUID> bookingIds);

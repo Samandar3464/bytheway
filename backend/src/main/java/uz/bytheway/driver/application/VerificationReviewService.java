@@ -3,6 +3,7 @@ package uz.bytheway.driver.application;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -48,6 +49,15 @@ public class VerificationReviewService {
         Map<UUID, UserSummary> users = identity.findUsers(userIds);
         return page.map(profile ->
                 new ReviewItem(VerificationView.from(profile), users.get(profile.userId())));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ReviewItem> findOfUser(UUID userId) {
+        return profiles.findByUserId(userId)
+                .map(profile ->
+                        new ReviewItem(
+                                VerificationView.from(profile),
+                                identity.findUsers(List.of(userId)).get(userId)));
     }
 
     @Transactional

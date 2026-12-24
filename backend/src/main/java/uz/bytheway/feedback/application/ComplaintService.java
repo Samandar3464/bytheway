@@ -55,7 +55,16 @@ public class ComplaintService {
 
     @Transactional(readOnly = true)
     public Page<ComplaintView> list(ComplaintStatus status, Pageable pageable) {
-        Page<Complaint> page = complaints.findByStatusOrderByCreatedAtAscIdAsc(status, pageable);
+        return viewsOf(complaints.findByStatusOrderByCreatedAtAscIdAsc(status, pageable));
+    }
+
+    /** Shu odam ustidan yozilgan hamma shikoyat, ochiq va yopilgani ham. */
+    @Transactional(readOnly = true)
+    public Page<ComplaintView> listAgainst(UUID accusedId, Pageable pageable) {
+        return viewsOf(complaints.findByAccusedIdOrderByCreatedAtDescIdAsc(accusedId, pageable));
+    }
+
+    private Page<ComplaintView> viewsOf(Page<Complaint> page) {
         List<UUID> userIds =
                 page.stream()
                         .flatMap(found -> Stream.of(found.authorId(), found.accusedId()))

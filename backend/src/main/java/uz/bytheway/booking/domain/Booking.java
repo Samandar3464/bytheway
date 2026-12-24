@@ -147,6 +147,14 @@ public class Booking {
         return tripId;
     }
 
+    public UUID rideRequestId() {
+        return rideRequestId;
+    }
+
+    public UUID passengerId() {
+        return passengerId;
+    }
+
     public UUID driverId() {
         return driverId;
     }
@@ -177,5 +185,9 @@ public class Booking {
 
     public BookingStatus status() {
         return status;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
     }
 }

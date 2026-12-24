@@ -4,7 +4,6 @@ import { type Column, PagedTable } from '../../core/ui/PagedTable';
 import { PersonLabel } from '../../core/ui/PersonLabel';
 import { useListParams } from '../../core/ui/useListParams';
 import { standingOf, type User } from './user';
-import { UserDetails } from './UserDetails';
 
 const COLUMNS: Column<User>[] = [
   { title: 'Foydalanuvchi', render: (user) => <PersonLabel person={user} /> },
@@ -27,8 +26,7 @@ export function UsersPage() {
         emptyText="Foydalanuvchi topilmadi."
         columns={COLUMNS}
         idOf={({ id }) => id}
-        titleOf={({ name }) => name}
-        renderDetails={(user) => <UserDetails user={user} />}
+        linkTo={({ id }) => `/users/${id}`}
       />
     </>
   );

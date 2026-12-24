@@ -39,6 +39,11 @@ class UserModerationController {
         return PageResponse.from(service.search(query, PageRequest.of(page, size)));
     }
 
+    @GetMapping("/{id}")
+    ModeratedUser get(@PathVariable UUID id) {
+        return service.get(id);
+    }
+
     @PostMapping("/{id}/block")
     ModeratedUser block(
             @CurrentUserId UUID adminId,

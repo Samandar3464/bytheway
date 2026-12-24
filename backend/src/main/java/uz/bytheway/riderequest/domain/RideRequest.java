@@ -149,4 +149,8 @@ public class RideRequest {
     public long pricePerPerson() {
         return pricePerPerson;
     }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
 }

@@ -61,6 +61,11 @@ export async function getJson<T>(path: string) {
   return (await (await request('GET', path)).json()) as T;
 }
 
+/** O'zgartirmaydigan so'rov: koordinata manzil qatoriga, u orqali logga tushmasligi uchun POST. */
+export async function postForJson<T>(path: string, body: object) {
+  return (await (await request('POST', path, body)).json()) as T;
+}
+
 export async function getBlob(path: string) {
   return (await request('GET', path)).blob();
 }

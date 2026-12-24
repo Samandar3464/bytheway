@@ -35,6 +35,7 @@
   --page: #f6faf6;
   --surface: #ffffff;
   --hover: #f0f5f0;
+  --star: #d97707;
   --text: #181d1a;
   --muted: #3e4944;
   --outline: #6e7a73;
@@ -63,6 +64,7 @@
     --page: #101412;
     --surface: #181d1a;
     --hover: #262b28;
+    --star: #ffb77d;
     --text: #dfe4df;
     --muted: #bdc9c2;
     --outline: #88938d;
@@ -84,6 +86,7 @@ body {
 
 h1,
 h2,
+h3,
 p,
 dl,
 dd,
@@ -104,6 +107,10 @@ h1 {
 h2 {
   font-size: 20px;
   line-height: 26px;
+}
+
+h3 {
+  font-size: 16px;
 }
 
 button,
@@ -376,11 +383,14 @@ th {
 td {
   border-top: 1px solid var(--line);
 }
-tbody tr {
+tr.opens {
   cursor: pointer;
 }
-tbody tr:hover {
+tr.opens:hover {
   background: var(--hover);
+}
+a:has(.person) {
+  text-decoration: none;
 }
 .person {
   display: grid;
@@ -411,6 +421,50 @@ strong {
 .badge.neutral {
   color: var(--muted);
   background: var(--neutral);
+}
+
+.price {
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: var(--on-waiting);
+  background: var(--waiting);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.star {
+  color: var(--star);
+}
+.profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.card {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+dialog table {
+  font-size: 14px;
+}
+dialog th,
+dialog td {
+  padding: 10px 12px;
 }
 
 .facts {
