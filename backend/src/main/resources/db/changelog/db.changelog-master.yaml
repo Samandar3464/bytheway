@@ -16,3 +16,4 @@ databaseChangeLog:
   - include: { file: 015-listing-templates.sql, relativeToChangelogFile: true }
   - include: { file: 016-admin-actions.sql, relativeToChangelogFile: true }
   - include: { file: 017-moderators-and-settings.sql, relativeToChangelogFile: true }
+  - include: { file: 018-driver-last-point.sql, relativeToChangelogFile: true }

@@ -1,11 +1,10 @@
-import 'dart:ui';
-
 import 'package:bytheway/core/live/live_signal.dart';
 import 'package:bytheway/core/map/geo_point.dart';
 import 'package:bytheway/core/map/live_car_map.dart';
 import 'package:bytheway/core/map/navigator_link.dart';
 import 'package:bytheway/features/trip/presentation/ride_card.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/app_harness.dart';
 import 'support/fakes.dart';
@@ -221,7 +220,7 @@ void main() {
         '$bookingsPath/b1/approach',
         (_) => (200, approachJson()),
       );
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       expect(
         find.text('Haydovchi 2,2 km uzoqda, taxminan 5 daqiqa'),
@@ -243,14 +242,14 @@ void main() {
       expect(find.text("Haydovchini xaritada ko'rish"), findsNothing);
 
       driverAt(69.20);
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tapText(tester, "Haydovchini xaritada ko'rish");
       expect(car(), const GeoPoint(lat: 41.30, lon: 69.20));
       expect(find.textContaining('OpenStreetMap'), findsOneWidget);
 
       driverAt(69.21);
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       expect(car(), const GeoPoint(lat: 41.30, lon: 69.21));
 
@@ -259,6 +258,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LiveCarMap), findsNothing);
       expect(find.text('Kelishuv'), findsWidgets);
+    });
+
+    testWidgets('map follows the car until moved by hand', (tester) async {
+      void driverAt(double lon) => app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (200, approachJson(carLon: lon)),
+      );
+      Future<void> refresh() async {
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      }
+
+      final car = find.byIcon(Icons.directions_car);
+      bool onScreen() => tester
+          .getRect(find.byType(LiveCarMap))
+          .contains(tester.getCenter(car));
+
+      driverAt(69.20);
+      await openBooking(tester);
+      await tapText(tester, "Haydovchini xaritada ko'rish");
+      driverAt(69.10);
+      await refresh();
+      expect(onScreen(), isTrue);
+      expect(find.byTooltip('Mashinaga qaytish'), findsNothing);
+
+      await tester.drag(find.byType(LiveCarMap), const Offset(-120, 0));
+      await tester.pumpAndSettle();
+      driverAt(68.90);
+      await refresh();
+      expect(car.evaluate().isNotEmpty && onScreen(), isFalse);
+
+      await tester.tap(find.byTooltip('Mashinaga qaytish'));
+      await tester.pumpAndSettle();
+      expect(onScreen(), isTrue);
+      expect(find.byTooltip('Mashinaga qaytish'), findsNothing);
     });
 
     testWidgets('is told when the driver is silent', (tester) async {

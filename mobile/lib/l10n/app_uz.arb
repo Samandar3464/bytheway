@@ -253,5 +253,6 @@
   "@driverIsHere": {"placeholders": {"time": {"type": "String"}}},
   "driverStartsHere": "Haydovchi {time} da shu yerdan yo'lga chiqadi",
   "@driverStartsHere": {"placeholders": {"time": {"type": "String"}}},
-  "errorTripNotMatching": "Bu safar endi e'loningizga mos emas"
+  "errorTripNotMatching": "Bu safar endi e'loningizga mos emas",
+  "followCar": "Mashinaga qaytish"
 }

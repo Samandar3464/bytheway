@@ -1486,6 +1486,12 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Bu safar endi e\'loningizga mos emas'**
   String get errorTripNotMatching;
+
+  /// No description provided for @followCar.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mashinaga qaytish'**
+  String get followCar;
 }
 
 class _AppLocalizationsDelegate

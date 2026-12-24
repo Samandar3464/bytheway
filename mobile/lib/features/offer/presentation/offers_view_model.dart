@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/map/live_car.dart';
 import '../../booking/presentation/bookings_view_model.dart';
 import '../../ride_request/presentation/ride_request_view_models.dart';
 import '../../trip/domain/driver_place.dart';
@@ -83,11 +84,10 @@ final tripOffersProvider = FutureProvider.autoDispose
 
 final offerDriverPlaceProvider = FutureProvider.autoDispose
     .family<DriverNearPickup, Offer>((ref, offer) async {
-      final timer = Timer(driverPlaceRefresh, ref.invalidateSelf);
-      ref.onDispose(timer.cancel);
-      final driver = await ref
-          .watch(offerRepositoryProvider)
-          .loadDriverPlace(offer.id);
+      final driver = await followCar(
+        ref,
+        ref.watch(offerRepositoryProvider).loadDriverPlace(offer.id),
+      );
       return DriverNearPickup(driver: driver, pickup: offer.pickup);
     });
 

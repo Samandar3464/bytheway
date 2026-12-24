@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/map/live_car.dart';
 import '../../trip/domain/driver_place.dart';
 import '../data/api_ride_request_repository.dart';
 import '../domain/ride_request.dart';
@@ -41,11 +40,12 @@ final matchedDriverPlaceProvider = FutureProvider.autoDispose
       ref,
       match,
     ) {
-      final timer = Timer(driverPlaceRefresh, ref.invalidateSelf);
-      ref.onDispose(timer.cancel);
-      return ref
-          .watch(rideRequestRepositoryProvider)
-          .loadDriverPlace(match.requestId, match.tripId);
+      return followCar(
+        ref,
+        ref
+            .watch(rideRequestRepositoryProvider)
+            .loadDriverPlace(match.requestId, match.tripId),
+      );
     });
 
 class SavedRequestsViewModel extends AsyncNotifier<List<SavedRequest>> {

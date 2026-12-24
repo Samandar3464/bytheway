@@ -25,6 +25,7 @@ class PostgisTripPositions implements TripPositions {
                     ST_LineLocatePoint(t.route, ST_MakePoint(:lon, :lat)::geography),
                     p.route_position + (:slackMeters + :maxSpeed * greatest(0,
                         extract(epoch from cast(:now as timestamptz) - p.updated_at))) / t.distance_m)),
+                last_point = ST_MakePoint(:lon, :lat)::geography,
                 updated_at = :now
             from trips t
             where p.trip_id = :tripId
@@ -38,7 +39,8 @@ class PostgisTripPositions implements TripPositions {
             select p.route_position, p.updated_at, ST_Y(p.point) as lat, ST_X(p.point) as lon
             from (
                 select tp.route_position, tp.updated_at,
-                       ST_LineInterpolatePoint(t.route, tp.route_position)::geometry as point
+                       coalesce(tp.last_point, ST_LineInterpolatePoint(t.route, tp.route_position))::geometry
+                           as point
                 from trip_positions tp
                 join trips t on t.id = tp.trip_id
                 where tp.trip_id = :tripId) p
@@ -55,7 +57,9 @@ class PostgisTripPositions implements TripPositions {
 
     @Override
     public void start(UUID tripId, Instant now) {
-        jdbc.sql("insert into trip_positions values (:tripId, 0, :now)")
+        jdbc.sql(
+                        "insert into trip_positions (trip_id, route_position, updated_at)"
+                                + " values (:tripId, 0, :now)")
                 .param("tripId", tripId)
                 .param("now", utc(now))
                 .update();

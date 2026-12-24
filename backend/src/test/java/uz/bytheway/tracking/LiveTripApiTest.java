@@ -2,7 +2,6 @@ package uz.bytheway.tracking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.greaterThan;
@@ -118,13 +117,33 @@ class LiveTripApiTest {
                 .andExpect(jsonPath("$.state").value("ON_THE_WAY"))
                 .andExpect(jsonPath("$.distanceMeters", allOf(greaterThan(2_100), lessThan(2_300))))
                 .andExpect(jsonPath("$.minutes", allOf(greaterThan(3), lessThan(8))))
-                .andExpect(jsonPath("$.location.lat", closeTo(41.30, 0.001)))
-                .andExpect(jsonPath("$.location.lon", closeTo(69.23, 0.001)));
+                .andExpect(jsonPath("$.location.lat").value(41.301))
+                .andExpect(jsonPath("$.location.lon").value(69.23));
         elapse(trip);
         report(trip, 69.251);
         api.get(passenger, approach).andExpect(jsonPath("$.state").value("ARRIVED"));
         api.get(driver, approach).andExpect(status().isNotFound());
         api.get(api.loginNewUser(), approach).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void passengerSeesCarThatLeftTheRoute() throws Exception {
+        String trip = publish();
+        String booking = agree(trip, passenger, 69.25, 69.28);
+        act(trip, "start");
+        for (String detour : new String[] {"41.32", "41.33"}) {
+            api.post(
+                            driver,
+                            "/api/v1/trips/" + trip + "/location",
+                            "{\"lat\":%s,\"lon\":69.21}".formatted(detour))
+                    .andExpect(status().isNoContent());
+        }
+
+        api.get(passenger, "/api/v1/bookings/" + booking + "/approach")
+                .andExpect(jsonPath("$.state").value("ON_THE_WAY"))
+                .andExpect(jsonPath("$.location.lat").value(41.33))
+                .andExpect(jsonPath("$.location.lon").value(69.21));
+        assertThat(positionRows(trip)).isEqualTo(1);
     }
 
     @Test

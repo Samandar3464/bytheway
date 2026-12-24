@@ -8,7 +8,7 @@ import uz.bytheway.shared.GeoPoint;
  * Yo'ldagi safar holati.
  *
  * @param routePosition marshrutning o'tilgan ulushi, 0 dan 1 gacha
- * @param location mashinaning marshrutdagi nuqtasi
+ * @param location mashinaning haqiqiy joyi, marshrutdan chetda bo'lishi mumkin
  */
 public record TripProgress(
         double routePosition,

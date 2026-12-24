@@ -1,7 +1,6 @@
 package uz.bytheway.offer;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -242,11 +241,12 @@ class NegotiationApiTest {
                 .andExpect(jsonPath("$.location.lon").value(69.20))
                 .andExpect(jsonPath("$.updatedAt").isEmpty());
         api.post(driver, "/api/v1/trips/" + trip + "/start", "").andExpect(status().isOk());
-        api.post(driver, "/api/v1/trips/" + trip + "/location", "{\"lat\":41.3,\"lon\":69.202}")
+        api.post(driver, "/api/v1/trips/" + trip + "/location", "{\"lat\":41.31,\"lon\":69.202}")
                 .andExpect(status().isNoContent());
         api.get(passenger, place)
                 .andExpect(jsonPath("$.onTheWay").value(true))
-                .andExpect(jsonPath("$.location.lon").value(closeTo(69.202, 0.0001)))
+                .andExpect(jsonPath("$.location.lat").value(41.31))
+                .andExpect(jsonPath("$.location.lon").value(69.202))
                 .andExpect(jsonPath("$.updatedAt").isNotEmpty());
 
         api.get(driver, place).andExpect(status().isNotFound());

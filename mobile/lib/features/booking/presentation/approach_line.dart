@@ -1,33 +1,28 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/map/live_car.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/icon_line.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/api_booking_repository.dart';
 import '../domain/approach.dart';
 
-const _refreshEvery = Duration(seconds: 10);
-
 /// Haydovchi har necha soniyada yangi joyini yuboradi, matn ham shunga mos.
 final approachProvider = FutureProvider.autoDispose.family<Approach, String>((
   ref,
   bookingId,
 ) {
-  final timer = Timer(_refreshEvery, ref.invalidateSelf);
-  ref.onDispose(timer.cancel);
-  return ref.watch(bookingRepositoryProvider).loadApproach(bookingId);
+  return followCar(
+    ref,
+    ref.watch(bookingRepositoryProvider).loadApproach(bookingId),
+  );
 });
 
 /// "Haydovchi 2,2 km uzoqda, taxminan 5 daqiqa".
 class ApproachLine extends ConsumerWidget {
   const ApproachLine({required this.bookingId, super.key});
-
-  /// Shundan beri xabar kelmasa, masofa ishonchsiz.
-  static const _stale = Duration(minutes: 1);
 
   final String bookingId;
 
@@ -52,8 +47,7 @@ class ApproachLine extends ConsumerWidget {
 
   String _text(AppLocalizations l10n, Approach? approach) => switch (approach) {
     Approach(state: ApproachState.arrived) => l10n.driverArrived,
-    Approach(:final updatedAt?)
-        when DateTime.now().difference(updatedAt) > _stale =>
+    Approach(:final updatedAt?) when isCarSignalLost(updatedAt) =>
       l10n.driverSignalLost(formatTime(updatedAt)),
     Approach(:final distanceMeters?, :final minutes?) => l10n.driverApproaching(
       distanceMeters / 1000,

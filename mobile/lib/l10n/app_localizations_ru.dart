@@ -813,4 +813,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorTripNotMatching =>
       'Эта поездка больше не подходит вашему объявлению';
+
+  @override
+  String get followCar => 'Вернуться к машине';
 }

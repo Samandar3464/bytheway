@@ -795,4 +795,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get errorTripNotMatching => 'Bu safar endi e\'loningizga mos emas';
+
+  @override
+  String get followCar => 'Mashinaga qaytish';
 }
