@@ -1,13 +1,15 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { Icon } from './Icon';
 
 interface ModalProps {
   title: string;
-  wide?: boolean;
+  /** `wide` rasm uchun, `side` ro'yxatdagi yozuvning batafsil oynasi uchun. */
+  shape?: 'wide' | 'side';
   onClose: () => void;
   children: ReactNode;
 }
 
-export function Modal({ title, wide, onClose, children }: ModalProps) {
+export function Modal({ title, shape, onClose, children }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -18,11 +20,21 @@ export function Modal({ title, wide, onClose, children }: ModalProps) {
   return (
     <dialog
       ref={dialog}
-      className={wide ? 'wide' : undefined}
+      className={shape}
       aria-label={title}
-      onCancel={onClose}
+      onCancel={(event) => {
+        // Ichkaridagi oynaning Esc tugmasi tashqaridagisini ham yopmasin
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <h2>{title}</h2>
+      <header>
+        <h2>{title}</h2>
+        {shape && (
+          <button type="button" className="plain" aria-label="Oynani yopish" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        )}
+      </header>
       {children}
     </dialog>
   );

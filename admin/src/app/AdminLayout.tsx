@@ -1,10 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Navigate, NavLink, Outlet } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
 import { getJson, signOut } from '../core/api/client';
 import { useSession } from '../core/api/session';
+import { Brand } from '../core/ui/Brand';
+import { Icon } from '../core/ui/Icon';
+import { SectionMenu } from './SectionMenu';
+import { UserSearch } from './UserSearch';
 
 interface Profile {
-  name: string;
+  firstName: string;
+  lastName: string | null;
   role: 'USER' | 'ADMIN';
 }
 
@@ -34,11 +39,13 @@ export function AdminLayout() {
       </main>
     );
   }
+  const { firstName, lastName } = profile.data;
+  const fullName = [firstName, lastName].filter(Boolean).join(' ');
   if (profile.data.role !== 'ADMIN') {
     return (
       <main className="login">
         <h1>Ruxsat yo'q</h1>
-        <p>{profile.data.name}, bu hisob administrator emas.</p>
+        <p>{fullName}, bu hisob administrator emas.</p>
         <button onClick={leave}>Boshqa hisob bilan kirish</button>
       </main>
     );
@@ -46,18 +53,18 @@ export function AdminLayout() {
   return (
     <div className="panel">
       <header>
-        <strong>ByTheWay admin</strong>
-        <nav aria-label="Bo'limlar">
-          <NavLink to="/drivers">Haydovchi arizalari</NavLink>
-          <NavLink to="/complaints">Shikoyatlar</NavLink>
-          <NavLink to="/users">Foydalanuvchilar</NavLink>
-        </nav>
+        <Brand />
+        <SectionMenu />
         <div className="account">
-          <span className="muted">{profile.data.name}</span>
-          <button onClick={leave}>Chiqish</button>
+          <span>{fullName}</span>
+          <button onClick={leave}>
+            <Icon name="leave" />
+            Chiqish
+          </button>
         </div>
       </header>
       <main className="content">
+        <UserSearch />
         <Outlet />
       </main>
     </div>

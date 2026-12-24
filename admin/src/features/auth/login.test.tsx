@@ -35,6 +35,7 @@ describe('login', () => {
     await enterPhoneAndCode(user);
 
     expect(await screen.findByRole('heading', { name: 'Haydovchi arizalari' })).toBeVisible();
+    expect(screen.getByText('Aziza Karimova')).toBeVisible();
     expect(backend.sentTo(START)[0]?.body).toEqual({ phone: '+998900000001' });
     expect(backend.sentTo(CONFIRM)[0]?.body).toEqual({ code: '123456' });
   });
@@ -81,7 +82,7 @@ describe('login', () => {
 
   it('keeps ordinary users out', async () => {
     const backend = fakeBackend({
-      'GET /api/v1/me': () => ({ body: { name: 'Bobur', role: 'USER' } }),
+      'GET /api/v1/me': () => ({ body: { firstName: 'Bobur', lastName: null, role: 'USER' } }),
     });
     openPanel('/drivers');
 

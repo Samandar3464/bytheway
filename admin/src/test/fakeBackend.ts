@@ -31,11 +31,17 @@ export function fakeBackend(handlers: Record<string, Handler>) {
       new Response(body === undefined ? null : JSON.stringify(body), { status }),
     );
   });
-  return { sent, sentTo: (path: string) => sent.filter((request) => request.path === path) };
+  return {
+    sent,
+    sentTo: (path: string) => sent.filter((request) => request.path === path),
+    /** Menyudagi son uchun ketgan so'rovlarsiz. */
+    listed: (path: string) =>
+      sent.filter((request) => request.path === path && !request.query.has('size')),
+  };
 }
 
 export const pageOf = (items: unknown[], { page = 0, size = 20, total = items.length } = {}) => ({
   body: { items, page, size, total },
 });
 
-export const admin = () => ({ body: { name: 'Aziza', role: 'ADMIN' } });
+export const admin = () => ({ body: { firstName: 'Aziza', lastName: 'Karimova', role: 'ADMIN' } });

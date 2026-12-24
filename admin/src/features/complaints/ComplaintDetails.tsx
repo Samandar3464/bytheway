@@ -1,33 +1,32 @@
 import { ActionError } from '../../core/ui/ActionError';
-import { describePerson, formatTime } from '../../core/ui/format';
+import { Badge } from '../../core/ui/Badge';
+import { Facts } from '../../core/ui/Facts';
+import { formatTime } from '../../core/ui/format';
+import { PersonLabel } from '../../core/ui/PersonLabel';
 import { ReasonButton } from '../../core/ui/ReasonButton';
 import { useAdminAction } from '../../core/ui/useAdminAction';
 import { BlockButton } from '../users/BlockButton';
-import type { Complaint, ComplaintReason } from './complaint';
+import { type Complaint, STATUSES } from './complaint';
 
-const REASONS: Record<ComplaintReason, string> = {
-  NO_SHOW: 'Kelmadi',
-  UNSAFE_DRIVING: 'Xavfli haydadi',
-  RUDE_BEHAVIOR: "Qo'pol muomala",
-  PRICE_CHANGED: "Kelishilgan narxni o'zgartirdi",
-  OTHER: 'Boshqa sabab',
-};
-
-export function ComplaintCard({ complaint }: { complaint: Complaint }) {
+export function ComplaintDetails({ complaint }: { complaint: Complaint }) {
   const { accused } = complaint;
   const block = useAdminAction();
   const resolve = useAdminAction();
 
   return (
-    <article className="card">
-      <h2>{REASONS[complaint.reason]}</h2>
-      {complaint.comment && <p>{complaint.comment}</p>}
-      <p>Kim ustidan: {describePerson(accused)}</p>
-      <p>Kim yozgan: {describePerson(complaint.author)}</p>
-      <p className="muted">Vaqti: {formatTime(complaint.createdAt)}</p>
-      {complaint.resolution && <p>Qaror: {complaint.resolution}</p>}
+    <>
+      <Facts
+        items={{
+          Holati: <Badge {...STATUSES[complaint.status]} />,
+          Izoh: complaint.comment,
+          'Kim ustidan': <PersonLabel person={accused} />,
+          'Kim yozgan': <PersonLabel person={complaint.author} />,
+          Vaqti: formatTime(complaint.createdAt),
+          Qaror: complaint.resolution,
+        }}
+      />
       {complaint.status === 'OPEN' && (
-        <div className="actions">
+        <div className="actions end">
           <BlockButton user={accused} action={block} />
           <ReasonButton
             text="Yopish"
@@ -46,6 +45,6 @@ export function ComplaintCard({ complaint }: { complaint: Complaint }) {
       )}
       {block.isSuccess && <p role="status">{accused.name} bloklandi.</p>}
       <ActionError error={block.error ?? resolve.error} />
-    </article>
+    </>
   );
 }

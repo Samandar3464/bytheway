@@ -13,6 +13,9 @@ Object.assign(HTMLDialogElement.prototype, {
   },
 });
 
+// jsdom Blob uchun havola bermaydi
+Object.assign(URL, { createObjectURL: () => 'blob:photo', revokeObjectURL: () => undefined });
+
 afterEach(() => {
   cleanup();
   keepSession(null);
