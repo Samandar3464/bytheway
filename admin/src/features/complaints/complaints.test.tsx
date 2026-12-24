@@ -15,6 +15,9 @@ const complaint = {
   accused: { id: 'u1', name: 'Bobur', phone: '+998901112233' },
 };
 
+const openComplaint = async (user: ReturnType<typeof openPanel>) =>
+  user.click(await screen.findByRole('button', { name: 'Xavfli haydadi' }));
+
 describe('complaints', () => {
   it('blocks the accused, not the author', async () => {
     const backend = fakeBackend({
@@ -24,7 +27,8 @@ describe('complaints', () => {
     });
     const user = openPanel('/complaints');
 
-    await user.click(await screen.findByRole('button', { name: 'Bloklash' }));
+    await openComplaint(user);
+    await user.click(screen.getByRole('button', { name: 'Bloklash' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Bobur: bloklash' }));
     await user.type(dialog.getByRole('textbox'), 'Xavfli haydash');
     await user.click(dialog.getByRole('button', { name: 'Bloklash' }));
@@ -43,8 +47,9 @@ describe('complaints', () => {
     });
     const user = openPanel('/complaints');
 
-    await user.click(await screen.findByRole('button', { name: 'Yopish' }));
-    const dialog = within(screen.getByRole('dialog'));
+    await openComplaint(user);
+    await user.click(screen.getByRole('button', { name: 'Yopish' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Shikoyatni yopish' }));
     await user.type(dialog.getByRole('textbox'), 'Ogohlantirildi');
     await user.click(dialog.getByRole('button', { name: 'Yopish' }));
 

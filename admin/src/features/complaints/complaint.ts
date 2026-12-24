@@ -1,4 +1,5 @@
 import type { Person } from '../../core/api/page';
+import type { Status } from '../../core/ui/Badge';
 
 export type ComplaintStatus = 'OPEN' | 'RESOLVED';
 export type ComplaintReason =
@@ -14,3 +15,16 @@ export interface Complaint {
   author: Person;
   accused: Person;
 }
+
+export const STATUSES: Record<ComplaintStatus, Status> = {
+  OPEN: { text: 'Ochiq', tone: 'waiting' },
+  RESOLVED: { text: 'Yopilgan', tone: 'neutral' },
+};
+
+export const REASONS: Record<ComplaintReason, string> = {
+  NO_SHOW: 'Kelmadi',
+  UNSAFE_DRIVING: 'Xavfli haydadi',
+  RUDE_BEHAVIOR: "Qo'pol muomala",
+  PRICE_CHANGED: "Kelishilgan narxni o'zgartirdi",
+  OTHER: 'Boshqa sabab',
+};

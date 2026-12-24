@@ -3,6 +3,7 @@ import { Navigate } from 'react-router';
 import { confirmLogin, startLogin } from '../../core/api/client';
 import { ApiError } from '../../core/api/ApiError';
 import { useSession } from '../../core/api/session';
+import { Brand } from '../../core/ui/Brand';
 import { CodeForm } from './CodeForm';
 import { PhoneForm } from './PhoneForm';
 
@@ -27,7 +28,7 @@ export function LoginPage() {
   if (session) return <Navigate to="/" replace />;
   return (
     <main className="login">
-      <h1>ByTheWay admin</h1>
+      <Brand />
       {start.data && !isExpired ? (
         <CodeForm
           started={start.data}

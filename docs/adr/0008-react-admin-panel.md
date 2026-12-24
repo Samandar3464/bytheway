@@ -11,6 +11,6 @@
 - Brauzer uchun panel va API bitta manzilda, shuning uchun backend'da CORS ochilmaydi.
 - Backend'dan statik sahifa va uning xavfsizlik zanjiri olib tashlandi, `/api/v1/admin/**` o'zgarmadi.
 - Content-Security-Policy endi `admin/nginx.conf.template` da turadi.
-- UI kutubxonasi qo'shilmadi, uchta ro'yxat uchun oddiy CSS yetarli.
+- UI kutubxonasi qo'shilmadi, oddiy CSS yetarli. Rang va shriftlar ilova temasidan olinadi, shrift fayllari panelning o'zidan beriladi (CSP'da `font-src 'self'`).
 - TypeScript 6 da qoldirildi: `typescript-eslint` hali 7 ni qo'llamaydi.
 - Tokenlar brauzerning shu oynasida turadi va oyna yopilganda o'chadi.

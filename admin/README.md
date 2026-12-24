@@ -17,6 +17,10 @@ Panel `http://localhost:5173` da ochiladi, `/api` so'rovlari `http://localhost:8
 
 Telefon raqamingizni yozing, Telegram bot yuborgan kodni kiriting. Telefon backend'dagi `ADMIN_PHONES` da, bot kaliti `TELEGRAM_BOT_TOKEN` da bo'lishi kerak. Telegram o'rnatilgan kompyuterda botni shu sahifadagi havola ochadi.
 
+## Ko'rinish
+
+Rang va shriftlar ilovaniki bilan bir xil: `src/app/theme.css` dagi qiymatlar `mobile/lib/app/theme.dart` dan olingan, birini o'zgartirsangiz ikkinchisini ham o'zgartiring. Shrift fayllari ilovadagi fayllarning `woff2` nusxasi.
+
 ## Tekshirish
 
 ```bash

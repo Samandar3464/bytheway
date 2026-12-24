@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { admin, fakeBackend, pageOf } from '../../test/fakeBackend';
 import { openPanel } from '../../test/openPanel';
@@ -32,6 +32,19 @@ describe('users', () => {
     expect(last?.get('page')).toBe('0');
   });
 
+  it('searches users from any section', async () => {
+    const backend = fakeBackend({
+      'GET /api/v1/me': admin,
+      [`GET ${LIST}`]: () => pageOf([person({})]),
+    });
+    const user = openPanel('/complaints');
+
+    await user.type(await screen.findByRole('searchbox'), 'Bobur{Enter}');
+
+    expect(await screen.findByRole('heading', { name: 'Foydalanuvchilar' })).toBeVisible();
+    expect(backend.sentTo(LIST).at(-1)?.query.get('query')).toBe('Bobur');
+  });
+
   it('unblocks a blocked user', async () => {
     const backend = fakeBackend({
       'GET /api/v1/me': admin,
@@ -43,7 +56,8 @@ describe('users', () => {
     });
     const user = openPanel('/users');
 
-    expect(await screen.findByText(/Spam/)).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /Bobur/ }));
+    expect(screen.getByText('Spam')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Blokdan chiqarish' }));
 
     expect(backend.sentTo(`${LIST}/u1/unblock`)).toHaveLength(1);
@@ -54,9 +68,10 @@ describe('users', () => {
       'GET /api/v1/me': admin,
       [`GET ${LIST}`]: () => pageOf([person({ role: 'ADMIN' })]),
     });
-    openPanel('/users');
+    const user = openPanel('/users');
 
-    expect(await screen.findByText('Administrator')).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: /Bobur/ }));
+    expect(within(screen.getByRole('dialog')).getByText('Administrator')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Bloklash' })).not.toBeInTheDocument();
   });
 });

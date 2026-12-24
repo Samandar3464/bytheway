@@ -1,0 +1,54 @@
+import { useQuery } from '@tanstack/react-query';
+import { NavLink } from 'react-router';
+import { getJson } from '../core/api/client';
+import type { Page } from '../core/api/page';
+import { Icon, type IconName } from '../core/ui/Icon';
+
+const REFRESH_MS = 60_000;
+
+interface Section {
+  to: string;
+  text: string;
+  icon: IconName;
+  /** Administratorni kutayotgan yozuvlar ro'yxati, soni menyuda turadi. */
+  waiting?: string;
+}
+
+const SECTIONS: Section[] = [
+  {
+    to: '/drivers',
+    text: 'Haydovchi arizalari',
+    icon: 'car',
+    waiting: '/api/v1/admin/driver-verifications?status=PENDING',
+  },
+  {
+    to: '/complaints',
+    text: 'Shikoyatlar',
+    icon: 'flag',
+    waiting: '/api/v1/admin/complaints?status=OPEN',
+  },
+  { to: '/users', text: 'Foydalanuvchilar', icon: 'people' },
+];
+
+export function SectionMenu() {
+  return (
+    <nav aria-label="Bo'limlar">
+      {SECTIONS.map(({ to, text, icon, waiting }) => (
+        <NavLink key={to} to={to}>
+          <Icon name={icon} />
+          <span>{text}</span> {waiting && <WaitingCount list={waiting} />}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+/** Son olinmasa, menyu shunchaki sonsiz qoladi: xatoni ro'yxatning o'zi ko'rsatadi. */
+function WaitingCount({ list }: { list: string }) {
+  const { data } = useQuery({
+    queryKey: ['waiting', list],
+    queryFn: () => getJson<Page<unknown>>(`${list}&size=1`),
+    refetchInterval: REFRESH_MS,
+  });
+  return data && data.total > 0 ? <span className="count">{data.total}</span> : null;
+}
