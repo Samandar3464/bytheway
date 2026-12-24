@@ -205,11 +205,19 @@ public class Offer {
         return pricePerPerson;
     }
 
+    public Side proposedBy() {
+        return proposedBy;
+    }
+
     public OfferStatus status() {
         return status;
     }
 
     public Instant expiresAt() {
         return expiresAt;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
     }
 }

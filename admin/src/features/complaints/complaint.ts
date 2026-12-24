@@ -7,6 +7,7 @@ export type ComplaintReason =
 
 export interface Complaint {
   id: string;
+  bookingId: string;
   reason: ComplaintReason;
   comment: string | null;
   status: ComplaintStatus;

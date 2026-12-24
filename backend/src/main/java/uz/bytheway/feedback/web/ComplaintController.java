@@ -51,6 +51,14 @@ class ComplaintController {
         return PageResponse.from(service.list(status, PageRequest.of(page, size)));
     }
 
+    @GetMapping("/api/v1/admin/users/{userId}/complaints")
+    PageResponse<ComplaintView> listAgainst(
+            @PathVariable UUID userId,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return PageResponse.from(service.listAgainst(userId, PageRequest.of(page, size)));
+    }
+
     @PostMapping("/api/v1/admin/complaints/{id}/resolve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void resolve(

@@ -2,6 +2,9 @@ import type { Person } from '../../core/api/page';
 import type { Status } from '../../core/ui/Badge';
 
 export interface User extends Person {
+  birthDate: string | null;
+  photoId: string | null;
+  language: 'UZ' | 'RU';
   role: 'USER' | 'ADMIN';
   status: 'ACTIVE' | 'BLOCKED';
   blockReason: string | null;

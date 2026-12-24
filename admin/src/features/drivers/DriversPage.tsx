@@ -35,8 +35,10 @@ export function DriversPage() {
         emptyText="Bunday ariza yo'q."
         columns={COLUMNS}
         idOf={({ verification }) => verification.id}
-        titleOf={({ driver }) => driver.name}
-        renderDetails={(application) => <ApplicationDetails application={application} />}
+        details={{
+          titleOf: ({ driver }) => driver.name,
+          render: (application) => <ApplicationDetails application={application} />,
+        }}
       />
     </>
   );

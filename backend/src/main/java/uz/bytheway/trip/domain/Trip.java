@@ -162,4 +162,8 @@ public class Trip {
     public TripStatus status() {
         return status;
     }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
 }

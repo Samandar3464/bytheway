@@ -1,10 +1,15 @@
 package uz.bytheway.feedback.infrastructure;
 
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import uz.bytheway.feedback.RatingSummary;
@@ -54,6 +59,39 @@ class JdbcRatings implements Ratings {
                             new RatingSummary(row.getDouble("average"), row.getInt("total")));
                 });
         return summaries;
+    }
+
+    @Override
+    public Page<Rating> findReceived(UUID ratedId, Pageable pageable) {
+        List<Rating> received =
+                jdbc.sql(
+                                """
+                                select booking_id, author_id, rated_id, score, comment, created_at
+                                from ratings where rated_id = :rated
+                                order by created_at desc, booking_id
+                                limit :size offset :offset
+                                """)
+                        .param("rated", ratedId)
+                        .param("size", pageable.getPageSize())
+                        .param("offset", pageable.getOffset())
+                        .query((row, number) ->
+                                new Rating(
+                                        row.getObject("booking_id", UUID.class),
+                                        row.getObject("author_id", UUID.class),
+                                        row.getObject("rated_id", UUID.class),
+                                        row.getInt("score"),
+                                        row.getString("comment"),
+                                        row.getObject("created_at", OffsetDateTime.class)
+                                                .toInstant()))
+                        .list();
+        return PageableExecutionUtils.getPage(received, pageable, () -> countReceived(ratedId));
+    }
+
+    private long countReceived(UUID ratedId) {
+        return jdbc.sql("select count(*) from ratings where rated_id = :rated")
+                .param("rated", ratedId)
+                .query(Long.class)
+                .single();
     }
 
     @Override

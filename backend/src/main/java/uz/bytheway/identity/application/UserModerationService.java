@@ -2,6 +2,7 @@ package uz.bytheway.identity.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.identity.UserBlocked;
+import uz.bytheway.identity.domain.Language;
 import uz.bytheway.identity.domain.RefreshTokenRepository;
 import uz.bytheway.identity.domain.Role;
 import uz.bytheway.identity.domain.User;
@@ -41,6 +43,13 @@ public class UserModerationService {
         return users.search(text.strip(), pageable).map(ModeratedUser::from);
     }
 
+    @Transactional(readOnly = true)
+    public ModeratedUser get(UUID userId) {
+        return users.findById(userId)
+                .map(ModeratedUser::from)
+                .orElseThrow(UserModerationService::notFound);
+    }
+
     @Transactional
     public ModeratedUser block(UUID adminId, UUID userId, String reason) {
         User user = lock(userId);
@@ -58,18 +67,21 @@ public class UserModerationService {
     }
 
     private User lock(UUID userId) {
-        return users.lock(userId)
-                .orElseThrow(() ->
-                        new BusinessException(
-                                BusinessException.Kind.NOT_FOUND,
-                                "USER_NOT_FOUND",
-                                "Foydalanuvchi topilmadi"));
+        return users.lock(userId).orElseThrow(UserModerationService::notFound);
+    }
+
+    private static BusinessException notFound() {
+        return new BusinessException(
+                BusinessException.Kind.NOT_FOUND, "USER_NOT_FOUND", "Foydalanuvchi topilmadi");
     }
 
     public record ModeratedUser(
             UUID id,
             String name,
             String phone,
+            LocalDate birthDate,
+            UUID photoId,
+            Language language,
             Role role,
             UserStatus status,
             String blockReason,
@@ -81,6 +93,9 @@ public class UserModerationService {
                     user.id(),
                     user.fullName(),
                     user.phone(),
+                    user.birthDate(),
+                    user.photoId(),
+                    user.language(),
                     user.role(),
                     user.status(),
                     user.blockReason(),
