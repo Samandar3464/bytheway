@@ -14,7 +14,7 @@ class OffersViewModel extends AsyncNotifier<List<Offer>> {
 
   @override
   Future<List<Offer>> build() =>
-      ref.watch(offerRepositoryProvider).loadOffers();
+      _untilExpiry(ref, ref.watch(offerRepositoryProvider).loadOffers());
 
   Future<void> propose({
     required String tripId,
@@ -66,13 +66,19 @@ final offersProvider =
 final requestOffersProvider = FutureProvider.autoDispose
     .family<List<Offer>, String>((ref, rideRequestId) {
       _keepAnswering(ref);
-      return ref.watch(offerRepositoryProvider).loadOffersOf(rideRequestId);
+      return _untilExpiry(
+        ref,
+        ref.watch(offerRepositoryProvider).loadOffersOf(rideRequestId),
+      );
     });
 
 final tripOffersProvider = FutureProvider.autoDispose
     .family<List<Offer>, String>((ref, tripId) {
       _keepAnswering(ref);
-      return ref.watch(offerRepositoryProvider).loadTripOffers(tripId);
+      return _untilExpiry(
+        ref,
+        ref.watch(offerRepositoryProvider).loadTripOffers(tripId),
+      );
     });
 
 final offerDriverPlaceProvider = FutureProvider.autoDispose
@@ -84,6 +90,27 @@ final offerDriverPlaceProvider = FutureProvider.autoDispose
           .loadDriverPlace(offer.id);
       return DriverNearPickup(driver: driver, pickup: offer.pickup);
     });
+
+/// Telefon soati serverdan oldinda bo'lsa ham so'rov ketma-ket ketavermasin.
+const _shortestWait = Duration(seconds: 5);
+
+/// Ochiq turgan sahifada muddati o'tgan taklifning tugmalari qolib ketmasin:
+/// eng yaqin muddat tugaganda ro'yxat qayta olinadi.
+Future<List<Offer>> _untilExpiry(Ref ref, Future<List<Offer>> request) async {
+  final offers = await request;
+  if (!ref.mounted) return offers;
+  final waits = offers
+      .where((offer) => offer.status == OfferStatus.pending)
+      .map((offer) => offer.expiresAt.difference(DateTime.now()));
+  if (waits.isEmpty) return offers;
+  final nearest = waits.reduce((a, b) => a < b ? a : b);
+  final timer = Timer(
+    nearest < _shortestWait ? _shortestWait : nearest,
+    ref.invalidateSelf,
+  );
+  ref.onDispose(timer.cancel);
+  return offers;
+}
 
 /// Taklifga javob beradigan view model so'rov tugaguncha yo'qolmasin.
 void _keepAnswering(Ref ref) => ref.listen(offersProvider.notifier, (_, _) {});
