@@ -241,5 +241,8 @@
   "noTemplatesHint": "Tez-tez boradigan manzilingizni e'lon sahifasida to'ldirib, \"Shablon qilib saqlash\" tugmasini bosing. Keyingi safar faqat vaqtni tanlaysiz.",
   "publishAgain": "E'lon berish",
   "delete": "O'chirish",
-  "deleteTemplate": "Shablon o'chirilsinmi?"
+  "deleteTemplate": "Shablon o'chirilsinmi?",
+  "placeNameLoading": "Joy nomi aniqlanmoqda…",
+  "placeWithoutName": "Xaritada belgilangan joy",
+  "streetNamesSource": "Ko'cha nomlari: © OpenStreetMap"
 }

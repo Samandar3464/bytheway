@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../map/geo_point.dart';
+import '../map/place_name.dart';
 import 'app_card.dart';
 import 'button_styles.dart';
 import 'dialog_buttons.dart';
@@ -11,6 +14,8 @@ import 'price_tag.dart';
 class TemplateCard extends StatelessWidget {
   const TemplateCard({
     required this.name,
+    required this.from,
+    required this.to,
     required this.details,
     required this.pricePerPerson,
     required this.onPublish,
@@ -19,6 +24,8 @@ class TemplateCard extends StatelessWidget {
   });
 
   final String name;
+  final GeoPoint from;
+  final GeoPoint to;
   final String details;
   final int pricePerPerson;
   final VoidCallback onPublish;
@@ -47,6 +54,8 @@ class TemplateCard extends StatelessWidget {
           price: PriceTag(pricePerPerson),
           details: [Text(details)],
         ),
+        _Place(icon: Icons.trip_origin, point: from),
+        _Place(icon: Icons.place_outlined, point: to),
         CardFooter(
           children: [
             OutlinedButton(
@@ -64,6 +73,22 @@ class TemplateCard extends StatelessWidget {
       ],
     );
   }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({required this.icon, required this.point});
+
+  final IconData icon;
+  final GeoPoint point;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: AppSpacing.small,
+    children: [
+      Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+      Expanded(child: PlaceName(point)),
+    ],
+  );
 }
 
 class _DeleteDialog extends StatelessWidget {

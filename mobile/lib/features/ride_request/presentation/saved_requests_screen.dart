@@ -33,6 +33,8 @@ class SavedRequestsScreen extends ConsumerWidget {
             for (final template in templates)
               TemplateCard(
                 name: template.name,
+                from: template.pickup,
+                to: template.dropoff,
                 details: l10n.peopleCount(template.partySize),
                 pricePerPerson: template.pricePerPerson,
                 // E'londan keyin orqaga qaytilsa, ro'yxat emas, bosh sahifa ochiladi.

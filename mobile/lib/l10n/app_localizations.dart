@@ -1426,6 +1426,24 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Shablon o\'chirilsinmi?'**
   String get deleteTemplate;
+
+  /// No description provided for @placeNameLoading.
+  ///
+  /// In uz, this message translates to:
+  /// **'Joy nomi aniqlanmoqda…'**
+  String get placeNameLoading;
+
+  /// No description provided for @placeWithoutName.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xaritada belgilangan joy'**
+  String get placeWithoutName;
+
+  /// No description provided for @streetNamesSource.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ko\'cha nomlari: © OpenStreetMap'**
+  String get streetNamesSource;
 }
 
 class _AppLocalizationsDelegate

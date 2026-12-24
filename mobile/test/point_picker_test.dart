@@ -41,7 +41,32 @@ void main() {
     expect(app.map.camera!.target, _here);
     await tapText(tester, 'Shu joyni tanlash');
 
-    expect(find.text('41.3512, 69.2101'), findsOneWidget);
+    expect(find.text("41.3512-ko'cha"), findsOneWidget);
+  });
+
+  testWidgets('names the place under the pin while the map moves', (
+    tester,
+  ) async {
+    app.map.next = _here;
+    await openMap(tester, 'Qayerga');
+    await tapText(tester, 'xaritani surish');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text("41.3512-ko'cha"), findsOneWidget);
+  });
+
+  testWidgets('place without a street name never shows coordinates', (
+    tester,
+  ) async {
+    app.map.next = _here;
+    app.backend.on('POST', placeNamesPath, (_) => (200, {'name': null}));
+    await openMap(tester, 'Qayerga');
+    await tapText(tester, 'xaritani surish');
+    await tapText(tester, 'Shu joyni tanlash');
+
+    expect(find.text('Xaritada belgilangan joy'), findsOneWidget);
+    expect(find.textContaining('41.35'), findsNothing);
   });
 
   testWidgets('pickup map opens at the current place', (tester) async {
@@ -60,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Shu joyni tanlash');
 
-    expect(find.text('41.3000, 69.2000'), findsOneWidget);
+    expect(find.text("41.3-ko'cha"), findsOneWidget);
   });
 
   testWidgets('asks for access only when the button is pressed', (

@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import uz.bytheway.ApiClient;
 import uz.bytheway.ApiClient.Session;
 import uz.bytheway.IntegrationTest;
+import uz.bytheway.StraightRoads;
 
 @IntegrationTest
 class TripApiTest {
@@ -138,6 +139,15 @@ class TripApiTest {
                 .andExpect(jsonPath("$.code").value("SAVED_ROUTE_NOT_FOUND"));
         api.delete(driver, SAVED_ROUTES + "/" + id).andExpect(status().isNoContent());
         api.get(driver, SAVED_ROUTES).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void namesThePointOnTheMap() throws Exception {
+        api.post(driver, "/api/v1/place-names", "{\"lat\":41.3,\"lon\":69.2}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(StraightRoads.STREET));
+        api.post(driver, "/api/v1/place-names", "{\"lat\":41.3}")
+                .andExpect(status().isBadRequest());
     }
 
     private static Instant inOneHour() {

@@ -778,4 +778,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteTemplate => 'Удалить шаблон?';
+
+  @override
+  String get placeNameLoading => 'Определяем место…';
+
+  @override
+  String get placeWithoutName => 'Место на карте';
+
+  @override
+  String get streetNamesSource => 'Названия улиц: © OpenStreetMap';
 }

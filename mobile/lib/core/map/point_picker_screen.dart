@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,7 @@ import 'map_camera.dart';
 import 'map_usage.dart';
 import 'navigator_link.dart';
 import 'open_in_maps_button.dart';
+import 'place_name.dart';
 
 /// Xarita suriladi, o'rtadagi belgi tanlanadigan joyni ko'rsatadi.
 class PointPickerScreen extends ConsumerStatefulWidget {
@@ -44,8 +47,13 @@ class PointPickerScreen extends ConsumerStatefulWidget {
 }
 
 class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
+  /// Xarita surilayotganda har kadrda nom so'ralmasin.
+  static const _pauseBeforeNaming = Duration(milliseconds: 400);
+
   final _camera = MapCamera();
   late GeoPoint _center = widget.initial;
+  late GeoPoint _named = widget.initial;
+  Timer? _naming;
   bool _isLocating = false;
   bool _isMapTouched = false;
 
@@ -57,6 +65,7 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
 
   @override
   void dispose() {
+    _naming?.cancel();
     _camera.dispose();
     super.dispose();
   }
@@ -85,8 +94,14 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
     );
   }
 
-  void _moveTo(GeoPoint point) {
+  void _onCenterChanged(GeoPoint point) {
     _center = point;
+    _naming?.cancel();
+    _naming = Timer(_pauseBeforeNaming, () => setState(() => _named = _center));
+  }
+
+  void _moveTo(GeoPoint point) {
+    _onCenterChanged(point);
     _camera.moveTo(point);
   }
 
@@ -105,7 +120,7 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
                   builder: (map) => map.centerPicker(
                     initial: widget.initial,
                     camera: _camera,
-                    onCenterChanged: (point) => _center = point,
+                    onCenterChanged: _onCenterChanged,
                   ),
                 ),
               ),
@@ -138,6 +153,7 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.small,
               children: [
+                _ChosenPlace(point: _named),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, _center),
                   child: Text(AppLocalizations.of(context).choosePoint),
@@ -150,6 +166,30 @@ class _PointPickerScreenState extends ConsumerState<PointPickerScreen> {
       ],
     ),
   );
+}
+
+class _ChosenPlace extends StatelessWidget {
+  const _ChosenPlace({required this.point});
+
+  final GeoPoint point;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PlaceName(point, style: theme.textTheme.titleMedium),
+        // OpenStreetMap litsenziyasi manbani ko'rsatishni so'raydi.
+        Text(
+          AppLocalizations.of(context).streetNamesSource,
+          style: theme.textTheme.labelSmall!.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Doira tagidagi nuqta aynan xarita markazida, ya'ni tanlanadigan joyda.
