@@ -33,6 +33,14 @@ public class DriverRadius {
         return toMeters(km);
     }
 
+    /** Administrator chegarani o'zgartirsa, ilovadagi maydon ham shunga moslashadi. */
+    public Limits limits() {
+        return new Limits(
+                settings.number(Setting.DRIVER_RADIUS_MIN_KM),
+                settings.number(Setting.DRIVER_RADIUS_MAX_KM),
+                settings.number(Setting.DRIVER_RADIUS_DEFAULT_KM));
+    }
+
     public int maxMeters() {
         return toMeters(settings.number(Setting.DRIVER_RADIUS_MAX_KM));
     }
@@ -44,4 +52,6 @@ public class DriverRadius {
     static double toKm(int meters) {
         return (double) meters / METERS_IN_KM;
     }
+
+    public record Limits(double minKm, double maxKm, double defaultKm) {}
 }

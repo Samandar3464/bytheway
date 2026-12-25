@@ -57,6 +57,10 @@ class TripApiTest {
     void changedRadiusLimitWorksWithoutRestart() throws Exception {
         setMaxRadius(12);
         try {
+            api.get(driver, "/api/v1/driver-radius")
+                    .andExpect(jsonPath("$.minKm").value(0.5))
+                    .andExpect(jsonPath("$.maxKm").value(12.0))
+                    .andExpect(jsonPath("$.defaultKm").value(1.0));
             api.post(driver, TRIPS, trip("3", "11", "15000", inOneHour()))
                     .andExpect(status().isCreated());
         } finally {

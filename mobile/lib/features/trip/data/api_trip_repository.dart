@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/map/geo_point.dart';
 import '../../../core/network/api_client.dart';
 import '../domain/passenger_match.dart';
+import '../domain/radius_limits.dart';
 import '../domain/saved_route.dart';
 import '../domain/trip.dart';
 import '../domain/trip_repository.dart';
@@ -20,6 +21,10 @@ class ApiTripRepository implements TripRepository {
 
   @override
   Future<List<Trip>> loadTrips() => _api.getPage(_trips, Trip.fromJson);
+
+  @override
+  Future<RadiusLimits> loadRadiusLimits() async =>
+      RadiusLimits.fromJson(await _api.get('/api/v1/driver-radius'));
 
   @override
   Future<void> publish(NewTrip trip) => _api.post(_trips, {

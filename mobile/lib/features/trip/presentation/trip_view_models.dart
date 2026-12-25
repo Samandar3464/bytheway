@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/api_trip_repository.dart';
 import '../domain/passenger_match.dart';
+import '../domain/radius_limits.dart';
 import '../domain/saved_route.dart';
 import '../domain/trip.dart';
 
@@ -34,6 +35,10 @@ final tripsProvider =
     AsyncNotifierProvider.autoDispose<TripsViewModel, List<Trip>>(
       TripsViewModel.new,
     );
+
+final radiusLimitsProvider = FutureProvider.autoDispose<RadiusLimits>(
+  (ref) => ref.watch(tripRepositoryProvider).loadRadiusLimits(),
+);
 
 final passengersProvider = FutureProvider.autoDispose
     .family<List<PassengerMatch>, String>(
