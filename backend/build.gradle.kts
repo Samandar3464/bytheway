@@ -28,6 +28,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-websocket") // ochiq ilovaga yangilik yetkazadi
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
+    implementation("org.springframework.modulith:spring-modulith-starter-jdbc") // hodisa qayta yonishda yo'qolmaydi
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
     implementation("net.coobird:thumbnailator:0.4.21") // profil rasmini EXIF burilishi bilan kichraytiradi
     runtimeOnly("org.postgresql:postgresql")
