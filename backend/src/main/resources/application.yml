@@ -11,6 +11,13 @@ spring:
     hibernate.ddl-auto: validate
   # Aks holda har ishga tushishda Liquibase serveriga foydalanish statistikasi yuboriladi
   liquibase.analytics-enabled: false
+  modulith.events:
+    completion-mode: delete
+    # Shuncha vaqtda tugamagan xabar server o'chishida qolib ketgan, uni UnfinishedEvents qayta yuboradi
+    staleness: { published: 2m, processing: 2m, resubmitted: 2m }
+    resubmission.abandon-after-attempts: 3
+  # O'chayotgan server boshlangan xabarlarni yuborib ulguradi
+  task.execution.shutdown: { await-termination: true, await-termination-period: 10s }
   # Tarjimasi yo'q til serverning tiliga emas, o'zbekchaga tushadi
   messages.fallback-to-system-locale: false
   servlet.multipart:

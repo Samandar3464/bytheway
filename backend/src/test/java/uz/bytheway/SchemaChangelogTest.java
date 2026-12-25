@@ -23,7 +23,7 @@ class SchemaChangelogTest {
         // Liquibase'dan oldingi bazada faqat dastlabki uch fayl jadvallari bor edi
         jdbc.sql("alter table saved_routes drop column seats").update();
         jdbc.sql(
-                        "drop table map_places, map_places_source, admin_actions, saved_requests, map_openings, map_usage_alerts, app_settings, request_counts, login_requests, push_devices, complaints, ratings, trip_positions, bookings,"
+                        "drop table event_publication, map_places, map_places_source, admin_actions, saved_requests, map_openings, map_usage_alerts, app_settings, request_counts, login_requests, push_devices, complaints, ratings, trip_positions, bookings,"
                                 + " offers, databasechangelog")
                 .update();
         // users jadvali photos ga bog'langan, shuning uchun u oxirida o'chadi
@@ -50,6 +50,7 @@ class SchemaChangelogTest {
                         "MARK_RAN",
                         "MARK_RAN",
                         "MARK_RAN",
+                        "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",
