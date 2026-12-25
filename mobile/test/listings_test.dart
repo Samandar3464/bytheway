@@ -96,9 +96,33 @@ void main() {
       });
     await app.open(tester);
     await tapText(tester, 'Bekor qilish');
+    expect(app.backend.count('$rideRequestsPath/r1/cancel'), 0);
+    await tapText(tester, 'Ha, bekor qilish');
 
     expect(find.textContaining('Bekor qilingan'), findsOneWidget);
     expect(find.text('Bekor qilish'), findsNothing);
+  });
+
+  testWidgets('driver cancels a trip only after confirmation', (tester) async {
+    app.backend
+      ..on('GET', verificationPath, (_) => (200, verificationJson('APPROVED')))
+      ..onPage(tripsPath, [tripJson()])
+      ..on('POST', '$tripsPath/t1/cancel', (_) {
+        app.backend.onPage(tripsPath, [tripJson(status: 'CANCELLED')]);
+        return (200, tripJson(status: 'CANCELLED'));
+      });
+    await app.open(tester);
+    await openDriverHome(tester);
+
+    await tapText(tester, 'Bekor qilish');
+    expect(find.textContaining('kelishuvi ham bekor'), findsOneWidget);
+    await tapText(tester, 'Orqaga');
+    expect(app.backend.count('$tripsPath/t1/cancel'), 0);
+
+    await tapText(tester, 'Bekor qilish');
+    await tapText(tester, 'Ha, bekor qilish');
+    expect(app.backend.count('$tripsPath/t1/cancel'), 1);
+    expect(find.text('Bekor qilingan'), findsOneWidget);
   });
 
   testWidgets('passenger sees own route on the card and on the map', (

@@ -74,6 +74,23 @@ void main() {
     expect(container.read(sessionProvider).value, isNull);
   });
 
+  test('logout during renewal is not undone', () async {
+    final api = container.read(apiClientProvider);
+    await container.read(sessionProvider.future);
+    backend.on('POST', '/api/v1/auth/logout', (_) => (204, {}));
+    late Future<void> logout;
+    backend.on('POST', refreshPath, (_) {
+      logout = container.read(sessionProvider.notifier).end();
+      return (200, sessionJson(++issued));
+    });
+
+    await expectLater(api.get('/data'), throwsA(isA<ApiException>()));
+    await logout;
+
+    expect(store.token, isNull);
+    expect(container.read(sessionProvider).value, isNull);
+  });
+
   test('keeps session when there is no network', () async {
     backend.offline = true;
 

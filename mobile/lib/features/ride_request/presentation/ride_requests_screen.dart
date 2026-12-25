@@ -10,6 +10,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/button_row.dart';
 import '../../../core/widgets/button_styles.dart';
+import '../../../core/widgets/confirm_cancel.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/one_line_text.dart';
@@ -87,6 +88,13 @@ class _RequestCard extends ConsumerWidget {
   final RideRequest request;
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await confirmCancel(
+      context,
+      question: l10n.cancelRequestQuestion,
+      hint: l10n.cancelRequestHint,
+    );
+    if (!confirmed || !context.mounted) return;
     try {
       await ref.read(rideRequestsProvider.notifier).cancel(request.id);
     } on Exception catch (error) {

@@ -316,6 +316,48 @@ void main() {
       expect(find.text('Haydovchi yetib keldi'), findsNothing);
     });
 
+    testWidgets('sees the driver when the phone clock is ahead', (
+      tester,
+    ) async {
+      final serverTime = DateTime.now().subtract(const Duration(minutes: 10));
+      app.backend
+        ..clock = serverTime
+        ..on(
+          'GET',
+          '$bookingsPath/b1/approach',
+          (_) => (200, approachJson(updatedAt: serverTime)),
+        );
+      await openBooking(tester);
+
+      expect(find.textContaining('aloqa uzilgan'), findsNothing);
+      expect(find.textContaining('2,2 km uzoqda'), findsOneWidget);
+    });
+
+    testWidgets('is not told the driver has not left when it is unknown', (
+      tester,
+    ) async {
+      app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (500, {'code': 'INTERNAL_ERROR'}),
+      );
+      await openBooking(tester);
+      expect(
+        find.text("Haydovchi joyini hozir bilib bo'lmadi"),
+        findsOneWidget,
+      );
+      expect(find.text("Haydovchi hali yo'lga chiqmagan"), findsNothing);
+
+      app.backend.on(
+        'GET',
+        '$bookingsPath/b1/approach',
+        (_) => (200, approachJson()),
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2,2 km uzoqda'), findsOneWidget);
+    });
+
     testWidgets('is told when the driver is silent', (tester) async {
       app.backend.on(
         'GET',

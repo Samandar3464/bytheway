@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -6,16 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../session/session_controller.dart';
 import 'api_exception.dart';
 import 'http_client.dart';
+import 'server_clock.dart';
 
 /// Himoyalangan so'rovlar: tokenni qo'yadi, eskirsa yangilab, bir marta
 /// qayta yuboradi.
 class ApiClient {
-  const ApiClient(this._dio, this._session);
+  const ApiClient(this._dio, this._session, this._clock);
 
   static const _pageSize = 50;
 
   final Dio _dio;
   final SessionController Function() _session;
+  final ServerClock _clock;
 
   Future<Map<String, dynamic>> get(String path) => _sendJson('GET', path);
 
@@ -117,6 +120,7 @@ class ApiClient {
           headers: {'Authorization': 'Bearer $token'},
         ),
       );
+      _clock.sync(response.headers.value(HttpHeaders.dateHeader));
       return response.data;
     } on DioException catch (error) {
       throw ApiException.from(error);
@@ -128,5 +132,6 @@ final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(
     ref.watch(publicHttpClientProvider),
     () => ref.read(sessionProvider.notifier),
+    ref.watch(serverClockProvider),
   ),
 );

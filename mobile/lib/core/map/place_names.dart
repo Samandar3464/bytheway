@@ -11,7 +11,9 @@ final placeNameProvider = FutureProvider.autoDispose.family<String?, GeoPoint>((
   final place = await ref
       .watch(apiClientProvider)
       .post('/api/v1/place-names', point.toJson());
-  // Manzil o'zgarmaydi, ro'yxatga qaytilganda qayta so'ralmaydi.
-  ref.keepAlive();
-  return place['name'] as String?;
+  final name = place['name'] as String?;
+  // Manzil o'zgarmaydi, ro'yxatga qaytilganda qayta so'ralmaydi. Nomsiz javob
+  // esa saqlanmaydi: server nomni vaqtincha topolmagan bo'lishi mumkin.
+  if (name != null) ref.keepAlive();
+  return name;
 });

@@ -192,6 +192,9 @@ class FakeBackend implements HttpClientAdapter {
   };
   bool offline = false;
 
+  /// Berilsa, javobda server soati ham keladi.
+  DateTime? clock;
+
   void on(String method, String path, Reply Function(RequestOptions) reply) =>
       _replies['$method $path'] = reply;
 
@@ -237,6 +240,8 @@ class FakeBackend implements HttpClientAdapter {
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
+        if (clock case final clock?)
+          HttpHeaders.dateHeader: [HttpDate.format(clock)],
       },
     );
   }

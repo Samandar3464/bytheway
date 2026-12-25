@@ -338,6 +338,20 @@ class AppLocalizationsUz extends AppLocalizations {
   String get cancelBookingHint => 'Uni qaytarib bo\'lmaydi';
 
   @override
+  String get cancelTripQuestion => 'Safar bekor qilinsinmi?';
+
+  @override
+  String get cancelTripHint =>
+      'Kelishilgan yo\'lovchilar bo\'lsa, ularning kelishuvi ham bekor bo\'ladi. Uni qaytarib bo\'lmaydi';
+
+  @override
+  String get cancelRequestQuestion => 'E\'lon bekor qilinsinmi?';
+
+  @override
+  String get cancelRequestHint =>
+      'Unga kelgan takliflar ham yopiladi. Uni qaytarib bo\'lmaydi';
+
+  @override
   String get confirmCancel => 'Ha, bekor qilish';
 
   @override
@@ -438,6 +452,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get driverNotStarted => 'Haydovchi hali yo\'lga chiqmagan';
+
+  @override
+  String get driverPlaceLoading => 'Haydovchi joyi aniqlanmoqda…';
+
+  @override
+  String get driverPlaceUnknown => 'Haydovchi joyini hozir bilib bo\'lmadi';
 
   @override
   String driverApproaching(double km, int minutes) {

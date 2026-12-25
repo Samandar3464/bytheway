@@ -6,6 +6,7 @@ import '../../../app/theme.dart';
 import '../../../core/map/live_car.dart';
 import '../../../core/map/live_car_map.dart';
 import '../../../core/map/place_name.dart';
+import '../../../core/network/server_clock.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/icon_line.dart';
@@ -75,15 +76,16 @@ class DriverPlaceScreen extends ConsumerWidget {
   };
 }
 
-class _Legend extends StatelessWidget {
+class _Legend extends ConsumerWidget {
   const _Legend({required this.driver, required this.canSendRequest});
 
   final DriverPlace driver;
   final bool canSendRequest;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final now = ref.watch(serverClockProvider).now();
     final colors = Theme.of(context).colorScheme;
     final updatedAt = driver.updatedAt;
     return ColoredBox(
@@ -103,9 +105,8 @@ class _Legend extends StatelessWidget {
               icon: Icons.directions_car_outlined,
               text: switch (updatedAt) {
                 null => l10n.driverStartsHere(formatTime(driver.departAt)),
-                final time when isCarSignalLost(time) => l10n.driverSignalLost(
-                  formatTime(time),
-                ),
+                final time when isCarSignalLost(time, now) =>
+                  l10n.driverSignalLost(formatTime(time)),
                 final time => l10n.driverIsHere(formatTime(time)),
               },
             ),
