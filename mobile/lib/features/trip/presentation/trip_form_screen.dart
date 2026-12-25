@@ -10,12 +10,14 @@ import '../../../core/map/point_field.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/count_field.dart';
 import '../../../core/widgets/departure_field.dart';
+import '../../../core/widgets/error_text.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/price_field.dart';
 import '../../../core/widgets/template_chips.dart';
 import '../../../core/widgets/template_name_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../driver/presentation/driver_view_model.dart';
+import '../domain/radius_limits.dart';
 import '../domain/saved_route.dart';
 import '../domain/trip.dart';
 import 'trip_view_models.dart';
@@ -39,7 +41,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   GeoPoint? _end;
   DateTime _departAt = DateTime.now().add(_timeToGetReady);
   int _seats = 1;
-  double _radiusKm = _RadiusField.initial;
+
+  /// Tanlanmaguncha `null`, unda administrator belgilagan odatdagisi olinadi.
+  double? _radiusKm;
   bool _submitting = false;
 
   @override
@@ -67,7 +71,10 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
 
   int get _vehicleSeats => ref.read(driverProvider).value?.vehicle.seats ?? 1;
 
-  Future<void> _publish() => _submit(() async {
+  double _radiusIn(RadiusLimits limits) =>
+      limits.within(_radiusKm ?? limits.defaultKm);
+
+  Future<void> _publish(RadiusLimits limits) => _submit(() async {
     await ref
         .read(tripsProvider.notifier)
         .publish(
@@ -76,14 +83,14 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             end: _end!,
             departAt: _departAt,
             seats: _seatsIn(_vehicleSeats),
-            radiusKm: _radiusKm,
+            radiusKm: _radiusIn(limits),
             pricePerPerson: int.parse(_price.text),
           ),
         );
     if (mounted) Navigator.pop(context);
   });
 
-  Future<void> _saveRoute() => _submit(() async {
+  Future<void> _saveRoute(RadiusLimits limits) => _submit(() async {
     final name = await showTemplateNameDialog(context);
     if (name == null) return;
     await ref
@@ -93,7 +100,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             name: name,
             start: _start!,
             end: _end!,
-            radiusKm: _radiusKm,
+            radiusKm: _radiusIn(limits),
             seats: _seatsIn(_vehicleSeats),
             pricePerPerson: int.parse(_price.text),
           ),
@@ -117,6 +124,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vehicleSeats = ref.watch(driverProvider).value?.vehicle.seats ?? 1;
+    final radiusLimits = ref.watch(radiusLimitsProvider);
+    final limits = radiusLimits.value;
+    final canSubmit = !_submitting && limits != null;
     // Ro'yxat formani ochiq tutish uchun kuzatiladi, xatosi formaga xalal bermaydi.
     ref.watch(tripsProvider);
     return Scaffold(
@@ -169,17 +179,24 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                     ),
                   ],
                 ),
-                _RadiusField(
-                  value: _radiusKm,
-                  onChanged: (radius) => setState(() => _radiusKm = radius),
-                ),
+                if (limits != null)
+                  _RadiusField(
+                    limits: limits,
+                    value: _radiusIn(limits),
+                    onChanged: (radius) => setState(() => _radiusKm = radius),
+                  )
+                else
+                  _RadiusPending(
+                    error: radiusLimits.error,
+                    onRetry: () => ref.invalidate(radiusLimitsProvider),
+                  ),
                 PriceField(controller: _price),
                 FilledButton(
-                  onPressed: _submitting ? null : _publish,
+                  onPressed: canSubmit ? () => _publish(limits) : null,
                   child: Text(l10n.publish),
                 ),
                 TextButton(
-                  onPressed: _submitting ? null : _saveRoute,
+                  onPressed: canSubmit ? () => _saveRoute(limits) : null,
                   child: Text(l10n.saveTemplate),
                 ),
               ],
@@ -191,16 +208,37 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   }
 }
 
-/// Chegaralar serverdagi `app.trip` sozlamasi bilan bir xil, u yerda ham
-/// tekshiriladi.
+/// Chegaralar kelguncha radius o'rnida turadi: ularsiz e'lon berib bo'lmaydi.
+class _RadiusPending extends StatelessWidget {
+  const _RadiusPending({required this.error, required this.onRetry});
+
+  final Object? error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppCard(
+      children: [
+        Text(l10n.radius, style: Theme.of(context).textTheme.labelMedium),
+        if (error case final error?) ...[
+          Text(errorText(l10n, error)),
+          OutlinedButton(onPressed: onRetry, child: Text(l10n.retry)),
+        ] else
+          const LinearProgressIndicator(),
+      ],
+    );
+  }
+}
+
 class _RadiusField extends StatelessWidget {
-  const _RadiusField({required this.value, required this.onChanged});
+  const _RadiusField({
+    required this.limits,
+    required this.value,
+    required this.onChanged,
+  });
 
-  static const initial = 1.0;
-  static const _min = 0.5;
-  static const _max = 10.0;
-  static const _step = 0.5;
-
+  final RadiusLimits limits;
   final double value;
   final ValueChanged<double> onChanged;
 
@@ -224,11 +262,10 @@ class _RadiusField extends StatelessWidget {
         ),
         Slider(
           value: value,
-          min: _min,
-          max: _max,
-          divisions: (_max - _min) ~/ _step,
-          label: l10n.radiusValue(value),
-          onChanged: onChanged,
+          min: limits.minKm,
+          max: limits.maxKm,
+          semanticFormatterCallback: l10n.radiusValue,
+          onChanged: (km) => onChanged(limits.snap(km)),
         ),
         Text(
           l10n.radiusHint,

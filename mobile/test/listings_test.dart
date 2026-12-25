@@ -208,6 +208,39 @@ void main() {
     expect(sent, containsPair('start', {'lat': 41.30, 'lon': 69.20}));
   });
 
+  testWidgets('radius follows the limits set by administrator', (tester) async {
+    app.backend
+      ..on('GET', driverRadiusPath, (_) => (200, radiusLimitsJson(maxKm: 1.5)))
+      ..onPage(savedRoutesPath, [savedRouteJson()])
+      ..on('POST', tripsPath, (_) => (201, tripJson()));
+    await openTripForm(tester);
+    expect(tester.widget<Slider>(find.byType(Slider)).max, 1.5);
+
+    // Shablonda 2 km, chegara esa undan keyin 1,5 km ga tushirilgan.
+    await tapText(tester, 'Ishga');
+    await tapText(tester, "E'lon qilish");
+
+    expect(app.backend.sentTo(tripsPath), containsPair('radiusKm', 1.5));
+  });
+
+  testWidgets('driver cannot publish until radius limits are loaded', (
+    tester,
+  ) async {
+    app.backend.on(
+      'GET',
+      driverRadiusPath,
+      (_) => (503, {'code': 'UNAVAILABLE'}),
+    );
+    await openTripForm(tester);
+    final publish = find.widgetWithText(FilledButton, "E'lon qilish");
+    expect(tester.widget<FilledButton>(publish).onPressed, isNull);
+
+    app.backend.on('GET', driverRadiusPath, (_) => (200, radiusLimitsJson()));
+    await tapText(tester, 'Qayta urinish');
+
+    expect(tester.widget<FilledButton>(publish).onPressed, isNotNull);
+  });
+
   testWidgets('driver publishes again from the templates list', (tester) async {
     app.backend
       ..onPage(savedRoutesPath, [savedRouteJson(seats: 8)])

@@ -25,6 +25,7 @@ const offersPath = '/api/v1/offers';
 const bookingsPath = '/api/v1/bookings';
 const givenRatingsPath = '/api/v1/ratings/given?bookingIds=b1';
 const pushDevicesPath = '/api/v1/push-devices';
+const driverRadiusPath = '/api/v1/driver-radius';
 const savedRoutesPath = '/api/v1/saved-routes';
 const savedRequestsPath = '/api/v1/saved-requests';
 
@@ -44,6 +45,7 @@ class AppHarness {
     )
     ..onPage(rideRequestsPath, [])
     ..onPage(tripsPath, [])
+    ..on('GET', driverRadiusPath, (_) => (200, radiusLimitsJson()))
     ..onPage(savedRoutesPath, [])
     ..onPage(savedRequestsPath, [])
     ..onPage(offersPath, [])

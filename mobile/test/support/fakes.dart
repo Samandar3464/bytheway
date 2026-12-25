@@ -313,6 +313,12 @@ Map<String, Object?> tripJson({String status = 'PLANNED'}) => {
   'distanceMeters': 9000,
 };
 
+Map<String, Object?> radiusLimitsJson({double maxKm = 10}) => {
+  'minKm': 0.5,
+  'maxKm': maxKm,
+  'defaultKm': 1.0,
+};
+
 Map<String, Object?> savedRouteJson({int seats = 2}) => {
   'id': 's1',
   'name': 'Ishga',
