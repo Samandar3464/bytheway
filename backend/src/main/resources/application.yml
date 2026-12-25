@@ -33,6 +33,9 @@ app:
     listing: { count: 20, per: 1h }
     offer: { count: 60, per: 1h }
     photo: { count: 20, per: 1h }
+    search: { count: 60, per: 1m }
+    place-name: { count: 300, per: 1m } # ro'yxat ochilganda har kartaga ikkitadan so'raladi
+    document: { count: 10, per: 1h }
   auth:
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m

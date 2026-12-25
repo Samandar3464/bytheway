@@ -22,6 +22,7 @@ import uz.bytheway.driver.application.DriverVerificationService;
 import uz.bytheway.driver.application.VerificationView;
 import uz.bytheway.driver.domain.VehicleDetails;
 import uz.bytheway.shared.web.CurrentUserId;
+import uz.bytheway.shared.web.RequestLimit;
 
 @RestController
 @RequestMapping("/api/v1/driver/verification")
@@ -33,6 +34,7 @@ class DriverVerificationController {
         this.service = service;
     }
 
+    @RequestLimit(RequestLimit.Action.DOCUMENT)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     VerificationView submit(

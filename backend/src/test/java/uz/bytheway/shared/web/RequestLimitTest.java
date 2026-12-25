@@ -24,6 +24,7 @@ class RequestLimitTest {
 
     private static final String LOGIN_REQUESTS = "/api/v1/auth/login-requests";
     private static final String RIDE_REQUESTS = "/api/v1/ride-requests";
+    private static final String PLACE_NAMES = "/api/v1/place-names";
     private static final String INVALID = "{}";
     private static final Instant NOON = Instant.parse("2026-12-23T12:00:00Z");
     private static final RequestLimitProperties.Limit TWO_PER_HOUR =
@@ -55,6 +56,33 @@ class RequestLimitTest {
         api.post(busy, RIDE_REQUESTS, INVALID).andExpect(status().isTooManyRequests());
         api.post(api.loginNewUser(), RIDE_REQUESTS, INVALID).andExpect(status().isBadRequest());
         api.get(busy, RIDE_REQUESTS).andExpect(status().isOk());
+    }
+
+    @Test
+    void limitsHeavyRequestsPerPerson() throws Exception {
+        Session busy = api.loginNewUser();
+        String matches = "/api/v1/trips/" + UUID.randomUUID() + "/matches";
+        for (int attempt = 0; attempt < limits.search().count(); attempt++) {
+            api.get(busy, matches).andExpect(status().isNotFound());
+        }
+        for (int attempt = 0; attempt < limits.placeName().count(); attempt++) {
+            api.post(busy, PLACE_NAMES, INVALID).andExpect(status().isBadRequest());
+        }
+
+        api.get(busy, matches).andExpect(status().isTooManyRequests());
+        api.post(busy, PLACE_NAMES, INVALID).andExpect(status().isTooManyRequests());
+        api.get(api.loginNewUser(), matches).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void limitsDriverApplications() throws Exception {
+        Session applicant = api.loginNewUser();
+        for (int attempt = 0; attempt < limits.document().count(); attempt++) {
+            api.reviewDriver(api.applyAsDriver(applicant), "reject", "{\"reason\":\"Rasm xira\"}")
+                    .andExpect(status().isOk());
+        }
+
+        api.sendDriverApplication(applicant).andExpect(status().isTooManyRequests());
     }
 
     @Test

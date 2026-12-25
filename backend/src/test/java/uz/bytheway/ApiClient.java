@@ -95,21 +95,20 @@ public class ApiClient {
 
     /** Haydovchi arizasini yuborib, uning ID'sini qaytaradi. */
     public String applyAsDriver(Session driver) throws Exception {
+        return idOf(sendDriverApplication(driver));
+    }
+
+    public ResultActions sendDriverApplication(Session driver) throws Exception {
         byte[] image = HexFormat.of().parseHex("ffd8ffe000104a46494600");
-        String verification =
-                mvc.perform(
-                                MockMvcRequestBuilders.multipart("/api/v1/driver/verification")
-                                        .file(new MockMultipartFile("driverLicense", image))
-                                        .file(new MockMultipartFile("vehicleRegistration", image))
-                                        .param("model", "Cobalt")
-                                        .param("plate", "01A123BC")
-                                        .param("color", "Oq")
-                                        .param("seats", "4")
-                                        .header(HttpHeaders.AUTHORIZATION, driver.authorization()))
-                        .andReturn()
-                        .getResponse()
-                        .getContentAsString();
-        return JsonPath.read(verification, "$.id");
+        return mvc.perform(
+                MockMvcRequestBuilders.multipart("/api/v1/driver/verification")
+                        .file(new MockMultipartFile("driverLicense", image))
+                        .file(new MockMultipartFile("vehicleRegistration", image))
+                        .param("model", "Cobalt")
+                        .param("plate", "01A123BC")
+                        .param("color", "Oq")
+                        .param("seats", "4")
+                        .header(HttpHeaders.AUTHORIZATION, driver.authorization()));
     }
 
     public ResultActions reviewDriver(String verificationId, String decision, String body)

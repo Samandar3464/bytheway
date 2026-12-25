@@ -2,9 +2,9 @@
 
 **Holat:** qabul qilingan, 2026-12-23.
 
-**Qaror:** kirish, e'lon va taklif so'rovlari `@RequestLimit` belgisi bilan cheklanadi. Hisob PostgreSQL'dagi `request_counts` jadvalida: har odam va amal uchun bitta qator, bitta `insert ... on conflict` buyrug'i. Kirgan odam ID'si, kirmagan odam tarmoq manzili bo'yicha sanaladi. Chegaralar `app.request-limits` da.
+**Qaror:** kirish, e'lon va taklif so'rovlari `@RequestLimit` belgisi bilan cheklanadi. Hisob PostgreSQL'dagi `request_counts` jadvalida: har odam va amal uchun bitta qator, bitta `insert ... on conflict` buyrug'i. Kirgan odam ID'si, kirmagan odam tarmoq manzili bo'yicha sanaladi. Chegaralar `app.request-limits` da. 2026-12-25 dan moslarni qidirish, joy nomi va haydovchi hujjatlari ham shunday cheklanadi: ular server uchun eng og'ir so'rovlar.
 
-**Sabab:** backend holatsiz bo'lishi kerak, shuning uchun hisobni xotirada saqlab bo'lmaydi. Loyihada Redis hali yo'q, bu so'rovlar kam va ularning o'zi ham bazaga yozadi, shuning uchun yangi servis kerak emas.
+**Sabab:** backend holatsiz bo'lishi kerak, shuning uchun hisobni xotirada saqlab bo'lmaydi. Loyihada Redis hali yo'q, hisob bitta qisqa buyruq, shuning uchun yangi servis kerak emas.
 
 **Oqibat:**
 

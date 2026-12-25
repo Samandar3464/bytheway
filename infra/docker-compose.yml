@@ -1,5 +1,6 @@
 services:
   db:
+    restart: unless-stopped
     image: postgis/postgis:18-3.6
     environment:
       POSTGRES_DB: bytheway
@@ -13,6 +14,7 @@ services:
       retries: 20
 
   backend:
+    restart: unless-stopped
     build: ../backend
     depends_on:
       db:
@@ -38,6 +40,7 @@ services:
       - ${SECRETS_DIR:-../../bytheway-secrets}:/run/bytheway:ro
 
   admin:
+    restart: unless-stopped
     build: ../admin
     depends_on:
       - backend
@@ -87,6 +90,7 @@ services:
       - osrm-data:/data
 
   osrm:
+    restart: unless-stopped
     image: ghcr.io/project-osrm/osrm-backend:26.11.0-debian
     depends_on:
       osrm-prepare:

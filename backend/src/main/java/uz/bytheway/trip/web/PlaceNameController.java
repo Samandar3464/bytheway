@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uz.bytheway.shared.GeoPoint;
+import uz.bytheway.shared.web.RequestLimit;
 import uz.bytheway.trip.application.PlaceDescriber;
 
 @RestController
@@ -19,6 +20,7 @@ class PlaceNameController {
     }
 
     /** Aniq koordinata manzil qatorida logga tushmasligi uchun GET emas, POST. */
+    @RequestLimit(RequestLimit.Action.PLACE_NAME)
     @PostMapping
     PlaceName find(@Valid @RequestBody GeoPoint point) {
         return new PlaceName(places.describe(point).orElse(null));
