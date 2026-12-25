@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     java
     id("org.springframework.boot") version "4.2.1"
@@ -50,6 +52,10 @@ spotless {
 
 tasks.withType<JavaCompile> { options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-serial", "-Werror")) }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // CI'da hisobot fayli saqlanmaydi, xato sababi logning o'zida ko'rinishi kerak
+    testLogging.exceptionFormat = TestExceptionFormat.FULL
+}
 
 tasks.named<Jar>("jar") { enabled = false }
