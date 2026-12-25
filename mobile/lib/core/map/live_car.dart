@@ -8,8 +8,10 @@ const _refreshEvery = Duration(seconds: 5);
 /// Shundan beri xabar kelmasa, mashinaning joyi eskirgan.
 const _signalLostAfter = Duration(minutes: 1);
 
-bool isCarSignalLost(DateTime updatedAt) =>
-    DateTime.now().difference(updatedAt) > _signalLostAfter;
+/// [now] server soati bo'yicha: telefon soati oldinda bo'lsa, aloqa bekorga
+/// uzilgan ko'rinardi.
+bool isCarSignalLost(DateTime updatedAt, DateTime now) =>
+    now.difference(updatedAt) > _signalLostAfter;
 
 /// Mashina joyini qayta-qayta oladi. Hisob javobdan keyin boshlanadi: sekin
 /// internetda yangi so'rov tugallanmagan eskisini bekor qilib yubormasin.

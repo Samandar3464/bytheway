@@ -1,6 +1,7 @@
 package uz.bytheway.trip.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetAddress;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import uz.bytheway.shared.GeoPoint;
+import uz.bytheway.trip.application.PlaceNames;
 
 @ExtendWith(OutputCaptureExtension.class)
 class OsrmPlaceNamesTest {
@@ -84,10 +86,11 @@ class OsrmPlaceNamesTest {
     }
 
     @Test
-    void outageLeavesPointUnnamedWithoutLoggingCoordinates(CapturedOutput output) {
+    void outageIsReportedWithoutLoggingCoordinates(CapturedOutput output) {
         osrm.stop(0);
 
-        assertThat(places().nearestStreet(POINT)).isEmpty();
+        assertThatThrownBy(() -> places().nearestStreet(POINT))
+                .isInstanceOf(PlaceNames.Unavailable.class);
         assertThat(output).contains("OSRM ko'cha nomini bermadi").doesNotContain("69.24");
     }
 

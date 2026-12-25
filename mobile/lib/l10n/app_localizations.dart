@@ -695,6 +695,30 @@ abstract class AppLocalizations {
   /// **'Uni qaytarib bo\'lmaydi'**
   String get cancelBookingHint;
 
+  /// No description provided for @cancelTripQuestion.
+  ///
+  /// In uz, this message translates to:
+  /// **'Safar bekor qilinsinmi?'**
+  String get cancelTripQuestion;
+
+  /// No description provided for @cancelTripHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kelishilgan yo\'lovchilar bo\'lsa, ularning kelishuvi ham bekor bo\'ladi. Uni qaytarib bo\'lmaydi'**
+  String get cancelTripHint;
+
+  /// No description provided for @cancelRequestQuestion.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'lon bekor qilinsinmi?'**
+  String get cancelRequestQuestion;
+
+  /// No description provided for @cancelRequestHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Unga kelgan takliflar ham yopiladi. Uni qaytarib bo\'lmaydi'**
+  String get cancelRequestHint;
+
   /// No description provided for @confirmCancel.
   ///
   /// In uz, this message translates to:
@@ -874,6 +898,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Haydovchi hali yo\'lga chiqmagan'**
   String get driverNotStarted;
+
+  /// No description provided for @driverPlaceLoading.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi joyi aniqlanmoqda…'**
+  String get driverPlaceLoading;
+
+  /// No description provided for @driverPlaceUnknown.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchi joyini hozir bilib bo\'lmadi'**
+  String get driverPlaceUnknown;
 
   /// No description provided for @driverApproaching.
   ///

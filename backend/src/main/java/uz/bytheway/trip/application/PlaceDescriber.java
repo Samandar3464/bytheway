@@ -19,24 +19,40 @@ public class PlaceDescriber {
         this.streets = streets;
     }
 
-    /** Atrofda na ko'cha, na bino nomi topilmasa, bo'sh. */
-    public Optional<String> describe(GeoPoint point) {
+    /**
+     * Ko'cha servisi ishlamasa ham xaritadan topilgani beriladi, lekin to'liq emasligi aytiladi.
+     */
+    public Description describe(GeoPoint point) {
         Address address = addresses.find(point);
-        String parts =
-                Stream.concat(
-                                streetWithNumber(point, address).stream(),
-                                Optional.ofNullable(address.landmark()).stream())
-                        .distinct()
-                        .collect(Collectors.joining(", "));
-        return parts.isEmpty() ? Optional.empty() : Optional.of(parts);
+        try {
+            return new Description(nameOf(address, streetOf(point, address)), true);
+        } catch (PlaceNames.Unavailable exception) {
+            return new Description(nameOf(address, Optional.empty()), false);
+        }
     }
 
     /** Raqam boshqa ko'chaniki bo'lib qolmasin: binoning o'z ko'chasi yo'lnikidan ustun. */
-    private Optional<String> streetWithNumber(GeoPoint point, Address address) {
-        Optional<String> street =
-                Optional.ofNullable(address.street()).or(() -> streets.nearestStreet(point));
-        return address.houseNumber() == null
-                ? street
-                : street.map(name -> name + " " + address.houseNumber());
+    private Optional<String> streetOf(GeoPoint point, Address address) {
+        return Optional.ofNullable(address.street()).or(() -> streets.nearestStreet(point));
     }
+
+    private static String nameOf(Address address, Optional<String> street) {
+        Optional<String> streetWithNumber =
+                address.houseNumber() == null
+                        ? street
+                        : street.map(name -> name + " " + address.houseNumber());
+        String parts =
+                Stream.concat(
+                                streetWithNumber.stream(),
+                                Optional.ofNullable(address.landmark()).stream())
+                        .distinct()
+                        .collect(Collectors.joining(", "));
+        return parts.isEmpty() ? null : parts;
+    }
+
+    /**
+     * @param name atrofda na ko'cha, na bino nomi topilmasa, {@code null}
+     * @param complete {@code false} bo'lsa, keyinroq qayta so'ralsa to'liqroq nom chiqishi mumkin
+     */
+    public record Description(String name, boolean complete) {}
 }

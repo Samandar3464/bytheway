@@ -70,7 +70,7 @@ const backendWithRide = () =>
     'GET /api/v1/admin/bookings': () => pageOf([booking]),
     'GET /api/v1/admin/offers': () => pageOf([offer]),
     'POST /api/v1/place-names': ({ body }) => ({
-      body: { name: (body as typeof from).lat === from.lat ? 'Navoiy' : null },
+      body: { name: (body as typeof from).lat === from.lat ? 'Navoiy' : null, complete: true },
     }),
   });
 

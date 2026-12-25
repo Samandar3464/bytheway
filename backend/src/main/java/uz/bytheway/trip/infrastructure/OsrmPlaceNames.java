@@ -43,7 +43,7 @@ class OsrmPlaceNames implements PlaceNames {
         } catch (RestClientException exception) {
             // Xato matnida so'rov manzili, ya'ni koordinata bor, shuning uchun u yozilmaydi
             log.warn("OSRM ko'cha nomini bermadi: {}", exception.getClass().getSimpleName());
-            return Optional.empty();
+            throw new Unavailable(exception);
         }
     }
 
