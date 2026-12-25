@@ -37,6 +37,8 @@ app:
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m
     refresh-token-ttl: 30d
+    # Access token muddatidan qisqa: odatda faqat eng oxirgi almashtirilgan token qayta qabul qilinadi
+    refresh-retry-window: 10m
     login-request-ttl: 10m
     max-code-attempts: 5
     direct-codes-per-day: 10

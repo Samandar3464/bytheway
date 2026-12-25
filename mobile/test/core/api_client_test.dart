@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:bytheway/core/network/api_client.dart';
 import 'package:bytheway/core/network/api_exception.dart';
+import 'package:bytheway/core/network/auth_api.dart';
 import 'package:bytheway/core/network/http_client.dart';
+import 'package:bytheway/core/session/session.dart';
 import 'package:bytheway/core/session/session_controller.dart';
 import 'package:bytheway/core/session/session_store.dart';
 import 'package:dio/dio.dart';
@@ -87,4 +91,38 @@ void main() {
     expect(store.token, 'refresh-0');
     expect(container.read(sessionProvider).value, isNotNull);
   });
+
+  test('stays signed out when the token arrives after logout', () async {
+    final auth = _SlowAuthApi();
+    final container = ProviderContainer.test(
+      overrides: [
+        sessionStoreProvider.overrideWithValue(store),
+        authApiProvider.overrideWithValue(auth),
+      ],
+    );
+    await container.read(sessionProvider.future);
+    final session = container.read(sessionProvider.notifier);
+
+    final refreshed = session.refresh();
+    await session.end();
+    auth.answer.complete(
+      const Session(accessToken: 'access-1', refreshToken: 'refresh-1'),
+    );
+
+    expect(await refreshed, isNull);
+    expect(store.token, isNull);
+    expect(container.read(sessionProvider).value, isNull);
+  });
+}
+
+class _SlowAuthApi extends AuthApi {
+  _SlowAuthApi() : super(Dio());
+
+  final answer = Completer<Session>();
+
+  @override
+  Future<Session> refresh(String refreshToken) => answer.future;
+
+  @override
+  Future<void> logout(String refreshToken) async {}
 }

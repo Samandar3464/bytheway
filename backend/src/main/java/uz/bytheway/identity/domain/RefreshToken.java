@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -54,6 +55,10 @@ public class RefreshToken {
 
     public boolean isRevoked() {
         return revokedAt != null;
+    }
+
+    public boolean isRevokedWithin(Duration window, Instant now) {
+        return isRevoked() && now.isBefore(revokedAt.plus(window));
     }
 
     public boolean isExpired(Instant now) {
