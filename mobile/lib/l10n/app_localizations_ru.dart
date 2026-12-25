@@ -353,6 +353,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancelBookingHint => 'Вернуть её нельзя';
 
   @override
+  String get cancelTripQuestion => 'Отменить поездку?';
+
+  @override
+  String get cancelTripHint =>
+      'Договорённости с пассажирами тоже отменятся. Вернуть поездку нельзя';
+
+  @override
+  String get cancelRequestQuestion => 'Отменить объявление?';
+
+  @override
+  String get cancelRequestHint =>
+      'Предложения по нему тоже закроются. Вернуть его нельзя';
+
+  @override
   String get confirmCancel => 'Да, отменить';
 
   @override
@@ -452,6 +466,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get driverNotStarted => 'Водитель ещё не выехал';
+
+  @override
+  String get driverPlaceLoading => 'Определяем, где водитель…';
+
+  @override
+  String get driverPlaceUnknown => 'Сейчас не удалось узнать, где водитель';
 
   @override
   String driverApproaching(double km, int minutes) {

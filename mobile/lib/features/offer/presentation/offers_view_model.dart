@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/map/live_car.dart';
+import '../../../core/network/server_clock.dart';
 import '../../booking/presentation/bookings_view_model.dart';
 import '../../ride_request/presentation/ride_request_view_models.dart';
 import '../../trip/domain/driver_place.dart';
@@ -91,7 +92,7 @@ final offerDriverPlaceProvider = FutureProvider.autoDispose
       return DriverNearPickup(driver: driver, pickup: offer.pickup);
     });
 
-/// Telefon soati serverdan oldinda bo'lsa ham so'rov ketma-ket ketavermasin.
+/// Server taklifni bir oz kech yopsa ham so'rov ketma-ket ketavermasin.
 const _shortestWait = Duration(seconds: 5);
 
 /// Ochiq turgan sahifada muddati o'tgan taklifning tugmalari qolib ketmasin:
@@ -99,9 +100,10 @@ const _shortestWait = Duration(seconds: 5);
 Future<List<Offer>> _untilExpiry(Ref ref, Future<List<Offer>> request) async {
   final offers = await request;
   if (!ref.mounted) return offers;
+  final now = ref.read(serverClockProvider).now();
   final waits = offers
       .where((offer) => offer.status == OfferStatus.pending)
-      .map((offer) => offer.expiresAt.difference(DateTime.now()));
+      .map((offer) => offer.expiresAt.difference(now));
   if (waits.isEmpty) return offers;
   final nearest = waits.reduce((a, b) => a < b ? a : b);
   final timer = Timer(

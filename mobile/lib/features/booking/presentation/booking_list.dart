@@ -8,7 +8,7 @@ import '../../../core/photo/user_avatar.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/button_styles.dart';
-import '../../../core/widgets/dialog_buttons.dart';
+import '../../../core/widgets/confirm_cancel.dart';
 import '../../../core/widgets/formats.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/price_tag.dart';
@@ -118,11 +118,13 @@ class _BookingCard extends ConsumerWidget {
   final VoidCallback? onTap;
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => const _CancelDialog(),
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await confirmCancel(
+      context,
+      question: l10n.cancelBookingQuestion,
+      hint: l10n.cancelBookingHint,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     try {
       await ref.read(bookingsProvider.notifier).cancel(booking.id);
     } on Exception catch (error) {
@@ -220,30 +222,4 @@ class _BookingCard extends ConsumerWidget {
 
   Future<void> _call(String phone) =>
       launchUrl(Uri(scheme: 'tel', path: phone));
-}
-
-class _CancelDialog extends StatelessWidget {
-  const _CancelDialog();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      icon: Icon(
-        Icons.warning_amber,
-        color: Theme.of(context).colorScheme.error,
-      ),
-      title: Text(l10n.cancelBookingQuestion, textAlign: TextAlign.center),
-      content: DialogContent(
-        child: Text(l10n.cancelBookingHint, textAlign: TextAlign.center),
-      ),
-      actions: [
-        DialogButtons(
-          submitText: l10n.confirmCancel,
-          isDestructive: true,
-          onSubmit: () => Navigator.pop(context, true),
-        ),
-      ],
-    );
-  }
 }

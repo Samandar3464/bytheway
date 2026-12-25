@@ -22,12 +22,7 @@ class PlaceNameController {
     /** Aniq koordinata manzil qatorida logga tushmasligi uchun GET emas, POST. */
     @RequestLimit(RequestLimit.Action.PLACE_NAME)
     @PostMapping
-    PlaceName find(@Valid @RequestBody GeoPoint point) {
-        return new PlaceName(places.describe(point).orElse(null));
+    PlaceDescriber.Description find(@Valid @RequestBody GeoPoint point) {
+        return places.describe(point);
     }
-
-    /**
-     * @param name ko'cha, bino raqami va nomi, hech biri topilmasa, {@code null}
-     */
-    record PlaceName(String name) {}
 }

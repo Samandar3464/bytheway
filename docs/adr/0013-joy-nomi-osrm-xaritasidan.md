@@ -11,7 +11,7 @@
 **Oqibat:**
 
 - Bu aniq manzil emas: uy raqami va mo'ljal (bozor, metro) yo'q, faqat ko'cha.
-- Taxminan har to'qqizinchi nuqtada nom topilmaydi, u yerda "Xaritada belgilangan joy" yoziladi. OSRM ishlamasa ham shunday.
+- Taxminan har to'qqizinchi nuqtada nom topilmaydi, u yerda "Xaritada belgilangan joy" yoziladi. OSRM ishlamasa, bazadan topilgan nom `complete: false` bilan qaytadi, ilova uni eslab qolmaydi va keyin yana so'raydi (2026-12-25).
 - Nomlarning 16 foizi xaritada kirillda yozilgan, ular o'zgartirilmay ko'rsatiladi.
 - Mo'ljal yoki uy raqami kerak bo'lsa, `PlaceNames` ortiga o'z geokoderimiz (masalan, Photon) qo'yiladi.
 - Xarita sahifasida "© OpenStreetMap" manbasi ko'rsatiladi.

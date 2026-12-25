@@ -149,7 +149,8 @@ class TripApiTest {
     void namesThePointOnTheMap() throws Exception {
         api.post(driver, "/api/v1/place-names", "{\"lat\":41.3,\"lon\":69.2}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value(StraightRoads.STREET));
+                .andExpect(jsonPath("$.name").value(StraightRoads.STREET))
+                .andExpect(jsonPath("$.complete").value(true));
         api.post(driver, "/api/v1/place-names", "{\"lat\":41.3}")
                 .andExpect(status().isBadRequest());
     }
