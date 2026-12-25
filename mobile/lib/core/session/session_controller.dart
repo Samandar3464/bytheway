@@ -54,23 +54,27 @@ class SessionController extends AsyncNotifier<Session?> {
       renewed = await ref.read(authApiProvider).refresh(current.refreshToken);
     } on ApiException catch (error) {
       if (!error.endsSession) rethrow;
-      await _clear();
+      if (state.value == current) await _clear();
       return null;
     }
+    // Kutish paytida chiqib ketilgan bo'lsa, sessiya qayta tiklanmaydi.
+    if (state.value != current) return null;
     await _save(renewed);
     return renewed;
   }
 
-  Future<void> _save(Session session) async {
-    await ref
+  /// Holat xotiradan oldin o'zgaradi: yozish tugashini kutayotgan paytda
+  /// bosilgan "Chiqish" eski holatni ko'rib qolmasin.
+  Future<void> _save(Session session) {
+    state = AsyncData(session);
+    return ref
         .read(sessionStoreProvider)
         .writeRefreshToken(session.refreshToken);
-    state = AsyncData(session);
   }
 
-  Future<void> _clear() async {
-    await ref.read(sessionStoreProvider).clear();
+  Future<void> _clear() {
     state = const AsyncData(null);
+    return ref.read(sessionStoreProvider).clear();
   }
 }
 

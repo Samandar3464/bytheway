@@ -62,9 +62,14 @@ class AuthApiTest {
     }
 
     @Test
-    void rotatesRefreshTokenAndClosesFamilyWhenOldOneIsReused() throws Exception {
+    void closesFamilyWhenOldRefreshTokenIsReusedLater() throws Exception {
         String original = api.loginNewUser().refreshToken();
         String rotated = refreshTokenFrom(refresh(original).andExpect(status().isOk()));
+        jdbc.sql(
+                        "update refresh_tokens set revoked_at = revoked_at - interval '11 minutes'"
+                                + " where token_hash = encode(sha256(convert_to(?, 'UTF8')), 'hex')")
+                .param(original)
+                .update();
 
         refresh(original).andExpect(status().isUnauthorized());
 
@@ -74,17 +79,47 @@ class AuthApiTest {
     }
 
     @Test
-    void parallelRefreshSucceedsOnlyOnce() throws Exception {
+    void renewsAgainWhenTheAnswerWasLost() throws Exception {
+        String original = api.loginNewUser().refreshToken();
+        refresh(original).andExpect(status().isOk());
+
+        String received = refreshTokenFrom(refresh(original).andExpect(status().isOk()));
+
+        refresh(received).andExpect(status().isOk());
+    }
+
+    @Test
+    void parallelRefreshLeavesOneValidToken() throws Exception {
         String token = api.loginNewUser().refreshToken();
         Callable<Integer> attempt = () -> refresh(token).andReturn().getResponse().getStatus();
 
         try (var executor = Executors.newFixedThreadPool(4)) {
-            List<Integer> statuses =
-                    executor.invokeAll(List.of(attempt, attempt, attempt, attempt)).stream()
-                            .map(future -> future.resultNow())
-                            .toList();
-            assertThat(statuses).containsOnlyOnce(200).contains(401);
+            assertThat(executor.invokeAll(List.of(attempt, attempt, attempt, attempt)))
+                    .allSatisfy(future -> assertThat(future.resultNow()).isEqualTo(200));
         }
+
+        assertThat(
+                        jdbc.sql(
+                                        """
+                                        select count(*) from refresh_tokens
+                                        where revoked_at is null and family_id =
+                                            (select family_id from refresh_tokens
+                                             where token_hash = encode(sha256(convert_to(?, 'UTF8')), 'hex'))
+                                        """)
+                                .param(token)
+                                .query(Long.class)
+                                .single())
+                .isEqualTo(1);
+    }
+
+    @Test
+    void replacedTokenDoesNotReopenClosedSession() throws Exception {
+        String original = api.loginNewUser().refreshToken();
+        String rotated = refreshTokenFrom(refresh(original).andExpect(status().isOk()));
+        mvc.perform(json(post("/api/v1/auth/logout"), refreshBody(rotated)))
+                .andExpect(status().isNoContent());
+
+        refresh(original).andExpect(status().isUnauthorized());
     }
 
     @Test

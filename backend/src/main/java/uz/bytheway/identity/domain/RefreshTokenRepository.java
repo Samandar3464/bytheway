@@ -15,11 +15,14 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Query("select t from RefreshToken t where t.tokenHash = :tokenHash")
     Optional<RefreshToken> findAndLockByTokenHash(String tokenHash);
 
+    /**
+     * @return nechta amaldagi token bekor bo'ldi, 0 bo'lsa bu kirish allaqachon yopilgan
+     */
     @Modifying
     @Query(
             "update RefreshToken t set t.revokedAt = :now"
                     + " where t.familyId = :familyId and t.revokedAt is null")
-    void revokeFamily(UUID familyId, Instant now);
+    int revokeFamily(UUID familyId, Instant now);
 
     @Modifying
     @Query(

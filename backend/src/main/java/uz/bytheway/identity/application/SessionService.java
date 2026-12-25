@@ -44,8 +44,10 @@ public class SessionService {
     }
 
     /**
-     * Bekor qilingan token qayta kelsa, u o'g'irlangan bo'lishi mumkin, shuning uchun butun oila
-     * yopiladi. Xato tashlanganda bu o'zgarish bazada qolishi kerak, noRollbackFor shu uchun.
+     * Almashtirilgan token qisqa vaqt ichida qayta kelsa, telefon javobni ololmagan: internet
+     * yo'lda uzilgan. U yangi token oladi, yetib bormagani esa bekor bo'ladi. Keyinroq kelsa, token
+     * o'g'irlangan bo'lishi mumkin va butun oila yopiladi. Xato tashlanganda bu o'zgarish bazada
+     * qolishi kerak, noRollbackFor shu uchun.
      */
     @Transactional(noRollbackFor = BusinessException.class)
     public TokenPair refresh(String rawToken) {
@@ -55,15 +57,20 @@ public class SessionService {
                         .findAndLockByTokenHash(TokenHasher.sha256(rawToken))
                         .orElseThrow(SessionService::invalidToken);
         if (token.isRevoked()) {
-            refreshTokens.revokeFamily(token.familyId(), now);
-            throw invalidToken();
+            boolean wasOpen = refreshTokens.revokeFamily(token.familyId(), now) > 0;
+            // Chiqilgan yoki bloklangan kirishda amaldagi token qolmaydi, u qayta ochilmaydi
+            if (!wasOpen || !token.isRevokedWithin(properties.refreshRetryWindow(), now)) {
+                throw invalidToken();
+            }
         }
         if (token.isExpired(now)) {
             throw invalidToken();
         }
         User user = users.findById(token.userId()).orElseThrow(SessionService::invalidToken);
         user.requireActive();
-        token.revoke(now);
+        if (!token.isRevoked()) {
+            token.revoke(now);
+        }
         return issuePair(user, token.familyId());
     }
 
