@@ -112,6 +112,19 @@ public class RideRequest {
         status = RideRequestStatus.MATCHED;
     }
 
+    /**
+     * Haydovchi kelishuvni bekor qilganda yo'lovchi e'lonni qaytadan yozmasligi uchun.
+     *
+     * @return vaqti o'tib ketmagan va qayta ochilgan bo'lsa, {@code true}
+     */
+    public boolean reopen(Instant now) {
+        if (!status.canBecome(RideRequestStatus.OPEN) || !now.isBefore(windowEnd)) {
+            return false;
+        }
+        status = RideRequestStatus.OPEN;
+        return true;
+    }
+
     public void cancel(Instant now) {
         requireOpen(now);
         status = RideRequestStatus.CANCELLED;

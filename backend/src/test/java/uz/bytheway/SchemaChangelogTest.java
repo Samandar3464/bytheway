@@ -72,6 +72,7 @@ class SchemaChangelogTest {
                         "EXECUTED",
                         "EXECUTED",
                         "EXECUTED",
+                        "EXECUTED",
                         "EXECUTED");
         assertThat(
                         jdbc.sql("select count(*) from vehicles where id = ?")

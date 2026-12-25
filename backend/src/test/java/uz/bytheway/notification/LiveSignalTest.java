@@ -2,6 +2,7 @@ package uz.bytheway.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.net.URI;
@@ -66,6 +67,7 @@ class LiveSignalTest {
     @Test
     void tellsEachSideWhatChanged() throws Exception {
         String request = request();
+        awaitDriversSearched();
         BlockingQueue<String> toPassenger = connect(passenger.authorization());
         BlockingQueue<String> toDriver = connect(driver.authorization());
 
@@ -189,6 +191,22 @@ class LiveSignalTest {
                 .orTimeout(5, TimeUnit.SECONDS)
                 .join();
         return received;
+    }
+
+    /**
+     * E'lon uchun fon qidiruvi kechiksa, keyin chiqqan safarni ham topib, ortiqcha xabar yuboradi.
+     */
+    private void awaitDriversSearched() {
+        await().untilAsserted(() ->
+                assertThat(
+                                jdbc.sql(
+                                                """
+                                                select count(*) from event_publication
+                                                where listener_id like '%NewRideRequestListener%'
+                                                """)
+                                        .query(Long.class)
+                                        .single())
+                        .isZero());
     }
 
     /** Avvalgi e'londan qolgan, alohida oqimda kechikib kelgan moslik xabari hisobga olinmaydi. */
