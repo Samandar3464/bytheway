@@ -1,6 +1,7 @@
 services:
   db:
     image: postgis/postgis:18-3.6
+    restart: unless-stopped # kompyuter o'chib yonganda ham o'zi turadi
     environment:
       POSTGRES_DB: bytheway
       POSTGRES_USER: ${DB_USER:?}
@@ -14,6 +15,7 @@ services:
 
   backend:
     build: ../backend
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -39,6 +41,7 @@ services:
 
   admin:
     build: ../admin
+    restart: unless-stopped
     depends_on:
       - backend
     ports:
@@ -88,6 +91,7 @@ services:
 
   osrm:
     image: ghcr.io/project-osrm/osrm-backend:26.11.0-debian
+    restart: unless-stopped
     depends_on:
       osrm-prepare:
         condition: service_completed_successfully
