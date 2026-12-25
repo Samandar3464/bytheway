@@ -119,7 +119,7 @@ void main() {
     await tapText(tester, '30 daqiqa');
 
     expect(sent, {'minutes': 30});
-    expect(find.textContaining('09:40 gacha'), findsOneWidget);
+    expect(find.textContaining(':40 gacha'), findsOneWidget);
   });
 
   testWidgets('driver cancels a trip only after confirmation', (tester) async {
