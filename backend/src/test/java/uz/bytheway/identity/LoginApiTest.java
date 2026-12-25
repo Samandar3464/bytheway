@@ -118,7 +118,10 @@ class LoginApiTest {
     @Test
     void rejectsExpiredRequest() throws Exception {
         String request = provenRequest();
-        jdbc.sql("update login_requests set expires_at = now() where id = ?::uuid")
+        // Baza va JVM soati bir oz farq qiladi, shuning uchun muddat aniq o'tgan bo'lsin
+        jdbc.sql(
+                        "update login_requests set expires_at = now() - interval '1 minute'"
+                                + " where id = ?::uuid")
                 .param(request)
                 .update();
 
