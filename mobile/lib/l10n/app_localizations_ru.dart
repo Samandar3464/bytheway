@@ -843,4 +843,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get changePlaceClosesOffers =>
       'Если место изменится, предложения без ответа закроются: цена в них названа для старого места.';
+
+  @override
+  String get extend => 'Продлить';
+
+  @override
+  String get extendRequestQuestion => 'Сколько ещё подождёте?';
+
+  @override
+  String requestVisibleUntil(String time) {
+    return 'Водители видят до $time';
+  }
+
+  @override
+  String get requestHidden =>
+      'Водители не видят. Без продления отменится через полчаса';
+
+  @override
+  String get liveRideRequestExpiring =>
+      'Время объявления заканчивается, вы ещё ждёте?';
+
+  @override
+  String minutesCount(int count) {
+    return '$count мин';
+  }
 }

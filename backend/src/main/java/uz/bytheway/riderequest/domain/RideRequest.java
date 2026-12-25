@@ -43,6 +43,9 @@ public class RideRequest {
     @Column(name = "window_end")
     private Instant windowEnd;
 
+    @Column(name = "expiry_reminded")
+    private boolean expiryReminded;
+
     @Column(name = "party_size")
     private int partySize;
 
@@ -118,25 +121,50 @@ public class RideRequest {
      * @return vaqti o'tib ketmagan va qayta ochilgan bo'lsa, {@code true}
      */
     public boolean reopen(Instant now) {
-        if (!status.canBecome(RideRequestStatus.OPEN) || !now.isBefore(windowEnd)) {
+        if (status != RideRequestStatus.MATCHED || !now.isBefore(windowEnd)) {
             return false;
         }
         status = RideRequestStatus.OPEN;
         return true;
     }
 
+    /**
+     * Yo'lovchi hali kutyapti. Muddati tugab yashiringan e'lon ham yana ko'rinadi.
+     *
+     * @param hiddenFor yashiringan e'lonni shu vaqt ichida qaytarish mumkin
+     */
+    public void extend(Duration extra, Duration hiddenFor, Instant now) {
+        boolean waiting = status == RideRequestStatus.OPEN || status == RideRequestStatus.EXPIRED;
+        if (!waiting || !now.isBefore(windowEnd.plus(hiddenFor))) {
+            throw closed();
+        }
+        windowEnd = (now.isAfter(windowEnd) ? now : windowEnd).plus(extra);
+        status = RideRequestStatus.OPEN;
+        expiryReminded = false;
+    }
+
+    public void markReminded() {
+        expiryReminded = true;
+    }
+
     public void cancel(Instant now) {
-        requireOpen(now);
+        if (!statusAt(now).canBecome(RideRequestStatus.CANCELLED)) {
+            throw closed();
+        }
         status = RideRequestStatus.CANCELLED;
     }
 
     public void requireOpen(Instant now) {
         if (statusAt(now) != RideRequestStatus.OPEN) {
-            throw new BusinessException(
-                    BusinessException.Kind.CONFLICT,
-                    "RIDE_REQUEST_CLOSED",
-                    "E'lon yopilgan yoki muddati tugagan");
+            throw closed();
         }
+    }
+
+    private static BusinessException closed() {
+        return new BusinessException(
+                BusinessException.Kind.CONFLICT,
+                "RIDE_REQUEST_CLOSED",
+                "E'lon yopilgan yoki muddati tugagan");
     }
 
     /** Muddat tugashi bazaga keyinroq yoziladi, foydalanuvchi esa uni darrov ko'rishi kerak. */

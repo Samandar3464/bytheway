@@ -48,6 +48,28 @@ public interface RideRequestRepository
             """)
     int expireOverdue(Instant now);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            """
+            select request from RideRequest request
+            where request.status = uz.bytheway.riderequest.domain.RideRequestStatus.OPEN
+              and request.expiryReminded = false
+              and request.windowEnd > :now
+              and request.windowEnd <= :until
+            order by request.id
+            """)
+    List<RideRequest> lockExpiring(Instant now, Instant until);
+
+    @Modifying
+    @Query(
+            """
+            update versioned RideRequest r
+            set r.status = uz.bytheway.riderequest.domain.RideRequestStatus.CANCELLED
+            where r.status = uz.bytheway.riderequest.domain.RideRequestStatus.EXPIRED
+              and r.windowEnd <= :hiddenSince
+            """)
+    int cancelAbandoned(Instant hiddenSince);
+
     @Query(
             value =
                     """

@@ -103,6 +103,25 @@ void main() {
     expect(find.text('Bekor qilish'), findsNothing);
   });
 
+  testWidgets('passenger extends a hidden request', (tester) async {
+    Object? sent;
+    app.backend
+      ..onPage(rideRequestsPath, [rideRequestJson(status: 'EXPIRED')])
+      ..on('POST', '$rideRequestsPath/r1/extend', (request) {
+        sent = request.data;
+        app.backend.onPage(rideRequestsPath, [rideRequestJson()]);
+        return (200, rideRequestJson());
+      });
+    await app.open(tester);
+    expect(find.textContaining("ko'rinmayapti"), findsOneWidget);
+
+    await tapText(tester, 'Uzaytirish');
+    await tapText(tester, '30 daqiqa');
+
+    expect(sent, {'minutes': 30});
+    expect(find.textContaining('09:40 gacha'), findsOneWidget);
+  });
+
   testWidgets('driver cancels a trip only after confirmation', (tester) async {
     app.backend
       ..on('GET', verificationPath, (_) => (200, verificationJson('APPROVED')))

@@ -1540,6 +1540,42 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Joy o\'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan.'**
   String get changePlaceClosesOffers;
+
+  /// No description provided for @extend.
+  ///
+  /// In uz, this message translates to:
+  /// **'Uzaytirish'**
+  String get extend;
+
+  /// No description provided for @extendRequestQuestion.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yana qancha kutasiz?'**
+  String get extendRequestQuestion;
+
+  /// No description provided for @requestVisibleUntil.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchilarga {time} gacha ko\'rinadi'**
+  String requestVisibleUntil(String time);
+
+  /// No description provided for @requestHidden.
+  ///
+  /// In uz, this message translates to:
+  /// **'Haydovchilarga ko\'rinmayapti. Uzaytirmasangiz, yarim soatda bekor bo\'ladi'**
+  String get requestHidden;
+
+  /// No description provided for @liveRideRequestExpiring.
+  ///
+  /// In uz, this message translates to:
+  /// **'E\'loningiz vaqti tugayapti, hali kutyapsizmi?'**
+  String get liveRideRequestExpiring;
+
+  /// No description provided for @minutesCount.
+  ///
+  /// In uz, this message translates to:
+  /// **'{count} daqiqa'**
+  String minutesCount(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -13,7 +13,8 @@ public enum Signal {
     DRIVER_REVIEWED(false),
     DRIVER_REVOKED(true),
     TRIP_CANCELLED(true),
-    RIDE_REQUEST_CANCELLED(true);
+    RIDE_REQUEST_CANCELLED(true),
+    RIDE_REQUEST_EXPIRING(true);
 
     private final boolean pushed;
 

@@ -13,7 +13,8 @@ public enum RideRequestStatus {
                 switch (this) {
                     case OPEN -> Set.of(MATCHED, EXPIRED, CANCELLED);
                     case MATCHED -> Set.of(OPEN);
-                    case EXPIRED, CANCELLED -> Set.of();
+                    case EXPIRED -> Set.of(OPEN, CANCELLED);
+                    case CANCELLED -> Set.of();
                 };
         return allowed.contains(next);
     }

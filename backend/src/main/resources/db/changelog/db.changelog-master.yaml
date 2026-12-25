@@ -22,3 +22,4 @@ databaseChangeLog:
   - include: { file: 021-reload-map-places.sql, relativeToChangelogFile: true }
   - include: { file: 022-event-publications.sql, relativeToChangelogFile: true }
   - include: { file: 023-rebook-after-cancel.sql, relativeToChangelogFile: true }
+  - include: { file: 024-extend-ride-request.sql, relativeToChangelogFile: true }

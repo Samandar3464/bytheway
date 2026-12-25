@@ -15,6 +15,7 @@ import uz.bytheway.offer.OfferAccepted;
 import uz.bytheway.offer.OfferClosed;
 import uz.bytheway.offer.OfferReceived;
 import uz.bytheway.riderequest.RideRequestCancelledByAdmin;
+import uz.bytheway.riderequest.RideRequestExpiring;
 import uz.bytheway.trip.TripCancelledByAdmin;
 
 /**
@@ -90,6 +91,12 @@ class SignalListener {
     @TransactionalEventListener
     void on(RideRequestCancelledByAdmin event) {
         sender.send(event.passengerId(), Signal.RIDE_REQUEST_CANCELLED);
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(RideRequestExpiring event) {
+        sender.send(event.passengerId(), Signal.RIDE_REQUEST_EXPIRING);
     }
 
     @Async
