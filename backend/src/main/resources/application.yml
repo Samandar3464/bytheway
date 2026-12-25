@@ -62,6 +62,9 @@ app:
     poll-timeout: 25s
     retry-delay: 5s
   driver.documents-dir: ${DOCUMENTS_DIR}
+  ride-request:
+    remind-before: 5m
+    cancel-after: 30m
   trip:
     traffic:
       zone: Asia/Tashkent

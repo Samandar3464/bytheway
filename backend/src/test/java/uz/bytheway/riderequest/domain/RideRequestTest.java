@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import uz.bytheway.shared.BusinessException;
 import uz.bytheway.shared.GeoPoint;
@@ -14,6 +15,7 @@ class RideRequestTest {
 
     private static final Instant DEPARTURE = Instant.parse("2027-01-10T08:00:00Z");
     private static final Duration WINDOW = Duration.ofMinutes(10);
+    private static final Duration HIDDEN_FOR = Duration.ofMinutes(30);
 
     private final RideRequest request =
             RideRequest.open(
@@ -34,8 +36,40 @@ class RideRequestTest {
     }
 
     @Test
-    void expiredRequestCannotBeCancelled() {
-        assertThatThrownBy(() -> request.cancel(DEPARTURE.plus(WINDOW)))
+    void hiddenRequestCanStillBeCancelled() {
+        request.cancel(DEPARTURE.plus(WINDOW));
+
+        assertThat(request.statusAt(DEPARTURE)).isEqualTo(RideRequestStatus.CANCELLED);
+    }
+
+    @Test
+    void extensionAddsToRemainingTime() {
+        request.extend(Duration.ofMinutes(15), HIDDEN_FOR, DEPARTURE);
+
+        assertThat(request.windowEnd()).isEqualTo(DEPARTURE.plus(WINDOW).plusSeconds(15 * 60));
+        assertThat(request.departAt()).isEqualTo(DEPARTURE);
+    }
+
+    @Test
+    void extensionShowsHiddenRequestAgain() {
+        Instant later = DEPARTURE.plus(WINDOW).plus(HIDDEN_FOR).minusSeconds(1);
+
+        request.extend(Duration.ofMinutes(15), HIDDEN_FOR, later);
+
+        assertThat(request.statusAt(later)).isEqualTo(RideRequestStatus.OPEN);
+        assertThat(request.windowEnd()).isEqualTo(later.plusSeconds(15 * 60));
+    }
+
+    @Test
+    void abandonedOrMatchedRequestCannotBeExtended() {
+        assertClosed(
+                () -> request.extend(WINDOW, HIDDEN_FOR, DEPARTURE.plus(WINDOW).plus(HIDDEN_FOR)));
+        request.match(DEPARTURE);
+        assertClosed(() -> request.extend(WINDOW, HIDDEN_FOR, DEPARTURE));
+    }
+
+    private static void assertClosed(ThrowingCallable action) {
+        assertThatThrownBy(action)
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         error -> assertThat(error.code()).isEqualTo("RIDE_REQUEST_CLOSED"));

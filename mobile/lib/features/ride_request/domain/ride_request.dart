@@ -24,6 +24,9 @@ abstract class RideRequest with _$RideRequest {
     required GeoPoint pickup,
     required GeoPoint dropoff,
     required DateTime departAt,
+
+    /// Shu vaqtgacha haydovchilarga ko'rinadi.
+    required DateTime expiresAt,
     required int partySize,
     required int pricePerPerson,
   }) = _RideRequest;

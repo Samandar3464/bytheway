@@ -85,6 +85,7 @@ class _LiveUpdatesState extends ConsumerState<LiveUpdates> {
       LiveSignal.driverRevoked => l10n.liveDriverRevoked,
       LiveSignal.tripCancelled => l10n.liveTripCancelled,
       LiveSignal.rideRequestCancelled => l10n.liveRideRequestCancelled,
+      LiveSignal.rideRequestExpiring => l10n.liveRideRequestExpiring,
       LiveSignal.offerClosed ||
       LiveSignal.bookingUpdated ||
       LiveSignal.driverReviewed => null,

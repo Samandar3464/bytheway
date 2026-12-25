@@ -11,7 +11,8 @@ enum LiveSignal {
   driverReviewed('DRIVER_REVIEWED'),
   driverRevoked('DRIVER_REVOKED'),
   tripCancelled('TRIP_CANCELLED'),
-  rideRequestCancelled('RIDE_REQUEST_CANCELLED');
+  rideRequestCancelled('RIDE_REQUEST_CANCELLED'),
+  rideRequestExpiring('RIDE_REQUEST_EXPIRING');
 
   const LiveSignal(this.code);
 

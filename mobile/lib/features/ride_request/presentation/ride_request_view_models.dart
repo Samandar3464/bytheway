@@ -30,6 +30,11 @@ class RideRequestsViewModel extends AsyncNotifier<List<RideRequest>> {
     if (ref.mounted) ref.invalidateSelf();
   }
 
+  Future<void> extend(String requestId, Duration extra) async {
+    await ref.read(rideRequestRepositoryProvider).extend(requestId, extra);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+
   Future<void> cancel(String requestId) async {
     await ref.read(rideRequestRepositoryProvider).cancel(requestId);
     if (ref.mounted) ref.invalidateSelf();

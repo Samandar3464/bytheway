@@ -262,5 +262,13 @@
   "errorTripNotMatching": "Bu safar endi e'loningizga mos emas",
   "followCar": "Mashinaga qaytish",
   "changePlace": "Joyni o'zgartirish",
-  "changePlaceClosesOffers": "Joy o'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan."
+  "changePlaceClosesOffers": "Joy o'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan.",
+  "extend": "Uzaytirish",
+  "extendRequestQuestion": "Yana qancha kutasiz?",
+  "requestVisibleUntil": "Haydovchilarga {time} gacha ko'rinadi",
+  "@requestVisibleUntil": {"placeholders": {"time": {"type": "String"}}},
+  "requestHidden": "Haydovchilarga ko'rinmayapti. Uzaytirmasangiz, yarim soatda bekor bo'ladi",
+  "liveRideRequestExpiring": "E'loningiz vaqti tugayapti, hali kutyapsizmi?",
+  "minutesCount": "{count} daqiqa",
+  "@minutesCount": {"placeholders": {"count": {"type": "int"}}}
 }

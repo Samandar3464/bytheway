@@ -43,6 +43,10 @@ class ApiRideRequestRepository implements RideRequestRepository {
   });
 
   @override
+  Future<void> extend(String requestId, Duration extra) =>
+      _api.post('$_path/$requestId/extend', {'minutes': extra.inMinutes});
+
+  @override
   Future<void> cancel(String requestId) =>
       _api.post('$_path/$requestId/cancel');
 

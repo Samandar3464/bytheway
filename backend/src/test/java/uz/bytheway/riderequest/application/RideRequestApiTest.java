@@ -1,24 +1,36 @@
-package uz.bytheway.riderequest;
+package uz.bytheway.riderequest.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import uz.bytheway.ApiClient;
 import uz.bytheway.ApiClient.Session;
 import uz.bytheway.IntegrationTest;
+import uz.bytheway.RideScenario;
+import uz.bytheway.riderequest.RideRequestExpiring;
 
 @IntegrationTest
+@RecordApplicationEvents
 class RideRequestApiTest {
 
     private static final String REQUESTS = "/api/v1/ride-requests";
     private static final String SAVED_REQUESTS = "/api/v1/saved-requests";
 
     @Autowired ApiClient api;
+    @Autowired RideScenario rides;
+    @Autowired JdbcClient jdbc;
+    @Autowired RideRequestExpiry expiry;
 
     private Session passenger;
 
@@ -68,6 +80,41 @@ class RideRequestApiTest {
     }
 
     @Test
+    void onlyOwnerExtendsRequest() throws Exception {
+        String id = ApiClient.idOf(api.post(passenger, REQUESTS, request("69.25", inOneHour())));
+        String extend = REQUESTS + "/" + id + "/extend";
+        endWindow(id, Duration.ofMinutes(-10));
+        api.get(passenger, REQUESTS).andExpect(jsonPath("$.items[0].status").value("EXPIRED"));
+
+        api.post(api.loginNewUser(), extend, "{\"minutes\":15}").andExpect(status().isNotFound());
+        api.post(passenger, extend, "{\"minutes\":0}").andExpect(status().isBadRequest());
+        api.post(passenger, extend, "{\"minutes\":15}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN"));
+    }
+
+    @Test
+    void remindsOnceThenHidesAndCancelsWithoutAnswer(ApplicationEvents events) throws Exception {
+        String id = ApiClient.idOf(api.post(passenger, REQUESTS, request("69.25", inOneHour())));
+        expiry.advance();
+        assertThat(remindersOf(id, events)).isZero();
+
+        endWindow(id, Duration.ofMinutes(4));
+        expiry.advance();
+        expiry.advance();
+        assertThat(remindersOf(id, events)).isEqualTo(1);
+        assertThat(rides.statusOf("ride_requests", id)).isEqualTo("OPEN");
+
+        endWindow(id, Duration.ofMinutes(-29));
+        expiry.advance();
+        assertThat(rides.statusOf("ride_requests", id)).isEqualTo("EXPIRED");
+
+        endWindow(id, Duration.ofMinutes(-31));
+        expiry.advance();
+        assertThat(rides.statusOf("ride_requests", id)).isEqualTo("CANCELLED");
+    }
+
+    @Test
     void rejectsSamePickupAndDropoff() throws Exception {
         api.post(passenger, REQUESTS, request("69.20", inOneHour()))
                 .andExpect(status().isBadRequest())
@@ -105,6 +152,25 @@ class RideRequestApiTest {
                 .andExpect(jsonPath("$.code").value("SAVED_REQUEST_NOT_FOUND"));
         api.delete(passenger, SAVED_REQUESTS + "/" + id).andExpect(status().isNoContent());
         api.get(passenger, SAVED_REQUESTS).andExpect(jsonPath("$.total").value(0));
+    }
+
+    private void endWindow(String id, Duration fromNow) {
+        Timestamp end = Timestamp.from(Instant.now().plus(fromNow));
+        jdbc.sql(
+                        """
+                        update ride_requests
+                        set departs_at = :end, window_start = :end, window_end = :end
+                        where id = :id
+                        """)
+                .param("end", end)
+                .param("id", UUID.fromString(id))
+                .update();
+    }
+
+    private static long remindersOf(String id, ApplicationEvents events) {
+        return events.stream(RideRequestExpiring.class)
+                .filter(event -> event.requestId().toString().equals(id))
+                .count();
     }
 
     private static Instant inOneHour() {

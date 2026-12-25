@@ -12,6 +12,7 @@ abstract interface class RideRequestRepository {
     required GeoPoint pickup,
     required GeoPoint dropoff,
   });
+  Future<void> extend(String requestId, Duration extra);
   Future<void> cancel(String requestId);
   Future<List<TripMatch>> loadMatches(String requestId);
   Future<DriverNearPickup> loadDriverPlace(String requestId, String tripId);

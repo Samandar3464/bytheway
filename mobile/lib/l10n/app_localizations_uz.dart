@@ -825,4 +825,28 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get changePlaceClosesOffers =>
       'Joy o\'zgarsa, javob kutayotgan takliflar yopiladi: ulardagi narx eski joyga aytilgan.';
+
+  @override
+  String get extend => 'Uzaytirish';
+
+  @override
+  String get extendRequestQuestion => 'Yana qancha kutasiz?';
+
+  @override
+  String requestVisibleUntil(String time) {
+    return 'Haydovchilarga $time gacha ko\'rinadi';
+  }
+
+  @override
+  String get requestHidden =>
+      'Haydovchilarga ko\'rinmayapti. Uzaytirmasangiz, yarim soatda bekor bo\'ladi';
+
+  @override
+  String get liveRideRequestExpiring =>
+      'E\'loningiz vaqti tugayapti, hali kutyapsizmi?';
+
+  @override
+  String minutesCount(int count) {
+    return '$count daqiqa';
+  }
 }

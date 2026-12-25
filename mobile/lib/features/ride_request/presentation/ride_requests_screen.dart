@@ -12,6 +12,7 @@ import '../../../core/widgets/button_row.dart';
 import '../../../core/widgets/button_styles.dart';
 import '../../../core/widgets/confirm_cancel.dart';
 import '../../../core/widgets/formats.dart';
+import '../../../core/widgets/icon_line.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/one_line_text.dart';
 import '../../../core/widgets/price_tag.dart';
@@ -21,6 +22,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../core/widgets/templates_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/ride_request.dart';
+import 'extension_sheet.dart';
 import 'move_request_screen.dart';
 import 'ride_request_view_models.dart';
 
@@ -102,6 +104,16 @@ class _RequestCard extends ConsumerWidget {
     }
   }
 
+  Future<void> _extend(BuildContext context, WidgetRef ref) async {
+    final extra = await askExtension(context);
+    if (extra == null || !context.mounted) return;
+    try {
+      await ref.read(rideRequestsProvider.notifier).extend(request.id, extra);
+    } on Exception catch (error) {
+      if (context.mounted) showError(context, error);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -112,10 +124,11 @@ class _RequestCard extends ConsumerWidget {
       RideRequestStatus.expired => (l10n.requestExpired, StatusTone.neutral),
       RideRequestStatus.cancelled => (l10n.cancelled, StatusTone.error),
     };
+    final hidden = request.status == RideRequestStatus.expired;
     final closed = !open && request.status != RideRequestStatus.matched;
     return AppCard(
       onTap: closed ? null : () => context.push(Routes.rideRequest(request.id)),
-      faded: closed,
+      faded: closed && !hidden,
       children: [
         CardHeader(
           title: formatTime(request.departAt),
@@ -134,6 +147,13 @@ class _RequestCard extends ConsumerWidget {
         ),
         PlaceLine(request.pickup),
         PlaceLine(request.dropoff, isDestination: true),
+        if (open || hidden)
+          IconLine(
+            icon: hidden ? Icons.visibility_off_outlined : Icons.schedule,
+            text: hidden
+                ? l10n.requestHidden
+                : l10n.requestVisibleUntil(formatTime(request.expiresAt)),
+          ),
         if (!closed)
           ButtonRow(
             children: [
@@ -156,13 +176,22 @@ class _RequestCard extends ConsumerWidget {
                 ),
             ],
           ),
-        if (open)
+        if (open || hidden)
           CardFooter(
             children: [
-              OutlinedButton(
-                style: ButtonStyles.danger(context),
-                onPressed: () => _cancel(context, ref),
-                child: Text(l10n.cancel),
+              ButtonRow(
+                children: [
+                  OutlinedButton(
+                    style: ButtonStyles.danger(context).merge(_narrowPadding),
+                    onPressed: () => _cancel(context, ref),
+                    child: OneLineText(l10n.cancel),
+                  ),
+                  OutlinedButton(
+                    style: _narrowPadding,
+                    onPressed: () => _extend(context, ref),
+                    child: OneLineText(l10n.extend),
+                  ),
+                ],
               ),
             ],
           ),

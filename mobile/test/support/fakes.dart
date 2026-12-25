@@ -302,6 +302,7 @@ Map<String, Object?> rideRequestJson({
   'pickup': {'lat': pickupLat, 'lon': 69.20},
   'dropoff': {'lat': 41.33, 'lon': 69.28},
   'departAt': '2027-01-10T04:30:00Z',
+  'expiresAt': '2027-01-10T04:40:00Z',
   'partySize': 2,
   'pricePerPerson': 10000,
 };

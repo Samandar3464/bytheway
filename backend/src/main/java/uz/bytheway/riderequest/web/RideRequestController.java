@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -65,12 +66,23 @@ class RideRequestController {
         return service.move(passengerId, id, request.pickup(), request.dropoff());
     }
 
+    @RequestLimit(RequestLimit.Action.LISTING)
+    @PostMapping("/{id}/extend")
+    RideRequestView extend(
+            @CurrentUserId UUID passengerId,
+            @PathVariable UUID id,
+            @Valid @RequestBody ExtendRequest request) {
+        return service.extend(passengerId, id, Duration.ofMinutes(request.minutes()));
+    }
+
     @PostMapping("/{id}/cancel")
     RideRequestView cancel(@CurrentUserId UUID passengerId, @PathVariable UUID id) {
         return service.cancel(passengerId, id);
     }
 
     record RouteRequest(@NotNull @Valid GeoPoint pickup, @NotNull @Valid GeoPoint dropoff) {}
+
+    record ExtendRequest(@NotNull @Min(5) @Max(120) Integer minutes) {}
 
     record OpenRequest(
             @NotNull @Valid GeoPoint pickup,

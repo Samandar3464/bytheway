@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RideRequest {
 
- String get id; RideRequestStatus get status; GeoPoint get pickup; GeoPoint get dropoff; DateTime get departAt; int get partySize; int get pricePerPerson;
+ String get id; RideRequestStatus get status; GeoPoint get pickup; GeoPoint get dropoff; DateTime get departAt;/// Shu vaqtgacha haydovchilarga ko'rinadi.
+ DateTime get expiresAt; int get partySize; int get pricePerPerson;
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $RideRequestCopyWith<RideRequest> get copyWith => _$RideRequestCopyWithImpl<Ride
 @override
 bool operator ==(Object other) {
   final _this = this as RideRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.pickup, _this.pickup) || other.pickup == _this.pickup)&&(identical(other.dropoff, _this.dropoff) || other.dropoff == _this.dropoff)&&(identical(other.departAt, _this.departAt) || other.departAt == _this.departAt)&&(identical(other.partySize, _this.partySize) || other.partySize == _this.partySize)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RideRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.pickup, _this.pickup) || other.pickup == _this.pickup)&&(identical(other.dropoff, _this.dropoff) || other.dropoff == _this.dropoff)&&(identical(other.departAt, _this.departAt) || other.departAt == _this.departAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.partySize, _this.partySize) || other.partySize == _this.partySize)&&(identical(other.pricePerPerson, _this.pricePerPerson) || other.pricePerPerson == _this.pricePerPerson));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RideRequest;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.pickup,_this.dropoff,_this.departAt,_this.partySize,_this.pricePerPerson);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.pickup,_this.dropoff,_this.departAt,_this.expiresAt,_this.partySize,_this.pricePerPerson);
 }
 
 @override
 String toString() {
   final _this = this as RideRequest;
-  return 'RideRequest(id: ${_this.id}, status: ${_this.status}, pickup: ${_this.pickup}, dropoff: ${_this.dropoff}, departAt: ${_this.departAt}, partySize: ${_this.partySize}, pricePerPerson: ${_this.pricePerPerson})';
+  return 'RideRequest(id: ${_this.id}, status: ${_this.status}, pickup: ${_this.pickup}, dropoff: ${_this.dropoff}, departAt: ${_this.departAt}, expiresAt: ${_this.expiresAt}, partySize: ${_this.partySize}, pricePerPerson: ${_this.pricePerPerson})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $RideRequestCopyWith<$Res>  {
   factory $RideRequestCopyWith(RideRequest value, $Res Function(RideRequest) _then) = _$RideRequestCopyWithImpl;
 @useResult
 $Res call({
- String id, RideRequestStatus status, GeoPoint pickup, GeoPoint dropoff, DateTime departAt, int partySize, int pricePerPerson
+ String id, RideRequestStatus status, GeoPoint pickup, GeoPoint dropoff, DateTime departAt, DateTime expiresAt, int partySize, int pricePerPerson
 });
 
 
@@ -71,13 +72,14 @@ class _$RideRequestCopyWithImpl<$Res>
 
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? pickup = null,Object? dropoff = null,Object? departAt = null,Object? partySize = null,Object? pricePerPerson = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? pickup = null,Object? dropoff = null,Object? departAt = null,Object? expiresAt = null,Object? partySize = null,Object? pricePerPerson = null,}) {
   return _then(RideRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RideRequestStatus,pickup: null == pickup ? _self.pickup : pickup // ignore: cast_nullable_to_non_nullable
 as GeoPoint,dropoff: null == dropoff ? _self.dropoff : dropoff // ignore: cast_nullable_to_non_nullable
 as GeoPoint,departAt: null == departAt ? _self.departAt : departAt // ignore: cast_nullable_to_non_nullable
+as DateTime,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime,partySize: null == partySize ? _self.partySize : partySize // ignore: cast_nullable_to_non_nullable
 as int,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
 as int,
@@ -183,10 +185,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  RideRequestStatus status,  GeoPoint pickup,  GeoPoint dropoff,  DateTime departAt,  int partySize,  int pricePerPerson)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  RideRequestStatus status,  GeoPoint pickup,  GeoPoint dropoff,  DateTime departAt,  DateTime expiresAt,  int partySize,  int pricePerPerson)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RideRequest() when $default != null:
-return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,_that.partySize,_that.pricePerPerson);case _:
+return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,_that.expiresAt,_that.partySize,_that.pricePerPerson);case _:
   return orElse();
 
 }
@@ -204,10 +206,10 @@ return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  RideRequestStatus status,  GeoPoint pickup,  GeoPoint dropoff,  DateTime departAt,  int partySize,  int pricePerPerson)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  RideRequestStatus status,  GeoPoint pickup,  GeoPoint dropoff,  DateTime departAt,  DateTime expiresAt,  int partySize,  int pricePerPerson)  $default,) {final _that = this;
 switch (_that) {
 case _RideRequest():
-return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,_that.partySize,_that.pricePerPerson);case _:
+return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,_that.expiresAt,_that.partySize,_that.pricePerPerson);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -224,10 +226,10 @@ return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  RideRequestStatus status,  GeoPoint pickup,  GeoPoint dropoff,  DateTime departAt,  int partySize,  int pricePerPerson)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  RideRequestStatus status,  GeoPoint pickup,  GeoPoint dropoff,  DateTime departAt,  DateTime expiresAt,  int partySize,  int pricePerPerson)?  $default,) {final _that = this;
 switch (_that) {
 case _RideRequest() when $default != null:
-return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,_that.partySize,_that.pricePerPerson);case _:
+return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,_that.expiresAt,_that.partySize,_that.pricePerPerson);case _:
   return null;
 
 }
@@ -239,7 +241,7 @@ return $default(_that.id,_that.status,_that.pickup,_that.dropoff,_that.departAt,
 @JsonSerializable()
 
 class _RideRequest implements RideRequest {
-  const _RideRequest({required this.id, required this.status, required this.pickup, required this.dropoff, required this.departAt, required this.partySize, required this.pricePerPerson});
+  const _RideRequest({required this.id, required this.status, required this.pickup, required this.dropoff, required this.departAt, required this.expiresAt, required this.partySize, required this.pricePerPerson});
   factory _RideRequest.fromJson(Map<String, dynamic> json) => _$RideRequestFromJson(json);
 
 @override final  String id;
@@ -247,6 +249,8 @@ class _RideRequest implements RideRequest {
 @override final  GeoPoint pickup;
 @override final  GeoPoint dropoff;
 @override final  DateTime departAt;
+/// Shu vaqtgacha haydovchilarga ko'rinadi.
+@override final  DateTime expiresAt;
 @override final  int partySize;
 @override final  int pricePerPerson;
 
@@ -263,18 +267,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.pickup, pickup) || other.pickup == pickup)&&(identical(other.dropoff, dropoff) || other.dropoff == dropoff)&&(identical(other.departAt, departAt) || other.departAt == departAt)&&(identical(other.partySize, partySize) || other.partySize == partySize)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RideRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.pickup, pickup) || other.pickup == pickup)&&(identical(other.dropoff, dropoff) || other.dropoff == dropoff)&&(identical(other.departAt, departAt) || other.departAt == departAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.partySize, partySize) || other.partySize == partySize)&&(identical(other.pricePerPerson, pricePerPerson) || other.pricePerPerson == pricePerPerson));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,pickup,dropoff,departAt,partySize,pricePerPerson);
+    return Object.hash(runtimeType,id,status,pickup,dropoff,departAt,expiresAt,partySize,pricePerPerson);
 }
 
 @override
 String toString() {
-    return 'RideRequest(id: $id, status: $status, pickup: $pickup, dropoff: $dropoff, departAt: $departAt, partySize: $partySize, pricePerPerson: $pricePerPerson)';
+    return 'RideRequest(id: $id, status: $status, pickup: $pickup, dropoff: $dropoff, departAt: $departAt, expiresAt: $expiresAt, partySize: $partySize, pricePerPerson: $pricePerPerson)';
 }
 
 
@@ -285,7 +289,7 @@ abstract mixin class _$RideRequestCopyWith<$Res> implements $RideRequestCopyWith
   factory _$RideRequestCopyWith(_RideRequest value, $Res Function(_RideRequest) _then) = __$RideRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String id, RideRequestStatus status, GeoPoint pickup, GeoPoint dropoff, DateTime departAt, int partySize, int pricePerPerson
+ String id, RideRequestStatus status, GeoPoint pickup, GeoPoint dropoff, DateTime departAt, DateTime expiresAt, int partySize, int pricePerPerson
 });
 
 
@@ -302,13 +306,14 @@ class __$RideRequestCopyWithImpl<$Res>
 
 /// Create a copy of RideRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? pickup = null,Object? dropoff = null,Object? departAt = null,Object? partySize = null,Object? pricePerPerson = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? pickup = null,Object? dropoff = null,Object? departAt = null,Object? expiresAt = null,Object? partySize = null,Object? pricePerPerson = null,}) {
   return _then(_RideRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RideRequestStatus,pickup: null == pickup ? _self.pickup : pickup // ignore: cast_nullable_to_non_nullable
 as GeoPoint,dropoff: null == dropoff ? _self.dropoff : dropoff // ignore: cast_nullable_to_non_nullable
 as GeoPoint,departAt: null == departAt ? _self.departAt : departAt // ignore: cast_nullable_to_non_nullable
+as DateTime,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime,partySize: null == partySize ? _self.partySize : partySize // ignore: cast_nullable_to_non_nullable
 as int,pricePerPerson: null == pricePerPerson ? _self.pricePerPerson : pricePerPerson // ignore: cast_nullable_to_non_nullable
 as int,

@@ -1,6 +1,7 @@
 package uz.bytheway.riderequest.application;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -32,16 +33,19 @@ public class RideRequestService {
 
     private final RideRequestRepository requests;
     private final AppSettings settings;
+    private final RideRequestProperties properties;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RideRequestService(
             RideRequestRepository requests,
             AppSettings settings,
+            RideRequestProperties properties,
             ApplicationEventPublisher events,
             Clock clock) {
         this.requests = requests;
         this.settings = settings;
+        this.properties = properties;
         this.events = events;
         this.clock = clock;
     }
@@ -87,6 +91,18 @@ public class RideRequestService {
         if (request.move(pickup, dropoff, now)) {
             events.publishEvent(new RideRequestMoved(requestId, passengerId));
         }
+        return RideRequestView.from(request, now);
+    }
+
+    /**
+     * Kechroq chiqadigan haydovchilar ham endi mos kelishi mumkin, shuning uchun ularga aytiladi.
+     */
+    @Transactional
+    public RideRequestView extend(UUID passengerId, UUID requestId, Duration extra) {
+        Instant now = clock.instant();
+        RideRequest request = lockOwn(passengerId, requestId);
+        request.extend(extra, properties.cancelAfter(), now);
+        events.publishEvent(new RideRequestOpened(requestId, passengerId));
         return RideRequestView.from(request, now);
     }
 
