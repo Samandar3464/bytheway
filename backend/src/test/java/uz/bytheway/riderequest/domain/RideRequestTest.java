@@ -64,6 +64,17 @@ class RideRequestTest {
     }
 
     @Test
+    void reopensMatchedRequestOnlyWhileItsTimeHasNotPassed() {
+        assertThat(request.reopen(DEPARTURE)).isFalse();
+        request.match(DEPARTURE);
+
+        assertThat(request.reopen(DEPARTURE.plus(WINDOW))).isFalse();
+        assertThat(request.statusAt(DEPARTURE)).isEqualTo(RideRequestStatus.MATCHED);
+        assertThat(request.reopen(DEPARTURE)).isTrue();
+        assertThat(request.statusAt(DEPARTURE)).isEqualTo(RideRequestStatus.OPEN);
+    }
+
+    @Test
     void cancelledRequestDoesNotBecomeExpired() {
         request.cancel(DEPARTURE);
 

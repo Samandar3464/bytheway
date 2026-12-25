@@ -88,6 +88,8 @@ class AdminActionsApiTest {
 
         assertThat(rides.statusOf("bookings", booking)).isEqualTo("CANCELLED");
         assertThat(rides.statusOf("trips", trip)).isEqualTo("PLANNED");
+        api.get(passenger, "/api/v1/ride-requests")
+                .andExpect(jsonPath("$.items[0].status").value("MATCHED"));
         see("actions?action=BOOKING_CANCELLED")
                 .andExpect(jsonPath("$.items[0].targetId").value(booking))
                 .andExpect(jsonPath("$.items[0].person", nullValue()));

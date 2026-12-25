@@ -10,11 +10,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import uz.bytheway.booking.PassengerReleased;
 import uz.bytheway.identity.UserBlocked;
 import uz.bytheway.riderequest.RideRequestCancelled;
 import uz.bytheway.riderequest.RideRequestCancelledByAdmin;
 import uz.bytheway.riderequest.RideRequestMoved;
 import uz.bytheway.riderequest.RideRequestOpened;
+import uz.bytheway.riderequest.RideRequestReopened;
 import uz.bytheway.riderequest.domain.RideRequest;
 import uz.bytheway.riderequest.domain.RideRequestRepository;
 import uz.bytheway.shared.AdminActed;
@@ -121,6 +123,18 @@ public class RideRequestService {
     public void cancelAll(UserBlocked event) {
         Instant now = clock.instant();
         requests.lockOpen(event.userId(), now).forEach(request -> cancel(request, now));
+    }
+
+    /** Kelishuv bilan bir tranzaksiyada: yo'lovchi safarsiz va e'lonsiz qolmasligi kerak. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void reopen(PassengerReleased event) {
+        requests.lock(event.rideRequestId())
+                .filter(request -> request.reopen(clock.instant()))
+                .ifPresent(request ->
+                        events.publishEvent(
+                                new RideRequestReopened(
+                                        request.id(), request.passengerId(), event.driverId())));
     }
 
     private RideRequest lockOwn(UUID passengerId, UUID requestId) {

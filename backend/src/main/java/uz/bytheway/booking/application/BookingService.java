@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import uz.bytheway.booking.BookingCancelled;
+import uz.bytheway.booking.PassengerReleased;
 import uz.bytheway.booking.domain.Booking;
 import uz.bytheway.booking.domain.BookingRepository;
 import uz.bytheway.booking.domain.BookingStatus;
@@ -68,6 +69,9 @@ public class BookingService {
                         .filter(found -> found.involves(userId))
                         .orElseThrow(BookingErrors::notFound);
         cancel(booking, userId);
+        if (booking.driverId().equals(userId)) {
+            release(booking);
+        }
     }
 
     /** Ikki tomon ham bekor qilmagan, shuning uchun ikkalasiga ham aytiladi. */
@@ -90,7 +94,10 @@ public class BookingService {
             throw BookingErrors.passengerOnBoard();
         }
         bookings.lockByTrip(event.tripId(), BookingStatus.ACCEPTED)
-                .forEach(booking -> cancel(booking, booking.driverId()));
+                .forEach(booking -> {
+                    cancel(booking, booking.driverId());
+                    release(booking);
+                });
     }
 
     /** Haydovchining kelishuvlari safari bilan yopiladi, bu yerda yo'lovchiniki. */
@@ -103,5 +110,9 @@ public class BookingService {
     private void cancel(Booking booking, UUID cancelledBy) {
         booking.cancel();
         events.publishEvent(new BookingCancelled(booking.id(), booking.counterpartOf(cancelledBy)));
+    }
+
+    private void release(Booking booking) {
+        events.publishEvent(new PassengerReleased(booking.rideRequestId(), booking.driverId()));
     }
 }

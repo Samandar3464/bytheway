@@ -284,6 +284,8 @@ class NegotiationApiTest {
 
         api.post(api.loginNewUser(), cancel, "").andExpect(status().isNotFound());
         api.post(passenger, cancel, "").andExpect(status().isNoContent());
+        api.get(passenger, "/api/v1/ride-requests")
+                .andExpect(jsonPath("$.items[0].status").value("MATCHED"));
         assertCode(api.post(driver, cancel, ""), "BOOKING_CLOSED");
 
         api.get(driver, "/api/v1/bookings")
@@ -293,19 +295,33 @@ class NegotiationApiTest {
     }
 
     @Test
+    void passengerFindsAnotherDriverAfterDriverCancels() throws Exception {
+        String trip = publish(driver, 1);
+        String request = request(passenger, 69.22, 69.27, 1);
+        String booking = bookingOf(accept(passenger, propose(driver, trip, request, 15_000)));
+
+        api.post(driver, "/api/v1/bookings/" + booking + "/cancel", "")
+                .andExpect(status().isNoContent());
+
+        assertThat(statusOf("ride_requests", request)).isEqualTo("OPEN");
+        Session other = api.loginApprovedDriver();
+        String next = propose(other, publish(other, 1), request, 15_000);
+        accept(passenger, next).andExpect(status().isOk());
+        assertThat(statusOf("ride_requests", request)).isEqualTo("MATCHED");
+    }
+
+    @Test
     void cancelledTripClosesOffersAndBookings() throws Exception {
         String trip = publish(driver, 3);
-        String booking =
-                bookingOf(
-                        accept(
-                                passenger,
-                                propose(driver, trip, request(passenger, 69.22, 69.27, 1), 1)));
+        String agreed = request(passenger, 69.22, 69.27, 1);
+        String booking = bookingOf(accept(passenger, propose(driver, trip, agreed, 1)));
         String open = propose(driver, trip, request(api.loginNewUser(), 69.22, 69.27, 1), 15_000);
 
         api.post(driver, "/api/v1/trips/" + trip + "/cancel", "").andExpect(status().isOk());
 
         assertThat(statusOf("offers", open)).isEqualTo("CANCELLED");
         assertThat(statusOf("bookings", booking)).isEqualTo("CANCELLED");
+        assertThat(statusOf("ride_requests", agreed)).isEqualTo("OPEN");
     }
 
     @Test
