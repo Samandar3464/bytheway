@@ -13,7 +13,10 @@ record RequestLimitProperties(
         @NotNull @Valid Limit login,
         @NotNull @Valid Limit listing,
         @NotNull @Valid Limit offer,
-        @NotNull @Valid Limit photo) {
+        @NotNull @Valid Limit photo,
+        @NotNull @Valid Limit search,
+        @NotNull @Valid Limit placeName,
+        @NotNull @Valid Limit document) {
 
     Limit of(RequestLimit.Action action) {
         return switch (action) {
@@ -21,6 +24,9 @@ record RequestLimitProperties(
             case LISTING -> listing;
             case OFFER -> offer;
             case PHOTO -> photo;
+            case SEARCH -> search;
+            case PLACE_NAME -> placeName;
+            case DOCUMENT -> document;
         };
     }
 

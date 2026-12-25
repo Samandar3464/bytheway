@@ -15,6 +15,7 @@ import uz.bytheway.matching.application.PassengerMatchView;
 import uz.bytheway.matching.application.PassengerMatchingService;
 import uz.bytheway.shared.web.CurrentUserId;
 import uz.bytheway.shared.web.PageResponse;
+import uz.bytheway.shared.web.RequestLimit;
 
 @RestController
 class MatchController {
@@ -27,6 +28,7 @@ class MatchController {
         this.passengers = passengers;
     }
 
+    @RequestLimit(RequestLimit.Action.SEARCH)
     @GetMapping("/api/v1/ride-requests/{id}/matches")
     PageResponse<MatchView> tripsFor(
             @CurrentUserId UUID passengerId,
@@ -43,6 +45,7 @@ class MatchController {
     }
 
     /** Sahifa kichikroq: har yo'lovchi uchun qo'shimcha yo'l OSRM'da hisoblanadi. */
+    @RequestLimit(RequestLimit.Action.SEARCH)
     @GetMapping("/api/v1/trips/{id}/matches")
     PageResponse<PassengerMatchView> passengersFor(
             @CurrentUserId UUID driverId,

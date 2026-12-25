@@ -17,6 +17,9 @@ public @interface RequestLimit {
         LOGIN,
         LISTING,
         OFFER,
-        PHOTO
+        PHOTO,
+        SEARCH,
+        PLACE_NAME,
+        DOCUMENT
     }
 }
